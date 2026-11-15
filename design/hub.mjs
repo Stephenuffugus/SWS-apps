@@ -126,6 +126,13 @@ const SELF_STYLED = {
   /* DUCTUS (8 Nov 2026, Stephen's sprint, built into the studio by Claude
      Code): ink on paper with a rubric red, its own look, not a studio skin. */
   'ductus': { darkAccent: '#d9674f', accent: '#b8432b' },
+  /* SUMI, KILN and Housebook (15 Nov 2026, Stephen's three sprints from the
+     flight to Orlando, built out by Claude Code). Each keeps its own look:
+     the vermilion of a seal, the orange of a kiln at temperature, and the
+     deep green of a house ledger. */
+  'sumi': { darkAccent: '#e0705a', accent: '#b2432c' },
+  'kiln': { darkAccent: '#e8894a', accent: '#b0541c' },
+  'housebook': { darkAccent: '#8fcaa9', accent: '#2b6349' },
 };
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -171,6 +178,7 @@ const CATALOGUE = [
        which is the only claim that really matters. */
     ['beacon', 'Beacon', 'One button on an old tablet that reaches a grown-up', 'kid child tablet ipad old device message parents mum dad emergency help button elderly senior one button simple accessible discord webhook family chat no account', 'beta'],
     ['grocery-list', 'Grocery List', 'One list the whole household can add to', 'shopping supermarket household share', 'shared'],
+    ['housebook', 'Housebook', 'Your smart home, easy for anyone who visits', 'smart home alexa google home guest guide airbnb rental host house sitter wifi qr card switch labels voice commands devices routines backup recovery parents', 'beta'],
   ]],
   ['School',
     { id: 'school', kick: 'The school year', q: 'Teaching this year?',
@@ -200,9 +208,11 @@ const CATALOGUE = [
     ['signature-maker', 'Signature Maker', 'Draw it once, use it everywhere', 'sign document esign transparent png contract'],
     ['qr-maker', 'QR Maker', 'Codes that never expire', 'qr code wifi menu flyer link generator'],
   ]],
-  ['Pen &amp; Paper',
-    { id: 'pen-paper', kick: 'The desk', q: 'Want to make something by hand?',
-      sub: 'Three marks of yours become a whole alphabet: write in it, age it through centuries of cursive, install it as a real font, then hand the phone over and see who can crack it.' }, [
+  ['Art &amp; Craft',
+    { id: 'pen-paper', kick: 'The workbench', q: 'Want to make something by hand?',
+      sub: 'Throw a pot, glaze it and open the kiln. Float ink on water and pull a print worth framing. Draw three letters and grow a whole alphabet you can install as a font. Nothing to buy and nothing to clean up.' }, [
+    ['kiln', 'KILN', 'Throw a pot, glaze it, fire it. Open the kiln', 'pottery ceramics wheel throwing clay glaze kiln raku celadon tenmoku kintsugi potter studio art craft sculpt 3d relaxing', 'beta'],
+    ['sumi', 'SUMI', 'Float ink on water. Pull a print you will want to frame', 'paper marbling suminagashi ebru ink art print wallpaper hanko seal calligraphy japanese turkish pattern relaxing craft svg plotter', 'beta'],
     ['ductus', 'DUCTUS', 'Draw three letters. Get a whole alphabet, a font and a cipher game', 'font maker alphabet handwriting invented script cipher secret code conlang neography calligraphy puzzle cryptogram ttf family language kids', 'beta'],
   ]],
   ['Moving &amp; Travel',
