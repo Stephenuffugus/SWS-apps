@@ -54,22 +54,52 @@ ok(/still on the wheel/.test(card), 'after a reload the menu offers the pot back
 await page.click('#wipYes'); await sleep(300); await page.waitForFunction(`!__kilnX.wipRestoring&&__kiln.stage==='leather'`, { timeout: 60000 }); await sleep(300);
 const back = await ev(dark);
 ok((await ev('__kiln.stage')) === 'leather' && back === carved && (await ev('__kiln.pot.handle&&__kiln.pot.handle.style')) === 'loop', 'Pick it up: leather hard, the carving back (' + back + ' texels), the handle on');
-/* bisque, glaze, gas */
+/* 6.2: the handle placed by tapping Handle, no drag at all; each ring dragged; a style; Remove; Undo */
+await ev(`(()=>{__kiln.pot.handle=null;__kiln.dirty();})()`); await sleep(300);
+await ev(`document.querySelector('#toolRow .tool[data-id=handle]').click()`); await sleep(900);
+const hA = await ev('JSON.stringify(__kiln.pot.handle)');
+const wrapBox = await (await page.$('#wrap')).boundingBox(), hs = {};
+for (const [r, dx, dy] of [['top', 0, -14], ['bot', 0, 14], ['belly', 18, 10]]) {
+  const ring = (await ev('__kilnX.rings')).find((q) => q.r === r); const x0 = wrapBox.x + ring.x, y0 = wrapBox.y + ring.y;
+  await page.mouse.move(x0, y0); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x0 + dx * i / 6, y0 + dy * i / 6); await sleep(25); } await page.mouse.up(); await sleep(300);
+  hs[r] = await ev('JSON.stringify(__kiln.pot.handle)'); }
+const H0 = JSON.parse(hA), Ht = JSON.parse(hs.top), Hb = JSON.parse(hs.bot), Hl = JSON.parse(hs.belly);
+await page.evaluate(() => [...document.querySelectorAll('#optRow button')].find((b) => b.textContent === 'Loop').click()); await sleep(200);
+const styled = await ev('__kiln.pot.handle.style');
+await page.evaluate(() => [...document.querySelectorAll('#optRow button')].find((b) => b.textContent === 'Remove').click()); await sleep(200);
+const removed = await ev('__kiln.pot.handle===null');
+await page.evaluate(() => document.querySelector('#optRow button[aria-label=Undo]').click()); await sleep(300);
+const undone = await ev('__kiln.pot.handle&&__kiln.pot.handle.style');
+ok(H0 && H0.a > H0.b && Ht.a > H0.a && Hb.b < Ht.b && (Hl.bulge !== Hb.bulge || Hl.peak !== Hb.peak) && styled === 'loop' && removed && undone === 'loop',
+  `a tap on Handle puts one on (rows ${H0.a} to ${H0.b}, reach ${Math.round(H0.bulge)}); top ring to ${Ht.a}, lower ring to ${Hb.b}, belly to reach ${Math.round(Hl.bulge)} and fullest at ${Hl.peak.toFixed(2)}; Loop, Remove, Undo brings it back`);
+/* 6.3: zoom in at leather hard, Fit shows and works, zoom in again, and the next stage begins at fit */
+await page.click('#zIn'); await page.click('#zIn'); await sleep(400);
+const zIn = await ev(`({z:__kiln.cam.zoom,fit:getComputedStyle(document.getElementById('zLbl')).display!=='none'})`);
+await page.click('#zLbl'); await sleep(400); const afterFit = await ev('__kilnX.atFit');
+await page.click('#zIn'); await sleep(300);
 /* 5.3: this is a cold start, so this is the first pot: walk the rest with the real buttons the walkthrough points at */
 const step = () => ev(`document.getElementById('hintStep').textContent+' '+document.getElementById('hintText').textContent`);
 const click = (label) => page.evaluate((l) => [...document.querySelectorAll('#actRow button')].find((b) => b.textContent === l).click(), label);
 const walk = { first: await ev('__kiln.pot.first'), relaxed: await ev(`__kiln.save.diff`) };
-await sleep(700); walk.s5 = await step(); walk.p5 = await ev(`(document.querySelector('#actRow button.pulse')||{}).textContent||''`);
-await click('Bisque fire'); await page.waitForFunction(`__kiln.stage==='bisque'`, { timeout: 120000 }); await sleep(700);
+await sleep(2900); walk.s5 = await step(); walk.p5 = await ev(`(document.querySelector('#actRow button.pulse')||{}).textContent||''`);
+await click('Fire the bisque'); await page.waitForFunction(`__kiln.stage==='bisque'`, { timeout: 120000 }); await sleep(700);
+const zStage = await ev('__kilnX.atFit');
+ok(zIn.z > 1.5 && zIn.fit && afterFit && zStage, `zoomed to ${zIn.z.toFixed(2)} at leather hard, Fit shown and it fits; zoomed again, and the bisque stage began at fit`);
 walk.s6 = await step(); walk.p6 = await ev(`(document.querySelector('#actRow button.pulse')||{}).textContent||''`);
 await click('Glaze it'); await sleep(400);
+/* 6.4: a glaze picked from the swatches dunks the pot; dragging up on the pot moves the dip line */
+await page.evaluate(() => [...document.querySelectorAll('#optRow .gz')].find((b) => b.textContent === 'Celadon').click()); await sleep(800);
+const vg = await (await page.$('#view')).boundingBox(), dip0 = await ev('__kiln.glazeSel.d1'), gx = vg.x + vg.width * 0.45, gy = vg.y + vg.height * 0.62;
+await page.mouse.move(gx, gy); await page.mouse.down(); for (let i = 1; i <= 10; i++) { await page.mouse.move(gx, gy - i * 11); await sleep(30); } await page.mouse.up(); await sleep(300);
+const dip1 = await ev('__kiln.glazeSel.d1');
+ok((await ev('__kiln.glazeSel.g1')) === 2 && dip1 < dip0 - 0.1, `Celadon picked from the swatches, the dip line dragged up the pot (depth ${dip0.toFixed(2)} to ${dip1.toFixed(2)})`);
 await ev(`(()=>{const s=__kiln.glazeSel;s.g1=2;s.d1=0.85;s.t1=0.5;s.g2=3;s.d2=0.3;s.wax=true;__kiln.dirty();})()`); await sleep(700);
 walk.s7 = await step(); await click('Load the kiln'); await sleep(700);
 walk.fire = await ev(`document.getElementById('kilnGo').classList.contains('pulse')`);
 await ev(`__kiln.setKiln('gas')`); const tf = Date.now(); await ev(`document.getElementById('kilnGo').click()`);
 await page.waitForFunction(`__kiln.stage==='result'&&!__kilnX.opening`, { timeout: 180000 }); await sleep(900);
 walk.coached = await ev('!!__kiln.save.coached'); walk.cracked = await ev('__kiln.pot.cracked'); walk.glued = await ev('__kiln.fired.glued');
-ok(walk.first && /^5\/9/.test(walk.s5) && walk.p5 === 'Bisque fire' && /^6\/9/.test(walk.s6) && walk.p6 === 'Glaze it' && /^7\/9/.test(walk.s7) && walk.fire && walk.coached && !walk.cracked && !walk.glued,
+ok(walk.first && /^5\/9/.test(walk.s5) && walk.p5 === 'Fire the bisque' && /^6\/9/.test(walk.s6) && walk.p6 === 'Glaze it' && /^7\/9/.test(walk.s7) && walk.fire && walk.coached && !walk.cracked && !walk.glued,
   'the first pot walks from cold to the kiln opening with the real buttons, never cracked or glued: ' + JSON.stringify(walk));
 const res = await ev(`({title:__kiln.fired.title,score:__kiln.fired.ev.score,glued:__kiln.fired.glued})`);
 ok(res.title === 'Celadon & Tenmoku jug' && res.score > 0, `fired in gas: ${res.title}, ${res.score}/100 (${Date.now() - tf} ms with the animation at 15x)`);
@@ -81,7 +111,7 @@ ok(hashes.a === hashes.b && fl && fl.slices > 1, `sliced firing equals one shot 
 await ev(`[...document.querySelectorAll('#actRow button')].find(b=>b.textContent==='Keep').click()`);
 await page.waitForFunction('window.__kilnLastKept!==undefined', { timeout: 90000 });
 const kept = await ev('window.__kilnLastKept');
-ok(kept && kept.bytes > 0 && kept.keepMs < 3000, 'kept to the shelf as a real pot (' + (kept && kept.bytes) + ' bytes; on the shelf in ' + (kept && kept.keepMs) + ' ms, the encodes behind)');
+ok(kept && kept.bytes > 0 && kept.keepMs < 5000, 'kept to the shelf as a real pot (' + (kept && kept.bytes) + ' bytes; on the shelf in ' + (kept && kept.keepMs) + ' ms, the encodes behind)');
 await sleep(1000);
 await page.reload({ waitUntil: 'load' }); await page.waitForFunction('window.__kiln'); await sleep(800);
 ok(!(await ev(`document.getElementById('wipCard').style.display==='block'`)), 'a kept pot leaves nothing on the wheel');

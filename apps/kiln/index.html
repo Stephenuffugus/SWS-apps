@@ -74,6 +74,7 @@ h1{font-family:Fraunces,serif;font-weight:700;font-size:22px;letter-spacing:.14e
 #hintStep{display:none;background:#d9773c;color:#fff;border-radius:10px;padding:1px 8px;font:700 10.5px Inter}
 #hintBar.flash #hintText{color:#f0c27a}
 #viewPad{position:absolute;left:10px;bottom:10px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle,#2a221cd0 55%,#15110ee0);border:1.5px solid #6a5848;touch-action:none;display:flex;align-items:center;justify-content:center;z-index:2}
+#viewPad{transform:scale(.68);transform-origin:0 100%;transition:transform .15s}#viewPad.on{transform:none}
 #viewPad .lab{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font:700 9.5px Inter;letter-spacing:.12em;color:#c9b8a4}
 #viewPad .knob{width:34px;height:34px;border-radius:50%;background:#f1e7da;box-shadow:0 2px 8px #0008;display:flex;align-items:center;justify-content:center;transition:transform .12s;pointer-events:none}
 #viewPad.on{border-color:#d9773c}#viewPad.on .knob{transition:none;background:#d9773c}
@@ -86,6 +87,7 @@ h1{font-family:Fraunces,serif;font-weight:700;font-size:22px;letter-spacing:.14e
 .panel{padding:7px 10px calc(9px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
 .row{display:flex;gap:6px;align-items:center}
 .scroll{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.scroll.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
 /* tablet, desktop and landscape: from 700 px wide the tools move to a side panel and the pot gets the rest */
 @media (min-width:700px){
   #app{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr)}
@@ -142,6 +144,8 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
 .tileBench{display:flex;flex-direction:column;gap:8px;background:#211a15;border-radius:14px;padding:10px}
 .tileBench .lbl{min-width:70px}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:inset -2px -3px 5px #0006}
 .tileBig{width:96px;height:96px;border-radius:10px;flex:0 0 96px;background:#15110e}.nbTile{width:42px;height:42px;border-radius:8px;justify-self:center;background:#15110e}
+.hring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid #f0c27a;background:radial-gradient(circle,#f0c27a 0 3px,transparent 4px);box-shadow:0 0 0 1px #0007;touch-action:none;display:none;z-index:2;cursor:grab}
+.hring.on{background:radial-gradient(circle,#fff 0 3px,transparent 4px);border-color:#fff}
 .kthumb{float:left;width:76px;height:76px;margin:0 12px 2px 0;border-radius:10px;background:#1d1713;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .kthumb img{width:100%;height:100%;object-fit:cover}.kdraw{width:52px;height:52px;fill:none;stroke:#c9b8a4;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ocard::after{content:"";display:block;clear:both}
@@ -178,7 +182,7 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
     <div id="msg"></div>
     <div id="toast" style="position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:#2a221ce8;border:1px solid #f0c27a;color:#f0c27a;border-radius:16px;padding:7px 14px;font:600 12px Inter;display:none;white-space:nowrap;z-index:3"></div>
     <div id="viewPad" title="Hold and move to tilt and turn the view" aria-label="View pad: hold and move to tilt and turn the view, double tap to reset"><div class="knob"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="lab">VIEW</div></div>
-    <div id="zoomBox"><button id="spinBtn" title="Banding wheel" aria-label="Banding wheel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button><button id="zOut" aria-label="Zoom out">−</button><span id="zLbl" role="button" tabindex="0" aria-label="Reset zoom">100%</span><button id="zIn" aria-label="Zoom in">+</button></div>
+    <div id="zoomBox"><button id="spinBtn" style="display:none" title="Banding wheel" aria-label="Banding wheel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button><button id="zOut" aria-label="Zoom out">−</button><button id="zLbl" aria-label="Fit the pot in view" style="display:none;font-size:14px">Fit</button><button id="zIn" aria-label="Zoom in">+</button></div>
   </div>
   <div id="hintBar"><span id="hintStep"></span><span id="hintText">Pick a tool below</span></div>
   <div class="panel" id="panel">
@@ -205,7 +209,7 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
   <p class="note" id="studioNote" style="margin-top:8px"></p>
   <p class="note" style="margin-top:auto">Throw, trim and decorate, bisque, glaze, then fire it electric, gas, wood or raku.<br>Pinch or scroll to zoom. Drag empty space to turn the pot.</p>
   <p class="foot">A game by <a href="../" id="studioLink">Sky Wolf Studio</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20KILN">Feedback</a></p>
-  <p class="buildtag" id="buildTag">kiln-v1</p>
+  <p class="buildtag" id="buildTag">kiln-v2</p>
 </div>
 <div class="overlay" id="board"><h2>Order board</h2><p class="note" id="boardNote"></p><div class="list" id="orders"></div>
   <div class="row" style="width:100%;max-width:440px"><button class="act" id="shopBtn">Supplies</button><button class="act" id="boardBack">Studio door</button></div></div>
@@ -313,7 +317,7 @@ const TOOLDEFS={
  turn:{label:'Turn',kind:'turn',svg:'<path d="M4 12a8 8 0 1 0 3-6M4 4v4h4"/>',tip:'Drag to turn and tilt the pot. Pinch to zoom.'},
  trim:{label:'Trim',kind:'sil',svg:'<path d="M4 20l8-8M12 12l6-8M14 4h6v6"/>',tip:'Drag on the edge of the pot to shave clay away.'},
  foot:{label:'Foot',kind:'tapany',svg:'<path d="M5 9h14M7 9v6h10V9M9 15v3M15 15v3"/>',tip:'Tap anywhere to carve or remove a foot ring.'},
- handle:{label:'Handle',kind:'sil',svg:'<path d="M9 5h4a5 5 0 0 1 0 14H9"/>',tip:'Drag down the right side of the pot to pull a handle. Tap Handle again to remove it.'},
+ handle:{label:'Handle',kind:'turn',svg:'<path d="M9 5h4a5 5 0 0 1 0 14H9"/>',tip:'Drag down the right side of the pot to pull a handle. Tap Handle again to remove it.'},
  groove:{label:'Groove',kind:'tap',svg:'<path d="M4 8h16M4 12h16M4 16h16"/>',tip:'Tap the wall to cut a groove all the way round. Glaze pools in it.'},
  carve:{label:'Carve',kind:'brush',svg:'<path d="M4 20l6-6M10 14c4-1 6-5 10-10"/>',tip:'Carve lines into the clay. Glaze pools darker in the cuts.'},
  stamp:{label:'Stamp',kind:'tap',kit:'stamps',svg:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',tip:'Tap to press a stamp into the clay.'},
@@ -337,7 +341,7 @@ const TOOLDEFS={
  wipe:{label:'Wipe',kind:'brush',svg:'<rect x="4" y="8" width="16" height="9" rx="3"/>',tip:'Wipe off unfired enamel or luster.'}
 };
 const SHORT_TIPS={shape:'Drag the edge in · inside to belly out',open:'Press down at the top centre',raise:'Drag up to raise · down to squash',rib:'Drag along the wall to smooth',
- turn:'Drag to turn · View pad tilts',trim:'Drag the edge to shave clay',foot:'Tap to add or remove a foot',handle:'Drag down the right side',groove:'Tap the wall for a ring',carve:'Draw lines into the clay',
+ turn:'Drag to turn it · the pad tilts',trim:'Drag the edge to shave clay',foot:'Tap to add or remove a foot',handle:'Drag the rings to shape the handle',groove:'Tap the wall for a ring',carve:'Draw lines into the clay',
  stamp:'Tap to press a stamp',mark:'Tap to press your mark',slip:'Brush slip · or Dip in slip',sgraffito:'Scratch through the slip',trail:'Draw raised slip lines',inlay:'Carve & fill with slip',
  underglaze:'Paint under the glaze',wax:'Paint where glaze shouldn’t go',sponge:'Wipe off paint & wax',glazebrush:'Paint on glaze 2',enamel:'Paint bright enamels',luster:'Paint gold · try the rim',
  alter:'Slide to make it oval',facet:'Pick a number of sides',flute:'Pick a number of flutes',spout:'Tap the rim for a lip',lid:'Pick a lid shape',tspout:'Attach · lid + handle = teapot',wipe:'Wipe off enamel & luster'};
@@ -488,8 +492,8 @@ const texPend=new Set(),texSet=Object.getOwnPropertyDescriptor(THREE.Texture.pro
 for(const t of[mapTex,bumpTex,rmTex])Object.defineProperty(t,'needsUpdate',{configurable:true,get(){return false;},set(v){if(v)texPend.add(t);}});
 function flushTex(all){for(const t of texPend){texPend.delete(t);texSet.call(t,true);if(!all)break;}}
 const potMat=new THREE.MeshStandardMaterial({map:mapTex,bumpMap:bumpTex,bumpScale:2.2,roughnessMap:rmTex,metalnessMap:rmTex,roughness:1,metalness:1,envMapIntensity:0.85});
-const handleMat=new THREE.MeshStandardMaterial({color:0x999999,roughness:.8,metalness:0,envMapIntensity:.85});
-const lidMat=handleMat.clone();lidMat.side=THREE.DoubleSide;const spoutMat=handleMat.clone();const EXTRA_MATS=[handleMat,lidMat,spoutMat];
+const handleMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:1,bumpScale:1.2,envMapIntensity:.85}); // its maps come from the pot (fillHandleTex), set below
+const lidMat=new THREE.MeshStandardMaterial({color:0x999999,roughness:.8,metalness:0,envMapIntensity:.85,side:THREE.DoubleSide}),spoutMat=new THREE.MeshStandardMaterial({color:0x999999,roughness:.8,metalness:0,envMapIntensity:.85});const EXTRA_MATS=[handleMat,lidMat,spoutMat];
 // ---- heat: a pot at temperature is its own light. Per fragment black body emission from a temperature that differs
 // across the pot (the inside hottest, the thick belly holding heat, the thin rim and the handle cooling first), the room
 // dropped low while it glows, the glaze wet (low roughness) and dark under the glow until each part cools.
@@ -497,6 +501,7 @@ const HEAT={uP:{value:0},uOn:{value:0},uTime:{value:0}};
 const HEAT_FN=`uniform float uP;uniform float uOn;uniform float uTime;uniform float uLag;
 float heatLag(){
 #ifdef USE_MAP
+  if(uLag>=0.0)return uLag;
   float v=vMapUv.y;if(v>0.72)return 0.40;if(v>0.695)return 0.0;return 0.08+0.24*sin(3.14159*clamp(v/0.70,0.0,1.0));
 #else
   return uLag;
@@ -515,7 +520,7 @@ if(uOn>0.5){float lag=heatLag(),T=clamp(1.0-uP*1.45+lag,0.0,1.0);
 `;
 function heatify(mat,lag){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uP:HEAT.uP,uOn:HEAT.uOn,uTime:HEAT.uTime,uLag:{value:lag}});
   sh.fragmentShader=sh.fragmentShader.replace('#include <uv_pars_fragment>','#include <uv_pars_fragment>\n'+HEAT_FN).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+HEAT_MAIN);};mat.customProgramCacheKey=()=>'heat'+lag;mat.needsUpdate=true;}
-heatify(potMat,0);heatify(handleMat,0.02);heatify(lidMat,0.18);heatify(spoutMat,0.05);
+heatify(potMat,-1);heatify(handleMat,0.02);heatify(lidMat,0.18);heatify(spoutMat,0.05);
 function bbJS(T){const st=[[0.15,[0.35,0.02,0]],[0.35,[0.9,0.12,0.02]],[0.6,[1,0.42,0.08]],[0.85,[1,0.75,0.35]],[1,[1,0.93,0.72]]];if(T<=0.15)return st[0][1].map(v=>v*T/0.15);
   for(let i=1;i<st.length;i++)if(T<=st[i][0]){const[a,ca]=st[i-1],[b,cb]=st[i],k=(T-a)/(b-a);return mix(ca,cb,k);}return st[4][1];}
 const heatT=(p,lag)=>clamp(1-p*1.45+lag,0,1);
@@ -631,25 +636,108 @@ function updateGeometry(){
   updateHandle();updateExtras();
 }
 function disposeHandle(){if(!handleMesh)return;potGroup.remove(handleMesh);handleMesh.traverse(o=>{if(o.geometry)o.geometry.dispose();});handleMesh=null;}
-function handleCurve(a,b,bulge,th,side,twist){
-  const pts=[];
-  for(let k=0;k<=24;k++){const t=k/24,row=a+(b-a)*t,tt=row/(N-1),base=rAt(pot,Math.round(row))*modR(pot,tt,th,'o')-2,R=base+bulge*Math.sin(Math.PI*t)*(0.85+0.3*t);
-    const y=rowY(pot,row)+Math.sin(Math.PI*t)*bulge*0.18,z=twist?Math.sin(t*Math.PI*5)*twist:0;
-    pts.push(new THREE.Vector3(side*R,y,z));}
-  return new THREE.CatmullRomCurve3(pts);
+// ---- the handle: a pulled strap swept along an ear shaped curve, wearing the pot's own surface ----
+// Section: a flattened oval about 2.2 times as wide as it is thick with a shallow thumb groove down the outer face;
+// thickest where it leaves the pot at the top, 0.72 of that at the bottom. The curve springs up and out from the top
+// joint, is fullest at h.peak (about a third of the way down) and falls in. Each end flares to about 1.5 times its
+// width over its last eighth and sinks into the wall, with a small thumb pad at the lower joint. Loop, Twist and Ears
+// come from the same builder.
+function rAtF(p,row){const i=clamp(Math.floor(row),0,N-1),j=Math.min(N-1,i+1),f=clamp(row-i,0,1);return rAt(p,i)*(1-f)+rAt(p,j)*f;}
+function handleThick(){return Math.max(6,Math.min(13,pot.H*0.085));} // a pulled mug handle is about a thumb wide; 6 % read as a wire
+function strapGeo(h,o){
+  const S=o.segs,R=o.radial,side=o.side,th0=o.th,peak=clamp(h.peak||0.33,0.12,0.8),P=[],rowsV=[];
+  for(let k=0;k<=S;k++){const t=k/S,row=h.a+(h.b-h.a)*t,tt=row/(N-1),g=t<peak?0.5*t/peak:0.5+0.5*(t-peak)/(1-peak),out=o.bulge*Math.pow(Math.sin(Math.PI*g),0.7);
+    const wall=rAtF(pot,row)*modR(pot,tt,side>0?Math.PI/2:-Math.PI/2,'o'),lift=o.bulge*0.2*Math.sin(Math.PI*Math.min(1,g*1.4))*(1-t);
+    const y=rowY(pot,row)+lift;P.push(new THREE.Vector3(side*(wall-th0*0.7+out),y,o.zoff?o.zoff(t):0)); /* the joint's centre sits a thickness inside the wall */rowsV.push(clamp(y/pot.H,0,1));}
+  // both ends carry on into the wall, so the joint is the strap sinking into clay, never an open edge
+  // continuing each end's own direction (a fixed inward step kinked the lower end into a twisted sheet)
+  // straight into the wall, square to it: the root is buried, never a cut end standing off the clay
+  const inA=P[0].clone().add(new THREE.Vector3(-side*th0*3.2,0,0)),inB=P[S].clone().add(new THREE.Vector3(-side*th0*3.2,0,0));P.unshift(inA);P.push(inB);
+  const pos=[],uv=[],idx=[],T=new THREE.Vector3(),Nn=new THREE.Vector3();
+  const S2=S+2;
+  for(let k=0;k<=S2;k++){const t=clamp((k-1)/S,0,1);T.subVectors(P[Math.min(S2,k+1)],P[Math.max(0,k-1)]).normalize();Nn.set(-T.y*side,T.x*side,0).normalize();
+    const e=Math.min(t,1-t)*8,ends=1-(e>=1?1:e*e*(3-2*e));
+    // a modest swell where it meets the wall (a wide flare left thin blades lying on the curved wall), tapering away
+    // inside the wall on the two hidden end rings; the thumb pad is a soft swell, not a ridge (a sharp one caught the light as a pale lump)
+    const hidden=k===0||k===S2?0.9:1;
+    // at the wall the strap gathers into a thicker, narrower root, the way a pulled handle is smoothed on: its wide edges
+    // would otherwise lie on the curved wall as thin blades
+    let th=th0*(1-0.28*t)*(1+0.45*ends*ends)*hidden,w=(o.round?th:th*2.2)*(1+0.3*ends*ends)*(hidden<1?0.8:1);
+    const pad=o.round?0:0.15*th0*Math.exp(-Math.pow((t-0.86)/0.07,2));
+    for(let j=0;j<=R;j++){const f=j/R*TAU,c=Math.cos(f),sn=Math.sin(f);let rad=th/2*c;
+      if(!o.round&&c>0){rad*=1-0.3*Math.exp(-Math.pow(sn/0.3,2));rad+=pad*c;}
+      pos.push(P[k].x+Nn.x*rad,P[k].y+Nn.y*rad,P[k].z+w/2*sn);uv.push(j/R,t);}}
+  // winding follows the side: with it backwards on the +x handle every face was turned inside out, so the strap showed
+  // its inner surface (a wire, thin bright sheets at the joints), which is what read as "not the same quality"
+  for(let k=0;k<S2;k++)for(let j=0;j<R;j++){const a2=k*(R+1)+j,b2=a2+R+1;if(side>0)idx.push(a2,a2+1,b2,b2,a2+1,b2+1);else idx.push(a2,b2,a2+1,b2,b2+1,a2+1);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  return{g,rowsV};
 }
-function updateHandle(){
+// the handle's own texture set, cut from the pot's wall at the handle's side, row by row at the same height
+const HTW=64,HTH=256,hTexC=mkCanvas(HTW,HTH),hTexB=mkCanvas(HTW,HTH),hTexR=mkCanvas(HTW,HTH);
+let handleRowsV=null,handleTexDirty=true;
+function pullingLines(seed){const c=hTexB.getContext('2d'),R=rng(seed);c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,HTW,HTH);
+  for(let i=0;i<26;i++){const x=R()*HTW,v=128+(R()-.5)*44;c.fillStyle=`rgb(${v|0},${v|0},${v|0})`;c.fillRect(x,0,0.6+R()*1.4,HTH);}}
+function fillHandleTex(){
+  if(!pot.handle||!handleRowsV)return;
+  const cc=hTexC.getContext('2d'),rc=hTexR.getContext('2d'),sw=Math.max(8,Math.round(HTW*TS)),x0=Math.round(TW*0.25-sw/2),n=handleRowsV.length;
+  for(let j=0;j<HTH;j++){const t=j/(HTH-1),q=t*(n-1),i=Math.floor(q),f=q-i,v=handleRowsV[i]*(1-f)+handleRowsV[Math.min(n-1,i+1)]*f,sy=clamp(Math.round(v*V_OUT*TH),0,TH-1);
+    cc.drawImage(colorOut,x0,sy,sw,1,0,j,HTW,1);rc.drawImage(rmOut,x0,sy,sw,1,0,j,HTW,1);}
+  if(fired&&(stage==='result'||stage==='enamel'||stage==='firing')){ // glaze breaks thinner on the strap's edges
+    const g=cc.createLinearGradient(0,0,HTW,0);[[0,0],[0.18,0],[0.25,0.16],[0.32,0],[0.68,0],[0.75,0.16],[0.82,0],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,240,220,${a})`));cc.fillStyle=g;cc.fillRect(0,0,HTW,HTH);}
+  hTex.c.needsUpdate=true;hTex.r.needsUpdate=true;
+}
+const hTex={c:new THREE.CanvasTexture(hTexC),b:new THREE.CanvasTexture(hTexB),r:new THREE.CanvasTexture(hTexR)};
+hTex.c.colorSpace=THREE.SRGBColorSpace;for(const k in hTex){hTex[k].flipY=false;hTex[k].wrapS=THREE.RepeatWrapping;}
+handleMat.map=hTex.c;handleMat.bumpMap=hTex.b;handleMat.roughnessMap=hTex.r;handleMat.metalnessMap=hTex.r;handleMat.needsUpdate=true;
+function updateHandle(light){
   disposeHandle();const h=pot.handle;if(!h)return;
-  const thick=Math.max(3.5,Math.min(7,pot.H*0.035)),g=new THREE.Group(),style=h.style||'strap';
-  const add=(geo,sz)=>{if(sz)geo.scale(1,1,sz);g.add(new THREE.Mesh(geo,handleMat));};
-  if(style==='strap')add(new THREE.TubeGeometry(handleCurve(h.a,h.b,h.bulge,Math.PI/2,1),48,thick,12,false),1.6);
-  else if(style==='loop')add(new THREE.TubeGeometry(handleCurve(h.a,h.b,h.bulge*1.25,Math.PI/2,1),48,thick*1.15,14,false));
-  else if(style==='twist'){add(new THREE.TubeGeometry(handleCurve(h.a,h.b,h.bulge,Math.PI/2,1,thick*0.7),64,thick*0.62,10,false));
-    const c2=handleCurve(h.a,h.b,h.bulge,Math.PI/2,1,-thick*0.7);add(new THREE.TubeGeometry(c2,64,thick*0.62,10,false));}
-  else if(style==='lugs'){const a=N-5,b=Math.max(FOOT_ROWS+2,N-17),bl=Math.min(18,h.bulge);
-    add(new THREE.TubeGeometry(handleCurve(a,b,bl,Math.PI/2,1),32,thick*0.9,10,false),1.3);
-    add(new THREE.TubeGeometry(handleCurve(a,b,bl,-Math.PI/2,-1),32,thick*0.9,10,false),1.3);}
-  handleMesh=g;potGroup.add(g);
+  const th=handleThick(),g=new THREE.Group(),style=h.style||'strap',segs=light?20:64,radial=light?8:16;let main=null;
+  const add=o=>{const r=strapGeo(o.h||h,Object.assign({segs,radial,side:1,th,bulge:h.bulge},o));g.add(new THREE.Mesh(r.g,handleMat));if(!main)main=r;};
+  if(style==='strap')add({});
+  else if(style==='loop')add({round:true,th:th*1.15,bulge:h.bulge*1.25});
+  else if(style==='twist'){add({round:true,th:th*0.62,zoff:t=>Math.sin(t*Math.PI*5)*th*0.7});add({round:true,th:th*0.62,zoff:t=>-Math.sin(t*Math.PI*5)*th*0.7});}
+  else if(style==='lugs'){const bl=Math.min(18,h.bulge),eh={a:h.a,b:h.b,peak:h.peak};add({h:eh,bulge:bl,th:th*0.9});add({h:eh,bulge:bl,th:th*0.9,side:-1});}
+  handleRowsV=main.rowsV;handleMesh=g;potGroup.add(g);if(!h._seed)h._seed=(Math.random()*1e9)|0;pullingLines(h._seed);hTex.b.needsUpdate=true;
+  handleTexDirty=true;
+}
+
+
+// ---- placing the handle by touching it: three rings on the handle itself ----
+// Tap Handle and a handle is there, well placed for this pot, turned to show in profile. The top and bottom rings slide
+// the joints along the wall; the belly ring pulls it out or in and moves its fullest point up or down. A tap never
+// deletes anything: Remove does, and Undo covers every change.
+function defaultHandle(style){
+  const a=Math.round((N-1)*0.82),mr=Math.max(...pot.r),lug=style==='lugs';
+  return{a,b:lug?a-10:Math.round((N-1)*0.40),bulge:lug?16:clamp(mr*0.75,22,60),peak:0.33,style}; // room for fingers
+}
+function handleSnap(){decoHist.push({layers:[],used:new Set(pot.used),g2:glazeSel.g2,hs:true,handle:pot.handle?JSON.parse(JSON.stringify(pot.handle)):null});while(decoHist.length>5){for(const[,c]of decoHist.shift().layers)canvasPool.push(c);}}
+function addHandle(){handleSnap();pot.handle=defaultHandle(brush.handle||'strap');pot.used.add('handle');cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;dirtyGeom=true;scrape();buildPanel();}
+function handlePoint(t){ // the centre line of the handle at t, in the pot's local space (the side facing +x)
+  const h=pot.handle,peak=clamp(h.peak||0.33,0.12,0.8),row=h.a+(h.b-h.a)*t,g=t<peak?0.5*t/peak:0.5+0.5*(t-peak)/(1-peak),bl=h.style==='lugs'?Math.min(18,h.bulge):h.style==='loop'?h.bulge*1.25:h.bulge;
+  const wall=rAtF(pot,row)*modR(pot,row/(N-1),Math.PI/2,'o'),lift=bl*0.2*Math.sin(Math.PI*Math.min(1,g*1.4))*(1-t);
+  return new THREE.Vector3(wall+bl*Math.pow(Math.sin(Math.PI*g),0.7)*(t===0||t===1?0:1),rowY(pot,row)+lift,0);
+}
+const hRings=['top','belly','bot'].map(k=>{const d=document.createElement('div');d.className='hring';d.dataset.r=k;d.setAttribute('aria-label',{top:'Top joint',belly:'Handle curve',bot:'Lower joint'}[k]);document.getElementById('wrap').appendChild(d);return d;});
+let ringDrag=null;
+function ringsOn(){return stage==='leather'&&tool==='handle'&&pot&&pot.handle&&!document.querySelector('.overlay.show');}
+function placeRings(){
+  const on=ringsOn();for(const d of hRings)d.style.display=on?'block':'none';if(!on)return;
+  potGroup.updateMatrixWorld();const r=view.getBoundingClientRect(),w=document.getElementById('wrap').getBoundingClientRect();
+  const at={top:0,bot:1,belly:clamp(pot.handle.peak||0.33,0.12,0.8)};
+  for(const d of hRings){const p=potGroup.localToWorld(handlePoint(at[d.dataset.r])).project(camera);d.style.left=((p.x+1)/2*r.width+r.left-w.left)+'px';d.style.top=((1-p.y)/2*r.height+r.top-w.top)+'px';}
+}
+for(const d of hRings){
+  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();d.setPointerCapture(e.pointerId);handleSnap();const h0=pot.handle;ringDrag={id:e.pointerId,r:d.dataset.r,x0:e.clientX,y0:e.clientY,a:h0.a,b:h0.b,bulge:h0.bulge,peak:h0.peak||0.33};d.classList.add('on');wake(60);});
+  d.addEventListener('pointermove',e=>{if(!ringDrag||ringDrag.id!==e.pointerId)return;const h=pot.handle;if(!h)return;
+    // relative to where the finger landed, so the ring never jumps
+    const D=ringDrag,dx=e.clientX-D.x0,dy=e.clientY-D.y0,rpp=(N-1)/Math.max(1,SIL.y[0]-SIL.y[N-1]),dRows=dy*rpp;
+    if(D.r==='top')h.a=clamp(Math.round(D.a-dRows),h.b+6,N-2);
+    else if(D.r==='bot')h.b=clamp(Math.round(D.b-dRows),FOOT_ROWS+1,h.a-6);
+    else{h.bulge=clamp(D.bulge+dx/Math.max(0.05,SIL.ppu[N>>1]),8,70);h.peak=clamp(D.peak+dRows/Math.max(1,h.a-h.b),0.15,0.75);}
+    updateHandle(true);wake(60);});
+  const end=e=>{if(!ringDrag||ringDrag.id!==e.pointerId)return;ringDrag=null;d.classList.remove('on');updateHandle(false);scrape();wipSoon(1500);wake(30);};
+  d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
 }
 
 // ---- lid & teapot spout ----
@@ -683,12 +771,24 @@ function taperTube(curve,r0,r1,segs,radial){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
 // ====================== camera ======================
+// fit: the pot with its handle, lid and spout framed inside the clear rectangle between the top strip and the controls at
+// the bottom of the view, with a margin. Re-measured every frame, so it re-fits when a panel changes height.
+function clearInsets(){
+  const vr=view.getBoundingClientRect(),card=document.getElementById('card'),zb=document.getElementById('zoomBox');
+  let top=44;if(card.style.display==='block'){const cr=card.getBoundingClientRect();top=Math.max(top,cr.bottom-vr.top+10);}
+  const zr=zb.getBoundingClientRect(),bottom=zr.height?Math.max(24,vr.bottom-zr.top+8):24;
+  return{top,bottom,H:Math.max(1,vr.height),W:Math.max(1,vr.width)};
+}
 function fitCam(){
   let mr=0;for(const r of pot.r)mr=Math.max(mr,r);if(pot.handle)mr+=pot.handle.bulge*0.6;if(pot.tspout)mr+=pot.tspout.len*pot.H*0.5;
-  const half=Math.max(pot.H*(pot.lid?0.75:0.62),mr*0.85,60),aspect=camera.aspect;
-  const dV=half/Math.tan(camera.fov*Math.PI/360),dH=(mr*1.25)/(Math.tan(camera.fov*Math.PI/360)*aspect);
-  return {d:Math.max(dV,dH)*1.25,ty:pot.H*0.46};
+  const ins=clearInsets(),fv=clamp((ins.H-ins.top-ins.bottom)/ins.H,0.3,1),fh=clamp((ins.W-32)/ins.W,0.5,1),tn=Math.tan(camera.fov*Math.PI/360);
+  const half=Math.max(pot.H*(pot.lid?0.62:0.55),mr*0.85,50),aspect=camera.aspect;
+  const dV=half/(tn*fv),dH=(mr*1.15)/(tn*aspect*fh),d=Math.max(dV,dH)*1.2;
+  return {d,ty:pot.H*0.46+(ins.top-ins.bottom)/2*(2*d*tn)/ins.H};
 }
+function zoomLim(){return stage==='throw'?[0.8,1.6]:stage==='firing'?[0.6,1.2]:[0.6,6];}
+function setZoom(z){const[a,b]=zoomLim();cam.zoom=clamp(z,a,b);wake(60);}
+function fitView(){cam.zoom=1;cam.panX=0;wake(60);}
 function updateCamera(dt){
   const f=fitCam();
   const k=1-Math.pow(0.001,dt);
@@ -699,7 +799,7 @@ function updateCamera(dt){
   cam.elev+=(cam.tElev-cam.elev)*k;cam.yaw+=(cam.tYaw-cam.yaw)*Math.min(1,k*1.5);
   camera.position.set(cam.panX,cam.targetY+Math.sin(cam.elev)*cam.dist,Math.cos(cam.elev)*cam.dist);
   camera.lookAt(cam.panX,cam.targetY,0);
-  document.getElementById('zLbl').textContent=Math.round(cam.zoom*100)+'%';
+  const atFit=Math.abs(cam.zoom-1)<0.02&&Math.abs(cam.panX)<1;document.getElementById('zLbl').style.display=atFit?'none':'';
 }
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
@@ -745,10 +845,10 @@ const D=()=>pot&&pot.first?DIFF.relaxed:(DIFF[save.diff]||DIFF.relaxed); // the 
 function assist(){return 1-D().damp*clamp((pot.wobble-0.45)/0.6,0,1)*0.85;}
 const throwHist=[];
 function throwSnap(){throwHist.push({r:pot.r.slice(),H:pot.H,V:pot.V,open:pot.open,wall:pot.wall,ridges:pot.ridges.slice(),wobble:pot.wobble});if(throwHist.length>20)throwHist.shift();}
-function throwUndo(){const h=throwHist.pop();if(!h){say('Nothing to undo.');return;}Object.assign(pot,{r:h.r,H:h.H,V:h.V,open:h.open,wall:h.wall,ridges:h.ridges,wobble:Math.min(h.wobble,0.3),collapsed:false,danger:0});slumpT=0;dirtyGeom=true;say('Undone.');buildPanel();}
+function throwUndo(){const h=throwHist.pop();if(!h){say('Nothing to undo.');return;}Object.assign(pot,{r:h.r,H:h.H,V:h.V,open:h.open,wall:h.wall,ridges:h.ridges,wobble:Math.min(h.wobble,0.3),collapsed:false,danger:0});slumpT=0;dirtyGeom=true;0;buildPanel();}
 let recentreCD=0;
 function recentre(){if(pot.collapsed){say('Too late. Undo or new clay');return;}if(recentreCD>0){say('Give it a second…');return;}
-  throwSnap();pot.wobble*=0.25;pot.danger=0;for(let i=0;i<N;i++)pot.ridges[i]=Math.min(1,pot.ridges[i]+0.04);recentreCD=2.5;squelch(30);dirtyGeom=true;say('Re-centred');}
+  throwSnap();pot.wobble*=0.25;pot.danger=0;for(let i=0;i<N;i++)pot.ridges[i]=Math.min(1,pot.ridges[i]+0.04);recentreCD=2.5;squelch(30);dirtyGeom=true;0;}
 
 let ptr=null;const pointers=new Map();let gesture=null,ignoreUntilClear=false;
 function shapeTick(dt){
@@ -826,7 +926,8 @@ function decoSnap(key){
 function decoUndo(){
   const s=decoHist.pop();if(!s){say('Nothing to undo');return;}wipMark(s.layers.map(([n])=>n));
   for(const[n,c]of s.layers){const x=cx2(L[n]);x.globalCompositeOperation='copy';x.drawImage(c,0,0);x.globalCompositeOperation='source-over';canvasPool.push(c);}
-  pot.used=s.used;glazeSel.g2=s.g2;bumpTex.needsUpdate=true;dirtyTex=true;say('Undone');buildPanel();
+  if(s.hs){pot.handle=s.handle;dirtyGeom=true;}
+  pot.used=s.used;glazeSel.g2=s.g2;bumpTex.needsUpdate=true;dirtyTex=true;buildPanel();
 }
 function brushAt(h,first){
   if(TOOL_LAYERS[tool])wipMark(TOOL_LAYERS[tool]); // every dab, not just the first: a save can land mid stroke
@@ -898,7 +999,7 @@ function grooveAt(h){
   bumpTex.needsUpdate=true;dirtyTex=true;pot.used.add('carve');scrape();
 }
 function dipSlip(level){
-  decoSnap('dipslip');  const c=cx2(L.slip);c.fillStyle=brush.color.slip;const y=TH*V_OUT*(1-level);c.fillRect(0,y,TW,TH-y);dirtyTex=true;pot.used.add('slip');say('Dipped · try Sgraffito');
+  decoSnap('dipslip');  const c=cx2(L.slip);c.fillStyle=brush.color.slip;const y=TH*V_OUT*(1-level);c.fillRect(0,y,TW,TH-y);dirtyTex=true;pot.used.add('slip');0;
 }
 
 // ====================== composition ======================
@@ -937,7 +1038,7 @@ function fillAbove(c,E){c.beginPath();c.moveTo(0,TH*V_RIM);for(let x=0;x<=TW;x+=
 function drawRawGlaze(c){
   const r=cx2(rawC);r.clearRect(0,0,TW,TH);
   const{E1,E2}=glazeRegions(),G1=GLAZES[glazeSel.g1],G2=glazeSel.g2>=0?GLAZES[glazeSel.g2]:null;
-  const chalk=g=>rgb(mix(g.c,[240,236,228],.45));
+  const chalk=g=>rgb(mix(g.c,[240,236,228],.3)); // chalky, but a step toward the fired colour so a dark swatch is not a pink pot
   r.fillStyle=chalk(G1);fillAbove(r,E1);
   if(glazeSel.liner==='g1')r.fillRect(0,TH*V_RIM,TW,TH*(1-V_RIM));
   if(G2){r.fillStyle=chalk(G2);fillAbove(r,E2);if(glazeSel.liner==='g2')r.fillRect(0,TH*V_RIM,TW,TH*(1-V_RIM));
@@ -1156,12 +1257,12 @@ function composeFired(){
   mapTex.needsUpdate=true;rmTex.needsUpdate=true;
   // match the handle to the glaze at its height
   const matchAt=(mat,u,v)=>{const d=cx2(colorOut).getImageData(Math.round(u*TW)%TW,Math.round(v*TH),1,1).data;mat.color.setRGB(d[0]/255,d[1]/255,d[2]/255,THREE.SRGBColorSpace);const rr=cx2(rmOut).getImageData(Math.round(u*TW)%TW,Math.round(v*TH),1,1).data;mat.roughness=rr[1]/255;mat.metalness=rr[2]/255*0.5;};
-  if(pot.handle)matchAt(handleMat,0.25,V_OUT*((pot.handle.a+pot.handle.b)/2)/(N-1));
+  handleTexDirty=true; // the handle wears the fired surface too
   matchAt(lidMat,0.5,V_OUT-0.01);if(pot.tspout)matchAt(spoutMat,0.75,V_OUT*Math.min(0.95,pot.tspout.row+0.15));
 }
 function handlePreFireColor(){
   if(fired&&(stage==='result'||stage==='enamel'))return;const cl=clayOf(pot);const body=stage==='throw'?cl.wet:stage==='leather'?cl.leather:cl.bisque;
-  for(const m of EXTRA_MATS){m.color.setRGB(body[0]/255,body[1]/255,body[2]/255,THREE.SRGBColorSpace);m.roughness=stage==='throw'?0.3:0.85;m.metalness=0;}
+  for(const m of[lidMat,spoutMat]){m.color.setRGB(body[0]/255,body[1]/255,body[2]/255,THREE.SRGBColorSpace);m.roughness=stage==='throw'?0.3:0.85;m.metalness=0;}
 }
 
 // ====================== evaluation ======================
@@ -1363,9 +1464,8 @@ function kilnThumbs(){
 const KILN_H=1.9;
 function kilnIn(){
   const id=bisqueAnim||pot._enamelFiring?'electric':kilnSel==='raku'?'gas':kilnSel;
-  kilnPrevZoom=cam.zoom;cam.zoom=Math.min(cam.zoom,0.72);
   loadKilns().then(()=>{if(stage!=='firing'||opening)return;const m=KILN_MODELS[id];if(!m)return;kilnShown=m;
-    const h=Math.max(pot.H,90)*KILN_H/Math.max(1,m.userData.aspect*0.75);m.scale.setScalar(h);m.position.set(0,-6,0);m.rotation.y=0;m.visible=true;
+    const f=fitCam(),visH=2*f.d*Math.tan(camera.fov*Math.PI/360),h=Math.min(Math.max(pot.H,90)*KILN_H/Math.max(1,m.userData.aspect*0.75),visH*0.8/Math.max(1,m.userData.aspect*0.6));m.scale.setScalar(h);m.position.set(0,-6,0);m.rotation.y=0;m.visible=true;
     for(const x of m.userData.mats){x.opacity=1;}scene.add(m);potGroup.visible=false;wheelHead.visible=wheelBody.visible=shadow.visible=false;wake(30);});
 }
 let kilnPrevZoom=1;
@@ -1374,7 +1474,7 @@ function kilnAway(k){ // 0 to 1: the kiln steps back and fades as its door opens
   if(!kilnShown)return;const m=kilnShown;m.position.z=-k*120;m.position.y=-6-k*20;for(const x of m.userData.mats)x.opacity=1-k;
   potGroup.visible=k>0.05;shadow.visible=true;if(k>=1)kilnHide();}
 function kilnHide(){if(kilnShown){scene.remove(kilnShown);kilnShown.position.set(0,-6,0);for(const x of kilnShown.userData.mats){x.opacity=1;if(x.emissive)x.emissiveIntensity=0;}kilnShown=null;}
-  potGroup.visible=true;wheelHead.visible=true;shadow.visible=true;cam.zoom=kilnPrevZoom||1;}
+  potGroup.visible=true;wheelHead.visible=true;shadow.visible=true;}
 // the raku bin stands where the pot drops
 let binShown=null;
 function binShow(on,y){const m=KILN_MODELS.raku;if(!m)return;if(on&&!binShown){binShown=m;scene.add(m);m.scale.setScalar(Math.max(pot.H,90)*1.25);m.position.set(0,-Math.max(pot.H,90)*1.25*0.62,0);for(const x of m.userData.mats)x.opacity=1;}
@@ -1397,7 +1497,7 @@ async function toWareBoard(){
   const e={id:'w'+Date.now().toString(36),t:Date.now(),meta,layers:{}};for(const n2 of LAYER_NAMES)e.layers[n2]=await toBlob(L[n2]);
   const thumb=await toBlob(screenThumb(),'image/jpeg',0.8);e.thumb=thumb;
   if(!(await kdbTx('ware','readwrite',os=>{os.put(e,e.id);}))){say('Could not reach the ware board');return;}
-  await wareList();wipClear();say(`On the ware board (${wareCache.length} of 2 waiting)`);
+  await wareList();wipClear();0;
   if(mode==='studio'){order=null;showBoard();}else openClay();
 }
 function wareRow(ar){
@@ -1435,7 +1535,7 @@ function snapshotPot(size=360,caption=null){
   const r=view.getBoundingClientRect(),S=Math.min(r.width,r.height);
   renderer.setSize(S,S,false);camera.aspect=1;camera.updateProjectionMatrix();
   const f=fitCam(),el2=measure(pot).ratio<0.8?0.55:0.3,d=f.d*0.82;cam.zoom=1;camera.position.set(0,f.ty+Math.sin(el2)*d,Math.cos(el2)*d);camera.lookAt(0,f.ty,0);
-  potGroup.rotation.y=-0.6;wheelHead.visible=false;wheelBody.visible=false;flushTex(true);
+  potGroup.rotation.y=-0.6;wheelHead.visible=false;wheelBody.visible=false;if(pot.handle&&handleMesh)fillHandleTex();flushTex(true);
   renderer.setClearColor(0x2a221c,1);renderer.render(scene,camera);
   const url=renderer.domElement.toDataURL('image/jpeg',0.85);
   renderer.setClearColor(0x000000,0);wheelHead.visible=wheelBody.visible=true;cam.zoom=keepZ;cam.elev=keepE;cam.yaw=keepY;resize();
@@ -1465,7 +1565,7 @@ async function saveSpin(){
   const blob=new Blob(chunks,{type:mime.split(';')[0]}),name=(fired.customName&&fired.customName.trim())||fired.title,fname='kiln-'+name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+(mime.includes('mp4')?'.mp4':'.webm');
   if(!blob.size){say('Recording failed');return;}
   try{const file=new File([blob],fname,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();say('Video saved');}catch(e){say('Couldn’t save the video');}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();0;}catch(e){say('Couldn’t save the video');}
 }
 // a kept piece keeps what it needs to stand up again: the pot itself, its fired colour (JPEG), bump and gloss (PNG) at
 // 768 px, and a 360 px thumbnail, in IndexedDB "kiln" store "shelf". Older photo-only pieces stay in kiln.shelf3.
@@ -1479,7 +1579,7 @@ function pieceInfo(ev){return`${clayOf(pot).name} · ${ev.m.h.toFixed(1)} × ${e
 const shelfPend=new Map();
 function copyScaled(src){const c=mkCanvas(SHELF_TEX,SHELF_TEX);c.getContext('2d').drawImage(src,0,0,SHELF_TEX,SHELF_TEX);return c;}
 function screenThumb(){
-  flushTex(true);renderer.render(scene,camera);
+  if(pot.handle&&handleMesh)fillHandleTex();flushTex(true);renderer.render(scene,camera);
   const cv=renderer.domElement,w=cv.width,h=cv.height,S=Math.min(w,h,Math.round(w*1.0));
   _v.set(0,pot.H*0.5,0).project(camera);const cy=clamp(Math.round((1-_v.y)/2*h-S/2),0,Math.max(0,h-S)),cx=Math.round((w-S)/2);
   const t=mkCanvas(360,360),x=t.getContext('2d');x.fillStyle='#2a221c';x.fillRect(0,0,360,360);x.drawImage(cv,cx,cy,S,S,0,0,360,360);return t;
@@ -1518,7 +1618,7 @@ async function keep(){
   else e=await storePiece('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(e){askPersist();e.job.then(f=>{window.__kilnLastKept=f?{id:f.id,bytes:f.bytes,thumb:f.thumb.size,color:f.color.size,bump:f.bump.size,rm:f.rm.size,keepMs:keepMsLast}:null;});}
   else{const img=await snapshotPot();const s=loadShelf();s.unshift({img,name:(fired.customName&&fired.customName.trim())||fired.title,info:pieceInfo(ev),score:ev.score});saveShelf(s);window.__kilnLastKept=null;}
-  wipClear();say('On the shelf.');setTimeout(afterPiece,700);
+  wipClear();0;setTimeout(afterPiece,700);
 }
 async function shelfItems(){const a=await kdbTx('shelf','readonly',os=>os.getAll());return(a||[]).filter(e=>e&&e.pot&&e.thumb).sort((x,y)=>y.t-x.t);}
 function shelfTile(g,src,label,fn){const d=document.createElement('div'),im=document.createElement('img'),sp=document.createElement('span');im.src=src;im.alt=label;sp.textContent=label;d.appendChild(im);d.appendChild(sp);d.onclick=fn;g.appendChild(d);}
@@ -1553,7 +1653,7 @@ async function openPiece(it){
   order=null;shelfOpen=it.id;stage='result';tool='turn';bisqueAnim=false;kilnT=0;coach=null;spin=false;
   cam.tYaw=cam.yaw=0;cam.zoom=1;cam.panX=0;cam.tElev=measure(pot).ratio<0.8?0.6:0.3;
   bumpTex.needsUpdate=true;dirtyGeom=dirtyTex=true;
-  hide('potView');hide('shelf');hide('title');setStage();composeFired();refreshResult();say('Back on the turntable');
+  hide('potView');hide('shelf');hide('title');setStage();composeFired();refreshResult();0;
 }
 async function putBack(){
   say('Putting it back…');await storePiece(shelfOpen);shelfOpen=null;
@@ -1621,7 +1721,7 @@ async function wipRestore2(got){
   cam.tYaw=cam.yaw=0;cam.zoom=1;cam.panX=0;cam.tElev=stage==='throw'?0.16:0.3;spin=false;coach=save.coached?null:(save.coachStep||0);bisqueAnim=false;kilnT=0;
   bumpTex.needsUpdate=true;dirtyGeom=dirtyTex=true;wipOn=true;wipFresh=false;
   setStage();if(fired&&(stage==='result'||stage==='enamel')){composeFired();if(stage==='result')refreshResult();}
-  say(stage==='result'?'Your fired pot, as you left it':'Back on the wheel, as you left it');
+  0;
 }
 document.addEventListener('pointerup',()=>wipSoon(3000),true);
 document.addEventListener('input',()=>wipSoon(3000),true);
@@ -1654,7 +1754,7 @@ function startOpening(){
   opening={t:0,dur:REDUCED?0.8:raku?4.4:4.5,raku:raku&&!REDUCED,crackly,pinged:false,smoke:null};
   for(const m of[potMat,...EXTRA_MATS])m.emissiveIntensity=0;HEAT.uOn.value=1;HEAT.uP.value=0;studioBg();
   {let mr=0;for(const r of pot.r)mr=Math.max(mr,r);halo.position.set(0,pot.H*0.5,-mr*1.3);halo.scale.set(mr*5.5,mr*5.5,1);halo.visible=!REDUCED;}
-  document.getElementById('actRow').style.visibility='hidden';say(raku?'Pulled out glowing…':'Opening the kiln…');
+  document.getElementById('actRow').style.visibility='hidden';0;
   settle();if(crackly&&!opening.raku)pings(REDUCED?6:18,REDUCED?1:4);
 }
 function openingTick(dt){
@@ -1690,7 +1790,7 @@ function endOpening(){
   if(o.smoke)for(const s of o.smoke){scene.remove(s);s.material.dispose();}
   for(const m of[potMat,...EXTRA_MATS])m.emissiveIntensity=0;HEAT.uOn.value=0;halo.visible=false;studioBg();roomLight(1);hemi.color.setRGB(1,0.945,0.88);
   document.getElementById('actRow').style.visibility='';
-  if(fired.glued){}else if(pot.cracked){crack();buzz([20,30,20]);say('It cracked cooling · mend with gold?');}else{ting();buzz(25);}
+  if(fired.glued){}else if(pot.cracked){crack();buzz([20,30,20]);say('Mend the crack with gold');}else{ting();buzz(25);}
 }
 // the cooling ping of crazing: short high ticks at random, fading
 function pings(n,over){if(!AC||!save.sound)return;const now=AC.currentTime;
@@ -1705,7 +1805,14 @@ function settle(){if(!AC||!save.sound)return;const now=AC.currentTime,s=AC.creat
 // ====================== input ======================
 const el=renderer.domElement;
 el.addEventListener('pointerdown',e=>{
-  initAudio();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);
+  initAudio();const now0=performance.now(),offPot=!hitPot(e.clientX,e.clientY);
+  if(pointers.size===1){const[oid]=[...pointers.keys()],o=pdown.get(oid);
+    // a second finger only pinches when both land within 120 ms or both land off the pot; during a stroke it does nothing
+    if(!(o&&(now0-o.t<120||(o.off&&offPot)))){ignoredP.add(e.pointerId);return;}
+    if(ptr&&ptr.paint&&now0-o.t<120)decoUndo();}
+  pdown.set(e.pointerId,{t:now0,off:offPot});
+  if(!pointers.size&&offPot&&now0-lastEmptyTap<300&&stage!=='firing'){fitView();lastEmptyTap=0;}else if(!pointers.size&&offPot)lastEmptyTap=now0; // double tap on empty space fits
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);
   if(pointers.size===2){ptr=null;const[a,b]=[...pointers.values()];gesture={d0:Math.hypot(a.x-b.x,a.y-b.y),z0:cam.zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,ty:cam.targetY,px:cam.panX};ignoreUntilClear=true;return;}
   if(pointers.size>2||ignoreUntilClear)return;
   const r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -1713,34 +1820,39 @@ el.addEventListener('pointerdown',e=>{
   const def=TOOLDEFS[tool]||{};
   if(stage==='throw'){if(pot.collapsed){ptr=null;return;}throwSnap();return;}
   if(stage==='firing'){ptr=null;return;}
+  if(stage==='glaze'&&tool==='turn'&&!offPot){ptr.dipDrag=0;return;} // up or down on the pot moves the dip line, sideways turns it
   if(def.kind==='turn'||def.kind==='opt'||stage==='result'){ptr.orbit=true;return;}
   if(def.kind==='sil'){if(tool==='handle')ptr.handle=true;return;}
-  if(def.kind==='tapany'){if(tool==='foot'){pot.foot=!pot.foot;dirtyGeom=true;scrape();say(pot.foot?'Foot ring carved.':'Foot ring smoothed away.');}ptr=null;return;}
+  if(def.kind==='tapany'){if(tool==='foot'){pot.foot=!pot.foot;dirtyGeom=true;scrape();0;}ptr=null;return;}
   const h=hitPot(e.clientX,e.clientY);
   if(!h){ptr.orbit=true;return;}
-  if(def.kind==='tap'){if(tool==='spout'){const lp=potGroup.worldToLocal(raycaster.ray.at(1,new THREE.Vector3()).copy(lastHitPoint));pot.alter.spout={ang:Math.atan2(lp.x,lp.z),amt:pot.alter.spout?pot.alter.spout.amt:0.18};pot.used.add('spout');dirtyGeom=true;scrape();say('Lip pulled into a spout.');buildPanel();ptr=null;return;}
+  if(def.kind==='tap'){if(tool==='spout'){const lp=potGroup.worldToLocal(raycaster.ray.at(1,new THREE.Vector3()).copy(lastHitPoint));pot.alter.spout={ang:Math.atan2(lp.x,lp.z),amt:pot.alter.spout?pot.alter.spout.amt:0.18};pot.used.add('spout');dirtyGeom=true;scrape();0;buildPanel();ptr=null;return;}
     decoSnap(tool);if(tool==='stamp')stampAt(h,brush.stamp);else if(tool==='mark')markAt(h);else if(tool==='groove')grooveAt(h);ptr=null;return;}
   if(def.kind==='brush'){decoSnap(tool);ptr.paint=true;ptr.lastHit=null;strokeTo(h);}
 });
 el.addEventListener('pointermove',e=>{
   if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(gesture&&pointers.size>=2){const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);cam.zoom=clamp(gesture.z0*d/gesture.d0,0.6,8);
+  if(gesture&&pointers.size>=2){const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);setZoom(gesture.z0*d/gesture.d0);
     const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,wpp=cam.dist*Math.tan(camera.fov*Math.PI/360)*2/view.getBoundingClientRect().height;
     cam.targetY=gesture.ty+(my-gesture.my)*wpp;cam.panX=gesture.px-(mx-gesture.mx)*wpp;return;}
   if(!ptr||e.pointerId!==ptr.id)return;
   const r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dx=x-ptr.lx,dy=y-ptr.ly;ptr.x=x;ptr.y=y;
-  if(ptr.orbit){cam.tYaw+=dx*0.012;cam.tElev=clamp(cam.tElev+dy*0.006,-0.25,1.2);}
+  if(ptr.dipDrag===0){const tx=x-ptr.sx,ty=y-ptr.sy;if(Math.abs(ty)>Math.abs(tx)+4)ptr.dipDrag=1;else if(Math.abs(tx)>Math.abs(ty)+4){ptr.dipDrag=-1;ptr.orbit=true;}}
+  if(ptr.dipDrag===1){const row=clamp(rowAtScreen(y),0,N-1),d=clamp(1-row/(N-1),0.05,1);if(glazeSel.tab===2&&glazeSel.g2>=0)glazeSel.d2=d;else glazeSel.d1=d;dirtyTex=true;}
+  else if(ptr.orbit){cam.tYaw+=dx*0.012;cam.tElev=clamp(cam.tElev+dy*0.006,-0.25,1.2);}
   else if(stage==='throw'){if(tool==='raise')raise(dy);if(tool==='open')openAt(x,y);}
   else if(tool==='trim')trimMove(x,y);
   else if(ptr.paint){const h=hitPot(e.clientX,e.clientY);if(h)strokeTo(h);else ptr.lastHit=null;}
   ptr.lx=x;ptr.ly=y;
 });
+const pdown=new Map(),ignoredP=new Set();let lastEmptyTap=0;
 function endPtr(e){
+  ignoredP.delete(e.pointerId);pdown.delete(e.pointerId);
   pointers.delete(e.pointerId);if(pointers.size<2)gesture=null;if(pointers.size===0)ignoreUntilClear=false;
   if(ptr&&e.pointerId===ptr.id){if(ptr.handle)handleUp();ptr=null;}
 }
 el.addEventListener('pointerup',endPtr);el.addEventListener('pointercancel',endPtr);
-el.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*Math.exp(-e.deltaY*0.0015),0.6,8);},{passive:false});
+el.addEventListener('wheel',e=>{e.preventDefault();setZoom(cam.zoom*Math.exp(-e.deltaY*0.0015));},{passive:false});
 function trimMove(x,y){
   const row=rowAtScreen(y);if(row<0||row>=N)return;const target=Math.abs(x-SIL.ax[row])/SIL.ppu[row];
   for(let j=Math.max(0,row-6);j<=Math.min(N-1,row+6);j++){const w=Math.exp(-((j-row)**2)/18),r=pot.r[j];
@@ -1748,18 +1860,26 @@ function trimMove(x,y){
       if(nr<r){if(hollow)pot.wall=Math.max(clayOf(pot).minWall*0.8,pot.wall-(r-nr)*0.05);pot.r[j]=nr;pot.ridges[j]*=0.9;pot.trimmed+=r-nr;scrape(0.4);dirtyGeom=true;}}}
 }
 function handleUp(){
-  const p=ptr;if(Math.abs(p.y-p.sy)<20){if(pot.handle){pot.handle=null;dirtyGeom=true;say('Handle removed.');}return;}
+  const p=ptr;if(Math.abs(p.y-p.sy)<20){if(pot.handle){pot.handle=null;dirtyGeom=true;0;}return;}
   const r1=rowAtScreen(Math.min(p.sy,p.y)),r2=rowAtScreen(Math.max(p.sy,p.y));
   const a=clamp(Math.max(r1,r2),FOOT_ROWS+2,N-2),b=clamp(Math.min(r1,r2),FOOT_ROWS+1,N-4);
   if(a-b<6){say('Drag longer down the side');return;}
   const ra=SIL.ppu[a],out=(Math.max(Math.abs(p.sx-SIL.ax[a]),Math.abs(p.x-SIL.ax[b]))/ra)-Math.max(pot.r[a],pot.r[b]);
-  pot.handle={a,b,bulge:clamp(out,14,60),style:brush.handle||'strap'};cam.tYaw=0;dirtyGeom=true;scrape();say('Handle on');pot.used.add('handle');
+  pot.handle={a,b,bulge:clamp(out,14,60),style:brush.handle||'strap'};cam.tYaw=0;dirtyGeom=true;scrape();0;pot.used.add('handle');
 }
 
 // ====================== UI ======================
 const msg=document.getElementById('msg');let msgT=0;
 const hintEl=document.getElementById('hintText'),hintBar=document.getElementById('hintBar');
-function say(t){hintEl.textContent=t;hintBar.classList.add('flash');clearTimeout(msgT);msgT=setTimeout(()=>hintBar.classList.remove('flash'),1800);}
+function say(t){hintEl.textContent=t;hintBar.classList.add('flash');clearTimeout(msgT);msgT=setTimeout(()=>{hintBar.classList.remove('flash');hintEl.textContent=restHint();},2600);}
+// what the hint line says at rest: the next thing, eight words or fewer
+function restHint(){
+  if(typeof coach!=='undefined'&&coach!==null&&COACH[coach])return COACH[coach].t;
+  if(stage==='firing')return opening?'Watch the door open':'Wait for the kiln to open';
+  if(stage==='result')return shelfOpen?'Drag to turn · put it back when done':'Drag to turn · keep it when ready';
+  if(stage==='glaze'&&tool==='turn')return gOpen==='dip2'?'Pick the second glaze · drag its line':'Pick a glaze · drag the pot to dip';
+  const d=TOOLDEFS[tool];return d?d.tip:'';
+}
 function show(id){document.getElementById(id).classList.add('show');}
 function hide(id){document.getElementById(id).classList.remove('show');}
 function updCoins(){const c=document.getElementById('coins');c.style.display=mode==='studio'?'block':'none';c.innerHTML=save.coins+' '+ic('coin');}
@@ -1770,23 +1890,29 @@ function setStage(){
   document.getElementById('meter').style.visibility=stage==='throw'?'visible':'hidden';
   document.getElementById('card').style.display=stage==='result'?'block':'none';
   document.getElementById('stats').style.display=stage==='result'||stage==='firing'?'none':'block';
-  document.getElementById('spinBtn').style.display=(stage==='throw'||stage==='firing')?'none':'block';
+  fitView(); // every stage begins at fit
   document.getElementById('wrap').classList.toggle('fire',stage==='firing'&&!bisqueAnim);
   if(!TOOLSETS[stage]||!TOOLSETS[stage].includes(tool))tool=stage==='throw'?'shape':'turn';
   if(stage==='result')tool='turn';
-  buildPanel();updCoins();dirtyTex=true;handlePreFireColor();wipSoon(60);wake(60);resultIdle=0;if(stage==='firing'&&!kilnShown)kilnIn();
+  buildPanel();updCoins();dirtyTex=true;handlePreFireColor();wipSoon(60);wake(60);resultIdle=0;hintEl.textContent=restHint();if(stage==='firing'&&!kilnShown)kilnIn();
 }
 function btnH(html,cls,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b;}
+let gOpen=null,dunk=null;
+// picking a glaze dunks the pot: down into the bucket and up, coated to the line (reduced motion: no dip)
+function dunkPot(){if(!REDUCED){dunk={t:0};wake(40);}}
+function markMore(){document.querySelectorAll('#panel .row.scroll').forEach(r=>{const f=()=>r.classList.toggle('more',r.scrollWidth>r.clientWidth+2&&r.scrollLeft+r.clientWidth<r.scrollWidth-4);f();if(!r._mm){r._mm=1;r.addEventListener('scroll',f,{passive:true});}});}
+addEventListener('resize',()=>requestAnimationFrame(markMore));
 function btn(label,cls,fn,disabled){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;if(disabled)b.disabled=true;return b;}
 function buildPanel(){
   const tr=document.getElementById('toolRow'),or=document.getElementById('optRow'),ar=document.getElementById('actRow');tr.innerHTML='';or.innerHTML='';ar.innerHTML='';
   (TOOLSETS[stage]||[]).forEach(id=>{const d=TOOLDEFS[id],ok=toolAvailable(id);const b=document.createElement('button');b.dataset.id=id;b.className='tool'+(id===tool?' on':'')+(ok?'':' lock');
     b.innerHTML=`<svg viewBox="0 0 24 24">${d.svg}</svg>${d.label}${ok?'':'<span class="lk">'+ic('lock')+'</span>'}`;
     b.onclick=()=>{if(!ok){say(`Locked · ${KITS[d.kit].name}`);return;}
-      if(id==='handle'&&tool==='handle'&&pot.handle){pot.handle=null;dirtyGeom=true;say('Handle removed.');}
+      if(id==='handle'&&!pot.handle){tool=id;addHandle();say(d.tip);return;}
       tool=id;if(id==='handle'||id==='trim')cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;buildPanel();say(d.tip);};
     tr.appendChild(b);});
-  tr.style.display=(TOOLSETS[stage]||[]).length>1?'flex':'none';
+  if((TOOLSETS[stage]||[]).length>1&&stage!=='throw'&&stage!=='glaze'){const sb=document.createElement('button');sb.className='tool'+(spin?' on':'');sb.id='spinTool';sb.innerHTML=`<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Spin`;sb.setAttribute('aria-pressed',spin);sb.onclick=toggleSpin;tr.appendChild(sb);}
+  tr.style.display=(TOOLSETS[stage]||[]).length>1&&stage!=='glaze'?'flex':'none';
   // options
   const def=TOOLDEFS[tool]||{};
   const sizeSlider=(lbl='Brush')=>{const l=document.createElement('span');l.className='lbl';l.textContent=lbl;const s=document.createElement('input');s.type='range';s.min='0.5';s.max='16';s.step='0.5';s.value=brush.size;s.oninput=e=>brush.size=+e.target.value;or.appendChild(l);or.appendChild(s);};
@@ -1804,71 +1930,81 @@ function buildPanel(){
   else if(tool==='facet'){const a=pot.alter;[0,5,6,8,10,12,16].forEach(n=>or.appendChild(btn(n?n+' sides':'None','chip'+(a.facets===n?' on':''),()=>{a.facets=n;if(n)pot.used.add('facet');dirtyGeom=true;scrape();buildPanel();})));slider('Depth',0.2,1,0.05,a.facetDepth,v=>{a.facetDepth=v;dirtyGeom=true;});}
   else if(tool==='flute'){const a=pot.alter;[0,8,12,16,24,32].forEach(n=>or.appendChild(btn(n?n+' flutes':'None','chip'+(a.flutes===n?' on':''),()=>{a.flutes=n;if(n)pot.used.add('flute');dirtyGeom=true;scrape();buildPanel();})));slider('Depth',0.01,0.08,0.005,a.fluteDepth,v=>{a.fluteDepth=v;dirtyGeom=true;});}
   else if(tool==='spout'){const a=pot.alter;if(a.spout){slider('Pull',0.05,0.5,0.01,a.spout.amt,v=>{a.spout.amt=v;dirtyGeom=true;});or.appendChild(btn('Remove spout','chip',()=>{a.spout=null;dirtyGeom=true;buildPanel();}));}else{const l=document.createElement('span');l.className='lbl';l.textContent='Tap the rim to pull a lip';or.appendChild(l);}}
-  else if(tool==='handle'){[['strap','Strap'],['loop','Loop'],['twist','Twisted'],['lugs','Lug ears']].forEach(([id,n])=>or.appendChild(btn(n,'chip'+(brush.handle===id?' on':''),()=>{brush.handle=id;if(pot.handle){pot.handle.style=id;dirtyGeom=true;}buildPanel();})));
-    if(brush.handle==='lugs'&&!pot.handle)or.appendChild(btn('Add lugs','chip',()=>{pot.handle={a:N-5,b:N-17,bulge:16,style:'lugs'};pot.used.add('handle');dirtyGeom=true;buildPanel();}));}
+  else if(tool==='handle'){const cur=pot.handle?pot.handle.style:brush.handle||'strap';
+    [['strap','Strap'],['loop','Loop'],['twist','Twist'],['lugs','Ears']].forEach(([id,n])=>or.appendChild(btn(n,'chip'+(cur===id?' on':''),()=>{brush.handle=id;
+      if(pot.handle){handleSnap();const h=pot.handle,was=h.style;h.style=id;if(id==='lugs'&&was!=='lugs'){h.b=Math.max(FOOT_ROWS+1,h.a-10);h.bulge=16;}else if(id!=='lugs'&&was==='lugs'){const d2=defaultHandle(id);h.b=d2.b;h.bulge=d2.bulge;}dirtyGeom=true;}else addHandle();buildPanel();})));
+    if(pot.handle)or.appendChild(btn('Remove','chip',()=>{handleSnap();pot.handle=null;dirtyGeom=true;buildPanel();}));else or.appendChild(btn('Add a handle','chip',addHandle));}
   else if(tool==='lid'){[[null,'No lid'],['flat','Flat'],['dome','Dome'],['pagoda','Pagoda']].forEach(([id,n])=>or.appendChild(btn(n,'chip'+((pot.lid||null)===id?' on':''),()=>{if(id&&!pot.open){say('Open the pot first.');return;}pot.lid=id;if(id)pot.used.add('lid');dirtyGeom=true;scrape();buildPanel();})));}
   else if(tool==='tspout'){const t=pot.tspout;or.appendChild(btn(t?'Remove spout':'Attach spout','chip'+(t?'':' on'),()=>{pot.tspout=t?null:{row:0.3,len:0.55,rise:0.1};if(!t)pot.used.add('tspout');dirtyGeom=true;scrape();buildPanel();}));
     if(t){slider('Height',0.1,0.6,0.01,t.row,v=>{t.row=v;dirtyGeom=true;});slider('Length',0.25,0.9,0.01,t.len,v=>{t.len=v;dirtyGeom=true;});}}
   else if(tool==='stamp'){STAMPS.concat(GIFT_STAMPS.filter(s=>mode==='free'||(save.stamps||[]).includes(s))).forEach(s=>or.appendChild(btn(s,'chip'+(brush.stamp===s?' on':''),()=>{brush.stamp=s;buildPanel();})));sizeSlider('Size');}
   else if(tool==='mark'){const l=document.createElement('span');l.className='lbl';l.textContent='Initials';const t=document.createElement('input');t.type='text';t.maxLength=3;t.value=save.mark||'SW';t.oninput=e=>{save.mark=e.target.value;persist();};or.appendChild(l);or.appendChild(t);sizeSlider('Size');}
   else if(def.kind==='brush')sizeSlider();
-  if((def.kind==='brush'||tool==='stamp')&&stage!=='throw'){const SY=[1,2,3,4,6,8,12];or.insertBefore(btnH(ic('repeat')+(brush.sym>1?' ×'+brush.sym:' Repeat'),'chip'+(brush.sym>1?' on':''),()=>{brush.sym=SY[(SY.indexOf(brush.sym)+1)%SY.length];say(brush.sym>1?`Repeats ${brush.sym}× around the pot`:'Repeat off');buildPanel();}),or.firstChild);}
+  if((def.kind==='brush'||tool==='stamp')&&stage!=='throw'){const SY=[1,2,3,4,6,8,12];or.insertBefore(btnH(ic('repeat')+(brush.sym>1?' ×'+brush.sym:' Repeat'),'chip'+(brush.sym>1?' on':''),()=>{brush.sym=SY[(SY.indexOf(brush.sym)+1)%SY.length];0;buildPanel();}),or.firstChild);}
   if(stage!=='throw'&&stage!=='result'&&stage!=='firing'&&(def.kind==='brush'||def.kind==='tap'||decoHist.length)&&tool!=='spout'&&tool!=='foot'){const u=btnH(ic('undo'),'chip',decoUndo);u.setAttribute('aria-label','Undo');or.insertBefore(u,or.firstChild);}
   if(stage==='glaze'){
-    or.appendChild(btn('Dip 1','chip'+(glazeSel.tab===1?' on':''),()=>{glazeSel.tab=1;buildPanel();}));
-    or.appendChild(btn('Dip 2','chip'+(glazeSel.tab===2?' on':''),()=>{glazeSel.tab=2;if(glazeSel.g2<0)glazeSel.g2=GLAZES.findIndex((g,i)=>owns('glazes',g.id)&&i!==glazeSel.g1);buildPanel();}));
-    if(glazeSel.tab===2){const n=document.createElement('button');n.className='gz'+(glazeSel.g2<0?' on':'');n.innerHTML='<i style="background:repeating-linear-gradient(45deg,#33291f 0 4px,#4d4038 4px 8px)"></i>None';n.onclick=()=>{glazeSel.g2=-1;buildPanel();dirtyTex=true;};or.appendChild(n);}
-    GLAZES.forEach((g,i)=>{if(!owns('glazes',g.id))return;const d=document.createElement('button');const cur=glazeSel.tab===1?glazeSel.g1:glazeSel.g2;d.className='gz'+(i===cur?' on':'');d.setAttribute('aria-pressed',i===cur);d.innerHTML=`<i style="background:${rgb(g.c)}"></i>${g.name}`;
-      d.onclick=()=>{if(glazeSel.tab===1)glazeSel.g1=i;else glazeSel.g2=i;buildPanel();dirtyTex=true;};or.appendChild(d);});
-    const gi=document.createElement('div');gi.className='lbl';gi.style.cssText='flex:0 0 100%;opacity:.6;font-weight:500';const cg=GLAZES[glazeSel.tab===1?glazeSel.g1:Math.max(0,glazeSel.g2)];gi.textContent=cg?cg.name+': '+(GLAZE_INFO[cg.id]||''):'';
-    // second row for glaze stage: depth & liner & wax
-    const extra=document.createElement('div');extra.className='row scroll';extra.style.width='100%';
-    const l=document.createElement('span');l.className='lbl';l.textContent=glazeSel.tab===1?'Depth':'Depth 2';
-    const s=document.createElement('input');s.type='range';s.min='0.05';s.max='1';s.step='0.01';s.value=glazeSel.tab===1?glazeSel.d1:glazeSel.d2;s.disabled=glazeSel.tab===2&&glazeSel.g2<0;
-    s.oninput=e=>{if(glazeSel.tab===1)glazeSel.d1=+e.target.value;else glazeSel.d2=+e.target.value;dirtyTex=true;};
-    extra.appendChild(l);extra.appendChild(s);
-    const tl=document.createElement('span');tl.className='lbl';tl.textContent='Tilt';const ts=document.createElement('input');ts.type='range';ts.min='-1';ts.max='1';ts.step='0.05';ts.value=glazeSel.tab===1?glazeSel.t1:glazeSel.t2;ts.style.maxWidth='90px';
-    ts.oninput=e=>{if(glazeSel.tab===1)glazeSel.t1=+e.target.value;else glazeSel.t2=+e.target.value;dirtyTex=true;if(+e.target.value)pot.used.add('tilt');};extra.appendChild(tl);extra.appendChild(ts);
-    extra.appendChild(btn('Wax foot','chip'+(glazeSel.wax?' on':''),()=>{glazeSel.wax=!glazeSel.wax;buildPanel();dirtyTex=true;say(glazeSel.wax?'Foot waxed':'No wax · runny glazes may stick');}));
-    extra.appendChild(btn('Inside: '+(glazeSel.liner==='g1'?'glaze 1':glazeSel.liner==='g2'?'glaze 2':'bare'),'chip',()=>{glazeSel.liner=glazeSel.liner==='g1'?(glazeSel.g2>=0?'g2':'none'):glazeSel.liner==='g2'?'none':'g1';buildPanel();dirtyTex=true;}));
-    extra.appendChild(btn('Splash','chip',()=>{splash();}));
-    ar.parentNode.insertBefore(extra,ar);extra.id='extraRow';extra.style.flexWrap='wrap';extra.appendChild(gi);
+    // first view: the swatches, one line about the glaze, the pot and Load the kiln. A quiet row of chips opens one
+    // more control at a time. Picking a glaze dunks the pot; dragging up or down on the pot moves the dip line.
+    const tab2=gOpen==='dip2';glazeSel.tab=tab2?2:1;
+    if(tab2){const n=document.createElement('button');n.className='gz'+(glazeSel.g2<0?' on':'');n.innerHTML='<i style="background:repeating-linear-gradient(45deg,#33291f 0 4px,#4d4038 4px 8px)"></i>None';n.onclick=()=>{glazeSel.g2=-1;buildPanel();dirtyTex=true;};or.appendChild(n);}
+    GLAZES.forEach((g,i)=>{if(!owns('glazes',g.id))return;const d=document.createElement('button');const cur=tab2?glazeSel.g2:glazeSel.g1;d.className='gz'+(i===cur?' on':'');d.setAttribute('aria-pressed',i===cur);d.innerHTML=`<i style="background:${rgb(g.c)}"></i>${g.name}`;
+      d.onclick=()=>{if(tab2)glazeSel.g2=i;else glazeSel.g1=i;dunkPot();buildPanel();dirtyTex=true;};or.appendChild(d);});
+    const extra=document.createElement('div');extra.id='extraRow';extra.style.cssText='display:flex;flex-direction:column;gap:7px;width:100%';
+    const cg=GLAZES[tab2?Math.max(0,glazeSel.g2):glazeSel.g1],gi=document.createElement('div');gi.className='lbl';gi.style.cssText='opacity:.7;font-weight:500;font-size:13px';gi.textContent=cg&&!(tab2&&glazeSel.g2<0)?cg.name+': '+(GLAZE_INFO[cg.id]||''):'No second glaze';extra.appendChild(gi);
+    const chips=document.createElement('div');chips.className='row scroll';
+    [['dip2','Second dip'],['tilt','Tilt'],['wax','Wax'],['brush','Brush'],['splash','Splash'],['inside','Inside']].forEach(([k,n])=>chips.appendChild(btn(n,'chip'+(gOpen===k?' on':''),()=>{gOpen=gOpen===k?null:k;
+      if(gOpen==='dip2'&&glazeSel.g2<0)glazeSel.g2=GLAZES.findIndex((g,i)=>owns('glazes',g.id)&&i!==glazeSel.g1);
+      tool=gOpen==='brush'?'glazebrush':'turn';if(gOpen==='brush'&&glazeSel.g2<0)glazeSel.g2=GLAZES.findIndex((g,i)=>owns('glazes',g.id)&&i!==glazeSel.g1);
+      buildPanel();dirtyTex=true;})));
+    chips.appendChild(btn('Ware board','chip',toWareBoard));chips.appendChild(btn('Back','chip',()=>{stage='bisque';setStage();}));
+    extra.appendChild(chips);
+    const ctl=document.createElement('div');ctl.className='row scroll';const lab=t=>{const l=document.createElement('span');l.className='lbl';l.textContent=t;ctl.appendChild(l);};
+    if(gOpen==='tilt'){lab('Tilt');const ts=document.createElement('input');ts.type='range';ts.min='-1';ts.max='1';ts.step='0.05';ts.value=glazeSel.tab===1?glazeSel.t1:glazeSel.t2;
+      ts.oninput=e=>{if(glazeSel.tab===1)glazeSel.t1=+e.target.value;else glazeSel.t2=+e.target.value;dirtyTex=true;if(+e.target.value)pot.used.add('tilt');};ctl.appendChild(ts);}
+    else if(gOpen==='wax'){ctl.appendChild(btn('Wax the foot','chip'+(glazeSel.wax?' on':''),()=>{glazeSel.wax=!glazeSel.wax;buildPanel();dirtyTex=true;}));
+      ctl.appendChild(btn('Paint wax','chip'+(tool==='wax'?' on':''),()=>{tool=tool==='wax'?'turn':'wax';buildPanel();}));if(tool==='wax'){lab('Brush');const r=document.createElement('input');r.type='range';r.min='0.5';r.max='16';r.step='0.5';r.value=brush.size;r.oninput=e=>brush.size=+e.target.value;ctl.appendChild(r);}}
+    else if(gOpen==='brush'){lab('Brush');const r=document.createElement('input');r.type='range';r.min='0.5';r.max='16';r.step='0.5';r.value=brush.size;r.oninput=e=>brush.size=+e.target.value;ctl.appendChild(r);}
+    else if(gOpen==='splash')ctl.appendChild(btn('Splash it','chip',()=>{splash();}));
+    else if(gOpen==='inside')[['g1','Glaze 1'],['g2','Glaze 2'],['none','Bare']].forEach(([k,n])=>{if(k==='g2'&&glazeSel.g2<0)return;ctl.appendChild(btn(n,'chip'+(glazeSel.liner===k?' on':''),()=>{glazeSel.liner=k;buildPanel();dirtyTex=true;}));});
+    if(ctl.children.length)extra.appendChild(ctl);
+    ar.parentNode.insertBefore(extra,ar);
   }
   const old=document.querySelectorAll('#extraRow');old.forEach((n,i)=>{if(stage!=='glaze'||i<old.length-1)n.remove();});
   or.style.display=or.children.length?'flex':'none';
+  requestAnimationFrame(markMore);
   // every slider and field says what it is
   document.querySelectorAll('#panel input').forEach(inp=>{if(inp.getAttribute('aria-label'))return;const p=inp.previousElementSibling,l=p&&p.classList.contains('lbl')&&p.textContent.trim();inp.setAttribute('aria-label',l||(inp.type==='range'?'Brush size':'Text'));});
   document.querySelectorAll('#toolRow .tool.lock').forEach(b=>b.setAttribute('aria-label',b.textContent.trim()+', locked'));
   // actions
   if(stage==='throw'){ar.appendChild(btn('New clay','act',openClay));ar.appendChild(btn('Cut off the wheel','act primary',toLeather));}
-  else if(stage==='leather'){ar.appendChild(btn('Back to wheel','act',()=>{if(pot.trimmed>40||pot.handle||pot.used.size){say('Too dry to rethrow');return;}stage='throw';setStage();}));ar.appendChild(btn('Bisque fire','act primary',bisqueFire));}
-  else if(stage==='bisque'){ar.appendChild(btn('Glaze it','act primary',()=>{stage='glaze';glazeSel.tab=1;setStage();say('Pick a glaze · set depth · Load the kiln');}));}
-  else if(stage==='glaze'){ar.appendChild(btn('Back','act',()=>{stage='bisque';setStage();}));ar.appendChild(btn('Ware board','act',toWareBoard));ar.appendChild(btn('Load the kiln','act primary',openKiln));}
+  else if(stage==='leather'){ar.appendChild(btn('Back to wheel','act',()=>{if(pot.trimmed>40||pot.handle||pot.used.size){say('Too dry to rethrow');return;}stage='throw';setStage();}));ar.appendChild(btn('Fire the bisque','act primary',bisqueFire));}
+  else if(stage==='bisque'){ar.appendChild(btn('Glaze it','act primary',()=>{stage='glaze';glazeSel.tab=1;setStage();say(restHint());}));}
+  else if(stage==='glaze'){ar.appendChild(btn('Load the kiln','act primary',openKiln));}
   else if(stage==='result'){
     if(!shelfOpen)ar.appendChild(btn(mode==='studio'&&order?'Skip':'New pot','act',()=>{if(mode==='studio'){order=null;showBoard();}else openClay();}));
-    if(!fired.glued&&!pot.enamelFired)ar.appendChild(btn('Enamel','act',()=>{if(!toolAvailable('enamel')&&!toolAvailable('luster')){say('Locked · buy enamels in Supplies');return;}stage='enamel';setStage();say('Paint, then Enamel fire');}));
-    if(pot.cracked&&!pot.mended)ar.appendChild(btn('Mend with gold','act',()=>{if(!owns('kits','kintsugi')){say('Locked · Kintsugi kit');return;}pot.mended=true;pot.used.add('kintsugi');achieve('kintsugi');composeFired();refreshResult();ting();say('Mended with gold');}));
-    else if(!pot.cracked&&!fired.glued&&owns('kits','kintsugi'))ar.appendChild(btn('Break it','act',()=>{if(!confirmBreak){confirmBreak=true;say('Tap Break again to confirm');setTimeout(()=>confirmBreak=false,2500);return;}crack();buzz(60);makeCracks(rng(Date.now()),1+Math.floor(Math.random()*2));composeFired();refreshResult();buildPanel();say('Cracked · now mend it');}));
+    if(!fired.glued&&!pot.enamelFired)ar.appendChild(btn('Enamel','act',()=>{if(!toolAvailable('enamel')&&!toolAvailable('luster')){say('Locked · buy enamels in Supplies');return;}stage='enamel';setStage();say('Paint, then fire the enamels');}));
+    if(pot.cracked&&!pot.mended)ar.appendChild(btn('Mend with gold','act',()=>{if(!owns('kits','kintsugi')){say('Locked · Kintsugi kit');return;}pot.mended=true;pot.used.add('kintsugi');achieve('kintsugi');composeFired();refreshResult();ting();0;}));
+    else if(!pot.cracked&&!fired.glued&&owns('kits','kintsugi'))ar.appendChild(btn('Break it','act',()=>{if(!confirmBreak){confirmBreak=true;say('Tap Break again to confirm');setTimeout(()=>confirmBreak=false,2500);return;}crack();buzz(60);makeCracks(rng(Date.now()),1+Math.floor(Math.random()*2));composeFired();refreshResult();buildPanel();say('Mend it with gold');}));
     ar.appendChild(shelfOpen?btn('Put it back','act primary',putBack):btn(mode==='studio'&&order?'Deliver':'Keep','act primary',deliver));
   }
-  else if(stage==='enamel'){ar.appendChild(btn('Back','act',()=>{stage='result';setStage();refreshResult();}));ar.appendChild(btn('Enamel fire','act primary',enamelFire));}
+  else if(stage==='enamel'){ar.appendChild(btn('Back','act',()=>{stage='result';setStage();refreshResult();}));ar.appendChild(btn('Fire the enamels','act primary',enamelFire));}
 }
 let confirmBreak=false,bisqueAnim=false;
 function splash(){decoSnap('splash');const c=cx2(L.gmask),R=rng(Date.now());c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<14;i++){const x=R()*TW,y=TH*V_OUT*(0.3+R()*0.7),r=(10+R()*40)*TS;c.beginPath();c.ellipse(x,y,r,r*0.8,R()*3,0,TAU);c.fill();for(let k=0;k<10;k++){c.beginPath();c.arc(x+(R()-.5)*r*4,y+(R()-.5)*r*3,(1+R()*5)*TS,0,TAU);c.fill();}}
-  if(glazeSel.g2<0){glazeSel.g2=GLAZES.findIndex((g,i)=>owns('glazes',g.id)&&i!==glazeSel.g1);}pot.used.add('splash');dirtyTex=true;buildPanel();say('Splashed');}
+  if(glazeSel.g2<0){glazeSel.g2=GLAZES.findIndex((g,i)=>owns('glazes',g.id)&&i!==glazeSel.g1);}pot.used.add('splash');dirtyTex=true;buildPanel();0;}
 function toLeather(){
   if(pot.collapsed){say('Slumped · Undo or New clay');return;}
   if(!pot.open&&!pot._warned){pot._warned=1;say('Not opened yet · tap again to keep');return;}
-  drawRidges();stage='leather';tool='turn';setStage();say('Leather hard · decorate, then Bisque');buzz(15);
+  drawRidges();stage='leather';tool='turn';setStage();0;buzz(15);
 }
-function bisqueFire(){bisqueAnim=true;stage='firing';kilnT=0;document.getElementById('wrap').classList.add('bisque');setStage();say('Bisque firing…');}
+function bisqueFire(){bisqueAnim=true;stage='firing';kilnT=0;document.getElementById('wrap').classList.add('bisque');setStage();0;}
 function deliver(){
-  if(mode==='studio'&&order){const ev=fired.ev;if(ev.score>=98)achieve('perfect');save.coins+=ev.pay;save.rep=clamp(save.rep+(ev.score-60)/20,0,ECON.repMax);save.made++;save.day++;save.board=save.board.filter(o=>o.id!==order.id);if(order.daily)save.dailyDone=order.daily;regDelivered(order,ev.score);persist();ting();updCoins();say(ev.pay?`Delivered. +${ev.pay} coins`:`${order.who.split(',')[0]} passed on it.`);}
+  if(mode==='studio'&&order){const ev=fired.ev;if(ev.score>=98)achieve('perfect');save.coins+=ev.pay;save.rep=clamp(save.rep+(ev.score-60)/20,0,ECON.repMax);save.made++;save.day++;save.board=save.board.filter(o=>o.id!==order.id);if(order.daily)save.dailyDone=order.daily;regDelivered(order,ev.score);persist();ting();updCoins();0;}
   keep();
 }
 let loadPending=null;
-async function afterPiece(){if(loadPending){const lp=loadPending;loadPending=null;const n=await unloadWare(lp.kiln,lp.atmo,lp.order);if(n)say(`${n} more from the load went to the shelf`);}if(mode==='studio'){order=null;showBoard();}else openClay();}
-function enamelFire(){bisqueAnim=false;stage='firing';kilnT=0;pot._enamelFiring=true;setStage();say('Enamel firing…');}
+async function afterPiece(){if(loadPending){const lp=loadPending;loadPending=null;const n=await unloadWare(lp.kiln,lp.atmo,lp.order);if(n)0;}if(mode==='studio'){order=null;showBoard();}else openClay();}
+function enamelFire(){bisqueAnim=false;stage='firing';kilnT=0;pot._enamelFiring=true;setStage();0;}
 let cardOpen=false;
 function refreshResult(){
   fired.ev=evaluate();const ev=fired.ev,el=document.getElementById('card');
@@ -1901,11 +2037,11 @@ function renderOrder(){
   if(elo._h!==html){elo.innerHTML=html;elo._h=html;}elo.style.display='block';
 }
 document.getElementById('clayCancel').onclick=()=>hide('clayPick');
-document.getElementById('clayGo').onclick=()=>{hide('clayPick');newPot(pendingClay.clay,pendingClay.lb);wipOn=true;resumeWip=false;wipSoon(100);document.getElementById('wipCard').style.display='none';document.getElementById('studioBtn').classList.add('primary');coach=save.coached?null:0;save.coachStep=0;pot.first=!(save.fired>0);say(`${pendingClay.lb} lb ${CLAYS[pendingClay.clay].name.toLowerCase()} on the wheel`);};
+document.getElementById('clayGo').onclick=()=>{hide('clayPick');newPot(pendingClay.clay,pendingClay.lb);wipOn=true;resumeWip=false;wipSoon(100);document.getElementById('wipCard').style.display='none';document.getElementById('studioBtn').classList.add('primary');coach=save.coached?null:0;save.coachStep=0;pot.first=!(save.fired>0);0;};
 document.getElementById('kilnCancel').onclick=()=>hide('kilnPick');
 document.getElementById('kilnGo').onclick=()=>{hide('kilnPick');bisqueAnim=false;pot._enamelFiring=false;pot.fireU=fireSideNow();
   if(wareCache.length&&loadOrder){pot.spot=loadOrder.indexOf('wheel');loadPending={kiln:kilnSel,atmo:kilnAtmo,order:loadOrder.slice()};loadOrder=null;}else{delete pot.spot;loadPending=null;}stage='firing';kilnT=0;setStage();buzz(20);
-  say(kilnSel==='raku'?'Raku firing…':kilnSel==='wood'?'Wood firing…':'Firing…');
+  0;
   fired=null;fireStart(kilnSel);};
 document.getElementById('menuBtn').onclick=()=>{refreshTitle();show('title');};
 document.getElementById('logo').onclick=()=>{refreshTitle();show('title');};
@@ -1925,18 +2061,18 @@ document.getElementById('shopClose').onclick=()=>{hide('shop');showBoard();};
 document.getElementById('diffBtn').onclick=()=>{const o=['relaxed','normal','master'];save.diff=o[(o.indexOf(save.diff)+1)%3];persist();refreshTitle();};
 document.getElementById('notebookBtn').onclick=showNotebook;
 document.getElementById('soundBtn').onclick=()=>{save.sound=!save.sound;persist();refreshTitle();if(save.sound)initAudio();};
-document.getElementById('zIn').onclick=()=>cam.zoom=clamp(cam.zoom*1.4,0.6,8);
-document.getElementById('zOut').onclick=()=>cam.zoom=clamp(cam.zoom/1.4,0.6,8);
-document.getElementById('zLbl').onclick=()=>{cam.zoom=1;cam.panX=0;};document.getElementById('zLbl').onkeydown=e=>{if(e.key==='Enter'){cam.zoom=1;cam.panX=0;}};
+document.getElementById('zIn').onclick=()=>setZoom(cam.zoom*1.4);
+document.getElementById('zOut').onclick=()=>setZoom(cam.zoom/1.4);
+document.getElementById('zLbl').onclick=fitView;
 // mouse and keyboard: Z (or Ctrl Z) undo, 1 to 9 pick a tool, space spins the banding wheel
 document.addEventListener('keydown',e=>{
   const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
   if(document.querySelector('.overlay.show'))return;
   if((e.key==='z'||e.key==='Z')&&!e.altKey){e.preventDefault();if(stage==='throw')throwUndo();else if(stage!=='firing'&&stage!=='result')decoUndo();return;}
   if(/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey){const b=document.querySelectorAll('#toolRow .tool')[+e.key-1];if(b){e.preventDefault();b.click();}return;}
-  if(e.key===' '||e.code==='Space'){const sb=document.getElementById('spinBtn');if(sb.style.display!=='none'){e.preventDefault();sb.click();}}
+  if(e.key===' '||e.code==='Space'){if(document.getElementById('spinTool')){e.preventDefault();toggleSpin();}}
 });
-document.getElementById('spinBtn').onclick=()=>{spin=!spin;document.getElementById('spinBtn').classList.toggle('on',spin);say(spin?'Spinning · hold a brush still for rings':'Spin off');};
+function toggleSpin(){spin=!spin;const t=document.getElementById('spinTool');if(t){t.classList.toggle('on',spin);t.setAttribute('aria-pressed',spin);}if(spin)say('Hold a brush still for rings');wake(30);}
 function refreshTitle(){const qm=TIER_INFO.manual;document.getElementById('qualBtn').textContent='Detail: '+(qm==='auto'?'auto ('+TW+')':qm)+(qm!=='auto'&&+qm!==TW?' after restart':'');document.getElementById('resumeBtn').style.display=wipOn||shelfOpen?'':'none';document.getElementById('soundBtn').textContent='Sound: '+(save.sound?'on':'off');document.getElementById('diffBtn').textContent='Wheel: '+D().name+(save.diff==='master'?' (pays +30%)':save.diff==='normal'?' (pays +10%)':' (most forgiving)');
   document.getElementById('studioNote').textContent=save.made?`Studio: day ${save.day}, ${save.coins} coins, ${save.made} orders delivered.`:'Studio: take orders, earn coins, unlock kilns, glazes and techniques.';}
 
@@ -1973,8 +2109,8 @@ function drawGuide(){
 const vpad=document.getElementById('viewPad'),vknob=vpad.querySelector('.knob');let padP=null,padTap=0;
 vpad.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();vpad.setPointerCapture(e.pointerId);const r=vpad.getBoundingClientRect();
   padP={id:e.pointerId,cx:r.left+r.width/2,cy:r.top+r.height/2,dx:0,dy:0};vpad.classList.add('on');
-  const now=performance.now();if(now-padTap<320){cam.zoom=1;cam.panX=0;cam.tElev=stage==='throw'?0.16:0.3;cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;say('View reset');}
-  else say(stage==='throw'?'Up/down tilts · sideways zooms':'Up/down tilts · sideways turns');padTap=now;});
+  const now=performance.now();if(now-padTap<320){cam.zoom=1;cam.panX=0;cam.tElev=stage==='throw'?0.16:0.3;cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;0;}
+  else say(stage==='throw'?'Up or down tilts the view':'Up or down tilts · sideways turns');padTap=now;});
 vpad.addEventListener('pointermove',e=>{if(!padP||e.pointerId!==padP.id)return;let dx=e.clientX-padP.cx,dy=e.clientY-padP.cy;const L=Math.hypot(dx,dy),Mx=30;if(L>Mx){dx*=Mx/L;dy*=Mx/L;}padP.dx=dx;padP.dy=dy;vknob.style.transform=`translate(${dx}px,${dy}px)`;});
 const padEnd=e=>{if(!padP||e.pointerId!==padP.id)return;padP=null;vpad.classList.remove('on');vknob.style.transform='';};
 vpad.addEventListener('pointerup',padEnd);vpad.addEventListener('pointercancel',padEnd);
@@ -1982,7 +2118,7 @@ function padTick(dt){
   if(!padP)return;const f=v=>Math.abs(v)<5?0:(v-Math.sign(v)*5)/25,ux=f(padP.dx),uy=f(padP.dy);
   const lo=stage==='throw'?-0.12:-0.3,hi=stage==='throw'?0.95:1.3;
   cam.tElev=clamp(cam.tElev-uy*dt*1.3,lo,hi);cam.elev=clamp(cam.elev,lo,hi);
-  if(stage==='throw'||stage==='firing')cam.zoom=clamp(cam.zoom*Math.exp(ux*dt*1.2),0.6,6);else cam.tYaw+=ux*dt*2.4;
+  if(stage!=='throw'&&stage!=='firing')cam.tYaw+=ux*dt*2.4; // on the wheel it tilts only: nothing zooms but a hand
 }
 // first-pot walkthrough
 let coach=null;
@@ -1991,21 +2127,21 @@ let coach=null;
 const RANK={throw:0,leather:1,bisque:2,glaze:3,result:5,enamel:6};
 function stageRank(){return stage==='firing'?(bisqueAnim?1.5:pot&&pot._enamelFiring?6:4):(RANK[stage]||0);}
 const COACH=[
- {t:'Open · press the top centre',tool:'open',done:()=>stageRank()>=1||pot.open>N*0.4},
- {t:'Pull · drag up slowly',tool:'raise',done:()=>stageRank()>=1||pot.H>150||measure(pot).h>16},
- {t:'Shape · drag the edge in',tool:'shape',done:()=>stageRank()>=1||pot._shaped},
- {t:'Rib to smooth · then cut it off',act:'Cut off the wheel',done:()=>stageRank()>=1},
- {t:'Leather hard · tap Bisque fire',act:'Bisque fire',done:()=>stageRank()>=1.5},
- {t:'Bisqued · tap Glaze it',act:'Glaze it',done:()=>stageRank()>=3},
- {t:'Pick a glaze · then Load the kiln',act:'Load the kiln',done:()=>stageRank()>=4||document.getElementById('kilnPick').classList.contains('show')},
- {t:'Choose a kiln · then Fire',id:'kilnGo',done:()=>stageRank()>=4},
- {t:'The kiln is opening · watch',done:()=>stageRank()>=5&&!opening}];
+ {t:'Press the top centre to open',tool:'open',done:()=>stageRank()>=1||pot.open>N*0.4},
+ {t:'Drag up slowly to pull',tool:'raise',done:()=>stageRank()>=1||pot.H>150||measure(pot).h>16},
+ {t:'Drag the edge in to shape',tool:'shape',done:()=>stageRank()>=1||pot._shaped},
+ {t:'Rib it smooth, then cut it off',act:'Cut off the wheel',done:()=>stageRank()>=1},
+ {t:'Fire the bisque',act:'Fire the bisque',done:()=>stageRank()>=1.5},
+ {t:'Glaze it',act:'Glaze it',done:()=>stageRank()>=3},
+ {t:'Pick a glaze, then load the kiln',act:'Load the kiln',done:()=>stageRank()>=4||document.getElementById('kilnPick').classList.contains('show')},
+ {t:'Pick a kiln, then fire',id:'kilnGo',done:()=>stageRank()>=4},
+ {t:'Watch the door open',done:()=>stageRank()>=5&&!opening}];
 let coachShown=-1;
 function coachTick(){
   const st=document.getElementById('hintStep'),unpulse=()=>document.querySelectorAll('.pulse').forEach(b=>b.classList.remove('pulse'));
   if(coach===null){if(coachShown!==-1){coachShown=-1;st.style.display='none';unpulse();}return;}
   const c=COACH[coach];
-  if(!c){coach=null;save.coached=true;delete save.coachStep;persist();unpulse();st.style.display='none';coachShown=-1;say('Your first pot. Now make anything');return;}
+  if(!c){coach=null;save.coached=true;delete save.coachStep;persist();unpulse();st.style.display='none';coachShown=-1;hintEl.textContent=restHint();return;}
   if(c.done()){coach++;save.coachStep=coach;persist();coachTick();return;}
   if(coachShown!==coach){coachShown=coach;st.style.display='inline';st.textContent=(coach+1)+'/'+COACH.length;say(c.t);unpulse();}
   if(c.tool)document.querySelectorAll('#toolRow .tool').forEach(b=>b.classList.toggle('pulse',b.dataset.id===c.tool&&tool!==c.tool));
@@ -2044,7 +2180,7 @@ function recordFiring(){
   const m=measure(pot);if(m.h>=28)achieve('tall');if(m.w>=28)achieve('wide');if(pot.wall*CM*10<=6)achieve('thin');
   ['spout','facet','flute','sgraffito'].forEach(t=>{if(pot.used.has(t))achieve(t);});if(pot.used.has('tilt'))achieve('tilt');
   if(save.diff==='master')achieve('master');if(potType(pot)==='teapot')achieve('teapot');if(Object.keys(save.notes).length>=15)achieve('alchemist');
-  if(fresh){const tell=()=>opening?setTimeout(tell,300):say(`New in your notebook: ${fresh} entr${fresh>1?'ies':'y'}.`);setTimeout(tell,1600);}
+
 }
 
 // ====================== what really happens (notebook notes, two lines each, plain and checkable) ======================
@@ -2187,7 +2323,7 @@ function frame(now){
   const dt=clamp((now-last)/1000,0,.05);last=now;
   if(stage==='result'&&!ptr&&!spin&&!padP&&!pointers.size)resultIdle+=dt;else resultIdle=0;
   const covered=stage!=='firing'&&!fireJob&&!opening&&!spinRec&&!!document.querySelector('.overlay.show');
-  const moving=!!opening||stage==='throw'||stage==='firing'||spin||spinRec||ptr||padP||pointers.size||dirtyGeom||dirtyTex||texPend.size||fireJob||(stage==='result'&&resultIdle<30);
+  const moving=!!opening||!!dunk||stage==='throw'||stage==='firing'||spin||spinRec||ptr||padP||pointers.size||dirtyGeom||dirtyTex||texPend.size||fireJob||(stage==='result'&&resultIdle<30);
   if(glLost||covered||(!moving&&wakeFrames<=0)){frameSkips++;audioTick(true);requestAnimationFrame(frame);return;}
   if(wakeFrames>0)wakeFrames--;frameDraws++;
   if(stage==='throw'){theta+=dt*wheelSpeed*6*(REDUCED?0.35:1); // reduced motion: the wheel turns slower on screen
@@ -2201,6 +2337,7 @@ function frame(now){
   updateCamera(dt);computeSil();
   potGroup.rotation.y=(stage==='throw'?theta:0)+cam.yaw;
   potGroup.position.x=stage==='throw'?Math.sin(theta)*pot.wobble*6:0;
+  if(dunk){dunk.t+=dt;const k=Math.min(1,dunk.t/0.5);potGroup.position.y=-pot.H*0.55*Math.sin(Math.PI*k);if(k>=1){dunk=null;potGroup.position.y=0;}}
   wheelHead.rotation.y=stage==='throw'?theta:cam.yaw;
   const banding=stage!=='throw';wheelHead.scale.set(banding?0.62:1,1,banding?0.62:1);wheelBody.visible=!banding;
   // firing animation
@@ -2216,8 +2353,8 @@ function frame(now){
     if(kilnT>dur){
       document.getElementById('wrap').classList.remove('fire','bisque');
       if(!(glaze&&fired)){kilnHide();potMat.emissiveIntensity=0;for(const m of EXTRA_MATS)m.emissiveIntensity=0;hemi.color.setRGB(1,0.945,0.88);key.intensity=1.7;studioBg();}
-      if(bisqueAnim){bisqueAnim=false;stage='bisque';tool='turn';setStage();say('Bisqued · paint or wax, then Glaze it');}
-      else if(pot._enamelFiring){pot._enamelFiring=false;pot.enamelFired=true;if(pot.used.has('luster'))achieve('luster');stage='result';setStage();composeFired();refreshResult();ting();say('Enamels fused');}
+      if(bisqueAnim){bisqueAnim=false;stage='bisque';tool='turn';setStage();0;}
+      else if(pot._enamelFiring){pot._enamelFiring=false;pot.enamelFired=true;if(pot.used.has('luster'))achieve('luster');stage='result';setStage();composeFired();refreshResult();ting();0;}
       else if(fired){stage='result';tool='turn';cardOpen=false;cam.tElev=measure(pot).ratio<0.8?0.6:0.3;wipFiredDirty=true;
         fired.title=`${fired.G1.name}${fired.G2?' & '+fired.G2.name:''} ${potType(pot)}`;
         setStage();composeFired();refreshResult();recordFiring();
@@ -2225,11 +2362,13 @@ function frame(now){
     }
   }
   if(opening)openingTick(dt);
-  if(dirtyTex){texTimer+=dt;if(texTimer>0.03||!ptr){texTimer=0;dirtyTex=false;if(stage==='firing'&&fired&&fired._shown)composeFired();else composeStage();bumpTex.needsUpdate=true;}}
-  flushTex(false);
+  if(dirtyTex){texTimer+=dt;if(texTimer>0.03||!ptr){texTimer=0;dirtyTex=false;if(stage==='firing'&&fired&&fired._shown)composeFired();else composeStage();bumpTex.needsUpdate=true;handleTexDirty=true;}}
+  if(handleTexDirty&&pot.handle&&handleMesh){handleTexDirty=false;fillHandleTex();}
+  placeRings();flushTex(false);
   if(!glLost)renderer.render(scene,camera);
+  if(stage!=='glaze')gOpen=null;
   if(stage==='throw'){const s=Math.min(1,strain()/D().thr),f=document.getElementById('meterFill');document.getElementById('meterLbl').textContent=pot.collapsed?'Slumped':pot.danger>0?'Wobbling!':'Centred';f.style.width=(100-s*100)+'%';f.style.background=s<.5?'#7fb069':s<.8?'#e0a23b':'#d2493a';}
-  if(stage!=='result'&&stage!=='firing'){const m=measure(pot);const st=`${m.h.toFixed(1)} cm tall<br>${m.w.toFixed(1)} cm wide${pot.open?`<br>walls ${(pot.wall*CM*10).toFixed(0)} mm`:''}<br><span style="opacity:.7">${potType(pot)}</span>`;const se=document.getElementById('stats');if(se._h!==st){se.innerHTML=st;se._h=st;}}
+  if(stage!=='result'&&stage!=='firing'){const m=measure(pot);const st=`${pot.lb} lb ${clayOf(pot).name.toLowerCase()}<br>${m.h.toFixed(1)} cm tall<br>${m.w.toFixed(1)} cm wide${pot.open?`<br>walls ${(pot.wall*CM*10).toFixed(0)} mm`:''}<br><span style="opacity:.7">${potType(pot)}</span>`;const se=document.getElementById('stats');if(se._h!==st){se.innerHTML=st;se._h=st;}}
   coachTick();drawGuide();renderOrder();
   requestAnimationFrame(frame);
 }
@@ -2245,10 +2384,10 @@ document.getElementById('loading').remove();
   const done=()=>{c.style.display='none';sb.classList.add('primary');};
   document.getElementById('wipYes').onclick=async()=>{done();hide('title');await wipRestore(got);};
   const no=document.getElementById('wipNo');let sure=false;
-  no.onclick=()=>{if(!sure){sure=true;no.textContent='Tap again to let it go';setTimeout(()=>{sure=false;no.textContent='Let it go';},3000);return;}done();wipClear();say('Let go. Pick a mode to start');};
+  no.onclick=()=>{if(!sure){sure=true;no.textContent='Tap again to let it go';setTimeout(()=>{sure=false;no.textContent='Let it go';},3000);return;}done();wipClear();0;};
 })();
 requestAnimationFrame(frame);
-window.__kilnX={get wipRestoring(){return wipRestoring;},wareList,toWareBoard,get wareCache(){return wareCache;},get loadPending(){return loadPending;},REGULARS,nextRegular,regDelivered,fireTile,get tileLast(){return tileLast;},tilePick,kilnModels:()=>loadKilns().then(()=>Object.fromEntries(Object.entries(KILN_MODELS).map(([k,m])=>[k,m.userData.real]))),get kilnShown(){return!!kilnShown;},get opening(){return opening&&{t:opening.t,dur:opening.dur,raku:opening.raku};},three:{THREE,scene,potGroup,potMesh,potMat,camera,get env(){return studioEnv;}},get frames(){return{draws:frameDraws,skips:frameSkips,pending:texPend.size};},get glLost(){return glLost;},get glRestores(){return glRestores;},TW,TS,get tier(){return TIER_INFO;},canvasHash,get fireLast(){return fireLast;},decoUndo,decoHist,saveSpin,dailyOrder,shelfItems,openPiece,putBack,get shelfOpen(){return shelfOpen;},get spinRec(){return spinRec;},wipSave,wipLoad,get wipLast(){return wipLast;},get wipOn(){return wipOn;},set wipOn(v){wipOn=v;}};
+window.__kilnX={fitView,setZoom,get atFit(){return Math.abs(cam.zoom-1)<0.02&&Math.abs(cam.panX)<1;},clearInsets,ringMap:(x,y)=>{const row=clamp(rowAtScreen(y),0,N-1);return{row,ax:SIL.ax[row],ppu:SIL.ppu[row],r:rAt(pot,row),silY:[SIL.y[0],SIL.y[N-1]]};},addHandle,get rings(){return hRings.map(d=>({r:d.dataset.r,shown:d.style.display==='block',x:parseFloat(d.style.left),y:parseFloat(d.style.top)}));},get wipRestoring(){return wipRestoring;},wareList,toWareBoard,get wareCache(){return wareCache;},get loadPending(){return loadPending;},REGULARS,nextRegular,regDelivered,fireTile,get tileLast(){return tileLast;},tilePick,kilnModels:()=>loadKilns().then(()=>Object.fromEntries(Object.entries(KILN_MODELS).map(([k,m])=>[k,m.userData.real]))),get kilnShown(){return!!kilnShown;},get opening(){return opening&&{t:opening.t,dur:opening.dur,raku:opening.raku};},three:{THREE,scene,potGroup,potMesh,potMat,camera,get env(){return studioEnv;}},get frames(){return{draws:frameDraws,skips:frameSkips,pending:texPend.size};},get glLost(){return glLost;},get glRestores(){return glRestores;},TW,TS,get tier(){return TIER_INFO;},canvasHash,get fireLast(){return fireLast;},decoUndo,decoHist,saveSpin,dailyOrder,shelfItems,openPiece,putBack,get shelfOpen(){return shelfOpen;},get spinRec(){return spinRec;},wipSave,wipLoad,get wipLast(){return wipLast;},get wipOn(){return wipOn;},set wipOn(v){wipOn=v;}};
 window.__kiln={get pot(){return pot;},get stage(){return stage;},get fired(){return fired;},glazeSel,potType,measure,cam,setTool:t=>{tool=t;buildPanel();},
   setStage:s=>{stage=s;setStage();},setOrder:o=>{order=o;mode='studio';},ORDER_TEMPLATES,save,brush,hitPot,L,fire,openAt,raise,
   get mode(){return mode;},set mode(v){mode=v;},setKiln:k=>kilnSel=k,dirty:()=>{dirtyGeom=dirtyTex=true;}};
