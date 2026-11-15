@@ -1,0 +1,30 @@
+// Housebook lasting links (M3). UNVERIFIED: this block has never met the Firestore emulator or a real deploy.
+// Paste inside `match /databases/{database}/documents { ... }` of the project's rules (sws-apps-9646d).
+//
+// One document per guide. Nobody signs in: the owner proves ownership with a hash chain.
+//   c     the sealed guide (AES-GCM, base64url; the key never reaches the server, it lives after the # of the link)
+//   next  lowercase hex SHA-256 of the next one time secret
+//   v     the write lock: exactly one up per write
+//   exp   lapse time (a TTL policy on this field deletes the box; the client sets 13 months on every write)
+//   s     on an update only: the secret whose hash was `next` (spent once written)
+// Revoke is an update with c == ''. Delete and list are never allowed; get is open (the id is 128 random bits).
+match /hbGuides/{id} {
+  function shapeOk(d) {
+    return d.c is string && d.c.size() <= 32768
+      && d.next is string && d.next.matches('^[0-9a-f]{64}$')
+      && d.v is int
+      && d.exp is timestamp && d.exp <= request.time + duration.value(400, 'd');
+  }
+  allow get: if true;
+  allow list, delete: if false;
+  allow create: if id.matches('^[A-Za-z0-9_-]{22}$')
+    && request.resource.data.keys().hasOnly(['c', 'next', 'v', 'exp'])
+    && shapeOk(request.resource.data)
+    && request.resource.data.v == 1;
+  allow update: if request.resource.data.keys().hasOnly(['c', 'next', 'v', 'exp', 's'])
+    && shapeOk(request.resource.data)
+    && request.resource.data.s is string && request.resource.data.s.size() <= 64
+    && hashing.sha256(request.resource.data.s).toHexString().lower() == resource.data.next
+    && request.resource.data.next != resource.data.next
+    && request.resource.data.v == resource.data.v + 1;
+}

@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart home guest guide</title>
+<meta name="description" content="Write your smart home down once. Get a guest guide that tells visitors what to say and where the switch is, and a house ledger for rebuilding after an update wipes it. Free, no account, and the house never leaves your phone.">
+<link rel="canonical" href="https://skywolfstudio.com/housebook/">
+<meta name="theme-color" content="#1f3a2d">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111814">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Ask the house">
+<meta property="og:description" content="A guest guide for your smart home: what to say, where the switch is, the Wi-Fi. Printed for the fridge or shared by link. Free, no account, and it stays on your phone.">
+<meta property="og:url" content="https://skywolfstudio.com/housebook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sky Wolf Studio">
+<meta property="og:image" content="https://skywolfstudio.com/housebook/marketing/og-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://skywolfstudio.com/housebook/marketing/og-1200x630.png">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--paper:#f5f0e6;--card:#fffdf8;--ink:#1d2721;--dim:#66736b;--line:#e2dccd;--green:#2a6048;--green2:#1f3a2d;--mint:#e3efe7;--amber:#b86e12;--amberbg:#fbefd9;--red:#a53a2c;--redbg:#f8e2de;--field:#fff;--onGreen:#fff;--btn:#fff;--bar:#1f3a2d;--offbg:#eceae4;--offfg:#6f6f6f;--dangerline:#e6c3bd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111814;--card:#18221c;--ink:#e4e9e2;--dim:#9fada4;--line:#2d3b32;--green:#7fc29d;--green2:#b4dcc4;--mint:#1f3429;--amber:#e7a95a;--amberbg:#352814;--red:#ec9787;--redbg:#3a201b;--field:#0d1310;--onGreen:#0d1711;--btn:#25342b;--bar:#0b110d;--offbg:#26302a;--offfg:#a3ada6;--dangerline:#5a2e27;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111814;--card:#18221c;--ink:#e4e9e2;--dim:#9fada4;--line:#2d3b32;--green:#7fc29d;--green2:#b4dcc4;--mint:#1f3429;--amber:#e7a95a;--amberbg:#352814;--red:#ec9787;--redbg:#3a201b;--field:#0d1310;--onGreen:#0d1711;--btn:#25342b;--bar:#0b110d;--offbg:#26302a;--offfg:#a3ada6;--dangerline:#5a2e27;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:640px;margin:0 auto;padding:14px 14px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--green2)}
+.homebtn{display:block;border:0;background:none;padding:0;min-height:44px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:400;font-size:15px;color:var(--dim);cursor:pointer;text-align:left}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #0000000a}
+.card h3{font-size:18px;margin-bottom:6px}
+.hint{color:var(--dim);font-size:15px;margin:4px 0 10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.end{justify-content:flex-end;margin-top:14px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--btn);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:15px;min-height:44px}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--onGreen)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red);border-color:var(--dangerline)}
+.btn.sm{padding:6px 12px;font-size:15px}
+.btn.big{width:100%;padding:14px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--btn);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px;min-height:44px}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--onGreen)}
+.chip .ico.sm{width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:2px}
+.g-dev h4 .ico{display:inline-block;vertical-align:-5px;color:var(--green)}
+.x .ico{margin:auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;max-width:160px;border:0;background:none;padding:10px 4px 9px;font-size:13px;color:var(--dim);cursor:pointer;min-height:56px}
+.tabs button .i{display:flex;justify-content:center;margin-bottom:2px}
+.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.tabs button.on{color:var(--green);font-weight:700}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:var(--mint);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:'Fraunces',serif;font-size:26px;color:var(--green2)}
+.stat span{font-size:14px;color:var(--dim)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.check:first-of-type{border-top:0}
+.check .ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.check .ic .ico{width:18px;height:18px;stroke-width:2.25}
+.ok .ic{background:var(--mint);color:var(--green)}.warn .ic{background:var(--amberbg);color:var(--amber)}.bad .ic{background:var(--redbg);color:var(--red)}
+.check b{display:block;font-size:16px}.check span{font-size:15px;color:var(--dim)}
+.roomh{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.roomh h3{font-size:19px}
+.dev{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.dev:first-child{border-top:0}
+.dev .e{width:30px;display:flex;justify-content:center;color:var(--green)}
+.dev b{display:block;font-size:16px}.dev span{font-size:15px;color:var(--dim)}
+.tag{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600;font-size:13px;border-radius:999px;padding:2px 9px;background:var(--mint);color:var(--green);white-space:nowrap}
+.tag.w{background:var(--amberbg);color:var(--amber)}.tag.off{background:var(--offbg);color:var(--offfg)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--green)}
+label.f{display:block;margin-top:12px;font-size:15px;font-weight:600;color:var(--dim)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--field);font-weight:400;color:var(--ink)}
+input,select,textarea{background:var(--field);color:var(--ink)}
+label.f textarea{min-height:76px;resize:vertical}
+label.f small{display:block;font-weight:400;margin-top:3px;font-size:14px}
+label.c{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;min-height:44px}
+label.c input{width:22px;height:22px;accent-color:var(--green)}
+#modal,#guest{position:fixed;inset:0;display:none;z-index:20}
+#modal.open{display:flex;align-items:flex-end;justify-content:center;background:#0b1510aa}
+.sheet{background:var(--paper);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 28px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.x{border:0;background:none;font-size:20px;cursor:pointer;min-width:44px;min-height:44px}
+pre.plan{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;max-height:50vh;overflow:auto}
+textarea.code{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:8px;font-family:ui-monospace,monospace;font-size:14px;background:var(--field)}
+.filebtn{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dev.batt{flex-wrap:wrap}.dev.batt .sp{min-width:55%}.dev.batt .btn{margin-left:auto}
+.bp-row{display:flex;gap:8px;align-items:center;margin:6px 0}.bp-row .e{width:28px;color:var(--green);display:flex;justify-content:center}.bp-row input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.bp-row select{width:36%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px}
+.btn.starter .ico.sm{width:18px;height:18px;display:inline-block;vertical-align:-4px}.btn.starter.on{border-color:var(--green)}
+.wh{padding:10px 0;border-top:1px solid var(--line)}.wh:first-child{border-top:0}.wh b{display:flex;gap:8px;align-items:center;margin-bottom:6px}.wh b .ico{color:var(--green)}.wh .chip{padding:6px 12px}.wh input{width:100%;margin-top:8px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.chip.ghostchip{background:transparent;border-style:dashed;color:var(--dim)}
+.btn.starter{width:100%;text-align:left;margin:4px 0 10px;background:var(--mint);border-color:var(--mint);color:var(--green2)}
+.ocr-row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--green)}.ocr-row select{width:34%}
+.card>label.c:first-child{margin-top:0}
+.hero{border-color:var(--green);background:linear-gradient(var(--mint),var(--card) 70%)}.hero h2{font-size:24px;color:var(--green2);margin-bottom:8px}.hero-l{margin:0 0 8px;padding-left:20px;font-size:16px}.hero-l li{margin:4px 0}
+.nudge{border-color:var(--amber);background:var(--amberbg)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;max-width:92vw;text-align:center}
+/* guest guide */
+#guest.open{display:block;background:var(--paper);overflow:auto}
+.g-bar{position:sticky;top:0;background:var(--bar);color:#fff;display:flex;gap:8px;align-items:center;padding:8px 12px;z-index:2}
+.g-bar span{flex:1;font-size:15px;opacity:.85}
+.g-bar .btn{padding:6px 12px;font-size:15px}
+.g-wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+.g-kick{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+.g-wrap h1{font-size:34px;margin:4px 0 8px;color:var(--green2)}
+.g-wrap h2{font-size:22px;margin:26px 0 10px;color:var(--green2);border-bottom:2px solid var(--line);padding-bottom:4px}
+.g-dev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;break-inside:avoid}
+.g-dev h4{margin:0 0 6px;font-size:17px}
+.say{display:block;background:var(--mint);border-radius:8px;padding:7px 10px;margin:5px 0;font-size:16px}
+.saychips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.saychips span{background:var(--mint);color:var(--green2);border-radius:999px;padding:5px 12px;font-size:16px}
+.g-wake{font-size:15px;color:var(--dim);margin:-4px 0 10px}.g-wake b{color:var(--ink)}
+.g-ex{background:var(--card);border-left:4px solid var(--green);padding:10px 12px;border-radius:0 10px 10px 0;font-size:17px}
+.hand{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:17px;line-height:1.35}.hand .ico{color:var(--green);margin-top:-1px}.hand b{font-weight:700}
+.g-bar .btn{color:var(--ink)}.g-bar .lp{background:transparent;color:#fff;border-color:#ffffff66}.g-bar .lp.on{background:#fff;color:#1f3a2d}
+#guest.large .g-wrap{font-size:20px;max-width:720px}#guest.large .g-wrap h1{font-size:40px}#guest.large .g-wrap h2{font-size:28px}#guest.large .g-dev h4{font-size:23px}#guest.large .saychips span,#guest.large .hand,#guest.large .g-ex{font-size:21px}#guest.large .byhand,#guest.large .g-wake{font-size:19px}
+#guest.large{scroll-snap-type:y proximity}#guest.large .g-sec{min-height:calc(100svh - 52px);scroll-snap-align:start;padding-top:8px}
+.byhand{font-size:15px;color:var(--dim);margin-top:6px}
+.wifi{display:flex;gap:14px;align-items:center}
+.wifi .qr{width:120px;flex:none}.qr svg{width:100%;height:auto;display:block;background:#fff;border-radius:6px}
+.g-photo{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:10px}
+.photo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}.dev-photo{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
+.g-lang{font-size:15px;background:var(--amberbg);color:var(--ink);border-radius:8px;padding:8px 10px}
+.g-upd{font-size:15px;color:var(--dim);margin:-4px 0 10px}
+.g-foot{margin-top:30px;font-size:14px;color:var(--dim);text-align:center}
+.doorcard{text-align:center;padding:10px}
+.doorcard .qr{width:220px;margin:12px auto}
+.foot{margin:28px 0 0;text-align:center;font-size:15px;color:var(--dim)}.foot p{margin:4px 0}.foot a{color:var(--green);display:inline-block;padding:10px 4px}.buildtag{font-size:13px;opacity:.7}
+#printArea{display:none}
+@media print{
+  html:root,html:root[data-theme]{--paper:#f5f0e6;--card:#fffdf8;--ink:#1d2721;--dim:#66736b;--line:#e2dccd;--green:#2a6048;--green2:#1f3a2d;--mint:#e3efe7;--amber:#b86e12;--amberbg:#fbefd9;--red:#a53a2c;--redbg:#f8e2de;--field:#fff;--onGreen:#fff;--btn:#fff;--bar:#1f3a2d;--offbg:#eceae4;--offfg:#6f6f6f;--dangerline:#e6c3bd;color-scheme:light}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;color:#1d2721;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff}
+  .g-bar{display:none}
+  .g-wrap{padding:0;max-width:none}
+  .pr-guide .g-wrap{font-size:11pt}.pr-guide .g-wrap h1{font-size:24pt}.pr-guide .g-wrap h2{font-size:15pt;margin:14pt 0 6pt}.pr-guide .g-room{columns:2;column-gap:10pt}.pr-guide .g-room h2,.pr-guide .g-room .g-wake{column-span:all}.pr-guide .g-dev{padding:7pt 9pt;margin:0 0 7pt}.pr-guide .saychips span,.pr-guide .hand,.pr-guide .g-ex{font-size:11pt}.pr-guide .saychips span{padding:2pt 8pt}.pr-guide .wifi .qr{width:1.2in}
+  .pr-guide .g-photo{max-height:1.4in}
+  .pr-guide .g-sec{min-height:0}.pr-guide .g-room{break-inside:avoid}.pr-guide .g-dev{background:#fff;break-inside:avoid}.pr-guide .g-wrap h2{break-after:avoid}
+}
+/* the printed pieces (sizes in physical units; @page comes from #pageCss, set per piece and per paper) */
+.p-door{box-sizing:border-box;padding:.28in .3in;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+.p-door h1{font-size:25pt;color:#1f3a2d;margin:2pt 0 5pt}
+.p-logo{display:block;max-height:.55in;max-width:2.4in;margin:0 auto 4pt;object-fit:contain;mix-blend-mode:multiply}
+.p-door.has-logo .p-qr.sm{width:.9in}.p-door.has-logo h1{font-size:22pt!important}
+.look-modern{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.look-modern h1,.look-modern h2,.look-modern h3,.look-modern h4{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;letter-spacing:-.015em}
+.look-modern .g-kick{color:var(--acc);font-weight:700}.look-modern .p-logo{margin:0 0 8pt}
+.look-modern .p-door{align-items:flex-start;text-align:left;padding:.3in .34in .26in}.look-modern .p-door h1{font-weight:800;color:#111;font-size:27pt}
+.look-modern .p-ask{color:var(--acc);text-transform:uppercase;letter-spacing:.14em;font-size:10.5pt}
+.look-modern .p-door>.p-qr{padding:7pt;border:4pt solid var(--acc);border-radius:14pt;width:calc(var(--qw) + 22pt)}
+.look-modern .p-fridge h1,.look-modern .p-door h1{color:#111}.look-modern .p-fridge h2,.look-modern .pr-guide .g-wrap h2,.look-modern .g-wrap h2{border-bottom:0;color:var(--acc);text-transform:uppercase;letter-spacing:.1em;font-size:12pt}
+.look-modern .p-row .ico,.look-modern .p-label .ico,.look-modern .g-dev h4 .ico,.look-modern .hand .ico{color:var(--acc)}.look-modern .g-dev{border-radius:4pt}.look-modern .saychips span{background:#f0f0f0;color:#111}
+.look-cabin{color:#3b2a1a;font-family:Georgia,"Iowan Old Style",Palatino,serif}
+.look-cabin .p-door,.look-cabin .p-fridge,.look-cabin .g-wrap{background:#f7f0e3}
+.look-cabin h1,.look-cabin h2,.look-cabin h4{font-family:Georgia,"Iowan Old Style",serif!important;font-style:italic;color:#5a3a1e}
+.look-cabin .g-kick{color:#8a5a2b;font-variant:small-caps;letter-spacing:.08em;text-transform:none}
+.look-cabin .p-door{box-shadow:inset 0 0 0 .12in #f7f0e3,inset 0 0 0 calc(.12in + 1.2pt) #7a5532,inset 0 0 0 calc(.12in + 3.4pt) #f7f0e3,inset 0 0 0 calc(.12in + 4.4pt) #7a5532;padding:.34in .4in .3in}
+.look-cabin .p-ask{color:#8a5a2b;font-style:italic;font-weight:400;font-size:14pt}
+.look-cabin .p-door>.p-qr{background:#fff;padding:6pt;border:1pt solid #7a5532;box-shadow:4pt 4pt 0 #d9c3a0;width:calc(var(--qw) + 14pt)}
+.look-cabin .p-qr.sm{border-radius:0}
+.look-cabin .p-fridge h2,.look-cabin .g-wrap h2{border-bottom:3pt double #b08a5c}
+.look-cabin .p-row,.look-cabin .p-fridge .p-wifi{border-color:#d9c3a0}.look-cabin .g-dev{background:#fffaf0;border-color:#d9c3a0}.look-cabin .saychips span{background:#efe2c9;color:#3b2a1a}
+.look-cabin .p-row .ico,.look-cabin .p-label .ico,.look-cabin .g-dev h4 .ico,.look-cabin .hand .ico{color:#8a5a2b}.look-cabin .p-label{font-family:Georgia,serif}
+.p-ask{font-size:15pt;font-weight:600;color:#2a6048;margin:0 0 4pt}
+.p-lead{font-size:10.5pt;line-height:1.35;margin:0 0 8pt;max-width:3.3in}
+.p-qr svg{width:100%;height:auto;display:block}
+.p-door>.p-qr{width:var(--qw);flex:none}.p-door+.p-door{break-before:page}.p-turn{margin:auto 0 0;padding-top:6pt;font-size:10pt;color:#66736b}
+.p-back{justify-content:center}.p-back h1{margin-bottom:10pt}.p-wtxt{font-size:13pt;line-height:1.4;margin-top:10pt}.look-cabin .p-back .p-wq{background:#fff;padding:6pt;border:1pt solid #7a5532}.look-modern .p-back{align-items:flex-start}
+.p-wifi{display:flex;gap:10pt;align-items:center;text-align:left;margin-top:auto;font-size:10.5pt;line-height:1.35}
+.p-qr.sm{width:1.05in;flex:none}
+.p-fridge{font-size:11pt}.p-fridge h1{font-size:24pt;color:#1f3a2d;margin:2pt 0 8pt}.p-fridge h2{font-size:15pt;color:#1f3a2d;margin:12pt 0 4pt;padding-bottom:3pt;border-bottom:1.5pt solid #e2dccd}
+.p-fridge .p-wifi{margin:0;border:1pt solid #e2dccd;border-radius:8pt;padding:8pt;font-size:12pt}
+.p-row{display:flex;gap:9pt;padding:6pt 0;border-bottom:.5pt solid #e2dccd;break-inside:avoid}.p-row .ico{width:20px;height:20px;color:#2a6048;margin-top:2pt}
+.p-say{font-size:12pt;color:#1f3a2d}.p-hand{font-weight:600}
+.p-fridge ol{margin:4pt 0;padding-left:16pt}.p-fridge li{margin:2pt 0}
+.p-lsheet{position:relative;overflow:hidden}.p-lsheet+.p-lsheet{break-before:page}
+.p-label{position:absolute;box-sizing:border-box;padding:.05in .12in;overflow:hidden;line-height:1.15;display:flex;flex-direction:column;justify-content:center;gap:2pt}
+.p-label .p-ln{display:flex;gap:4pt;align-items:center;white-space:nowrap}.p-label .ico{width:1em;height:1em;color:#2a6048}
+.p-label .p-hand{font-weight:600}
+.p-cut .p-label{outline:.5pt dashed #9a9a9a;outline-offset:0}
+.p-ledger{font-size:9.5pt}.p-ledger h1{font-size:22pt;color:#1f3a2d;margin:2pt 0 4pt}.p-ledger h2{font-size:13pt;color:#1f3a2d;margin:12pt 0 4pt}
+.p-ledger table{width:100%;border-collapse:collapse}.p-ledger th,.p-ledger td{text-align:left;vertical-align:top;border-bottom:.5pt solid #d8d2c4;padding:3pt 4pt}.p-ledger th{font-size:8.5pt;color:#555;font-weight:600}.p-ledger small{color:#555}
+.p-lroom{break-inside:avoid}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand"><span id="appName"></span><button id="homeName" class="homebtn" data-a="homes" aria-label="Your homes"></button></div><button class="btn sm ghost" data-a="settings" id="setBtn">Settings</button></div>
+  <main id="view"></main>
+  <footer class="foot"><p>A free tool by <a href="../" id="studioLink">Sky Wolf Studio</a></p><p><a href="privacy.html">Privacy</a> &middot; <a id="fbLink" href="mailto:stephen@skywolfstudio.com">Feedback</a></p><p class="buildtag">housebook-v1</p></footer>
+</div>
+<nav class="tabs" id="tabs">
+  <button data-tab="home"><span class="i" data-ic="home"></span>Home</button>
+  <button data-tab="devices"><span class="i" data-ic="devices"></span>Devices</button>
+  <button data-tab="guest"><span class="i" data-ic="guide"></span>Guide</button>
+  <button data-tab="ledger"><span class="i" data-ic="ledger"></span>Ledger</button>
+</nav>
+<div id="modal"></div>
+<div id="guest"></div>
+<div id="printArea"></div>
+<style id="pageCss"></style>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   The app: log your smart home once; get a guest guide and a
+   recovery record. No backend, no accounts, no API calls.
+   NAME is the only place the product name lives (it is a working title).
+   ===================================================================== */
+const NAME='Housebook';
+// the look is this phone's choice, never the house's: it is not in the backup or a link
+let THEME='system';try{THEME=localStorage.getItem('housebook.theme')||'system';}catch(e){}
+function setTheme(t){THEME=['light','dark'].includes(t)?t:'system';document.documentElement.dataset.theme=THEME;try{localStorage.setItem('housebook.theme',THEME);}catch(e){}}
+document.documentElement.dataset.theme=THEME;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY='housebook.v1';
+
+// ---------- reference data ----------
+const ASSIST={alexa:{l:'Alexa',w:'Alexa',app:'Alexa app'},google:{l:'Google Home',w:'Hey Google',app:'Google Home app'},siri:{l:'Apple Home',w:'Hey Siri',app:'Home app'},other:{l:'Other / none',w:'',app:'smart home app'}};
+const onoff=n=>[`turn on ${n}`,`turn off ${n}`];
+const TYPES={
+  light:{l:'Lights',n:'Lights',g:1,c:['turn on','turn off','set to 50 percent'],ph:n=>[...onoff(n),`set ${n} to 50 percent`]},
+  lamp:{l:'Lamp',n:'Lamp',g:1,c:['turn on','turn off'],ph:onoff},
+  fan:{l:'Fan',n:'Fan',g:1,c:['turn on','turn off'],ph:onoff},
+  thermostat:{l:'Thermostat',n:'Thermostat',g:1,c:['set to 72'],ph:n=>[`set ${n} to 72`,`what's the temperature inside?`],tip:'To ask, say the wake word, then: what is the temperature inside?'},
+  lock:{l:'Door lock',n:'Lock',g:1,c:['lock'],ph:n=>[`lock ${n}`],tip:'Unlocking by voice usually needs a PIN.'},
+  tv:{l:'TV',n:'TV',g:1,c:['turn on','turn off'],ph:onoff},
+  plug:{l:'Smart plug',n:'Plug',g:1,c:['turn on','turn off'],ph:onoff},
+  blinds:{l:'Blinds or shades',n:'Blinds',g:1,c:['open','close'],ph:n=>[`open ${n}`,`close ${n}`]},
+  speaker:{l:'Speaker',n:'Speaker',g:1,c:['play music','volume 4','stop'],solo:1,ph:()=>['play some music','volume 4','stop'],tip:'Say these near the speaker, no name needed.'},
+  appliance:{l:'Appliance',n:'Appliance',g:1,c:['start'],ph:n=>[`start ${n}`]},
+  vacuum:{l:'Robot vacuum',n:'Vacuum',g:0,c:['start','send home'],ph:n=>[`start ${n}`,`send ${n} home`]},
+  garage:{l:'Garage door',n:'Garage Door',g:0,c:['open','close'],ph:n=>[`open ${n}`,`close ${n}`]},
+  camera:{l:'Camera',n:'Camera',g:0,c:[],ph:()=>[]},
+  doorbell:{l:'Doorbell',n:'Doorbell',g:0,c:[],ph:()=>[]},
+  sensor:{l:'Sensor',n:'Sensor',g:0,c:[],ph:()=>[]},
+  other:{l:'Other',n:'Device',g:1,c:['turn on','turn off'],ph:onoff}
+};
+// one icon set, drawn for this app: a 24 px grid, one stroke weight (1.75), currentColor; the same marks on screen and on paper
+// What listens and what watches (5.0b): speakers in the guide say how to mute them; cameras, doorbells and sensors stay out
+// of the guide unless the host chooses to tell guests. A told device sends only its room, name, type and the host's own line.
+const DEFAULT_MUTE='Press the microphone button on top; a red light means it is off.';
+const WATCH_PH={camera:'Porch, faces the driveway. Video only, no sound.',doorbell:'At the front door. It records video when someone rings or comes close.',sensor:'Hallway ceiling. It senses movement only: no camera, no microphone.'};
+const IC={
+  light:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  lamp:'<path d="M8 3h8l3.5 8h-15z M12 11v8 M8 21h8"/>',
+  fan:'<circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C11 6 12 3 14.5 3c2 0 2.4 2.6.3 4.7L13 9.6 M13.8 12c4.2-1 7.2 0 7.2 2.5 0 2-2.6 2.4-4.7.3L14.4 13 M12 13.8c1 4.2 0 7.2-2.5 7.2-2 0-2.4-2.6-.3-4.7l1.8-1.9 M10.2 12C6 13 3 12 3 9.5c0-2 2.6-2.4 4.7-.3l1.9 1.8"/>',
+  thermostat:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z M12 10v6.5"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11 M12 15v2.5"/>',
+  tv:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8 M12 16.5v4"/>',
+  plug:'<path d="M9 3v5 M15 3v5 M6 8h12v3a6 6 0 0 1-12 0z M12 17v4"/>',
+  blinds:'<path d="M3.5 3.5h17 M5 3.5v12.5h14V3.5 M5 7.5h14 M5 11.5h14 M15.5 16v4.5"/>',
+  speaker:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 7v.01"/>',
+  appliance:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 7h16 M7.5 4.8h.01 M10.5 4.8h.01"/><circle cx="12" cy="14" r="4"/>',
+  vacuum:'<circle cx="12" cy="12" r="9"/><path d="M5.2 8.8a8 8 0 0 1 13.6 0"/><circle cx="12" cy="14" r="2.2"/>',
+  garage:'<path d="M3 21V9.5l9-6 9 6V21 M7 21v-9h10v9 M7 15h10 M7 18h10"/>',
+  camera:'<rect x="3" y="6" width="12.5" height="9" rx="2"/><path d="M15.5 9.5l5-2.5v7l-5-2.5 M7 15v4H4"/>',
+  doorbell:'<rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="14.5" r="2.5"/><path d="M10 7.5h4"/>',
+  sensor:'<circle cx="12" cy="12" r="1.8"/><path d="M8.5 8.5a5 5 0 0 0 0 7 M15.5 8.5a5 5 0 0 1 0 7 M5.6 5.6a9 9 0 0 0 0 12.8 M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+  other:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V12"/>',
+  home:'<path d="M3 11.5l9-8 9 8 M5.5 9.5V21H10v-6h4v6h4.5V9.5"/>',
+  devices:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  guide:'<path d="M3 4.5h5.5A3.5 3.5 0 0 1 12 8v12.5a2.5 2.5 0 0 0-2.5-2.5H3z M21 4.5h-5.5A3.5 3.5 0 0 0 12 8v12.5a2.5 2.5 0 0 1 2.5-2.5H21z"/>',
+  ledger:'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 2.5v19 M12.5 7.5h3.5 M12.5 11.5h3.5"/>',
+  ok:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  warn:'<path d="M12 6.5v7 M12 17.5v.01"/>',
+  bad:'<path d="M7 7l10 10 M17 7L7 17"/>',
+  routine:'<path d="M6.5 4.5l12 7.5-12 7.5z"/>',
+  hub:'<rect x="3" y="13" width="18" height="7.5" rx="2"/><path d="M7 16.75h.01 M10.5 16.75h.01 M8.5 13l-2-9 M15.5 13l2-9"/>',
+  battery:'<rect x="2.5" y="7" width="16.5" height="10" rx="2"/><path d="M21.5 10.5v3 M6 10.5v3 M9.5 10.5v3"/>',
+  close:'<path d="M6 6l12 12 M18 6L6 18"/>',
+  wifi:'<path d="M2.5 9a14 14 0 0 1 19 0 M5.5 12.5a9.5 9.5 0 0 1 13 0 M8.7 16a5 5 0 0 1 6.6 0 M12 19.5v.01"/>',
+  filter:'<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.5h17 M3.5 14h17 M8 5v14 M12 5v14 M16 5v14"/>',
+  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11 M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5 M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13 M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-4.8-2.4L4 14.5a1.6 1.6 0 0 1 2.4-2.1L8 14"/>'
+};
+const ic=(k,cls)=>`<svg class="ico${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.other}</svg>`;
+const tIc=t=>ic(TYPES[t]?t:'other');
+const ROOMS=['Living Room','Kitchen','Bedroom','Bathroom','Front Door','Hallway','Office','Dining Room','Garage','Porch','Basement','Guest Room','Kids Room','Backyard'];
+const WIZ_TYPES=['light','lamp','fan','tv','plug','speaker','thermostat','lock','blinds','appliance','camera','sensor','vacuum','garage'];
+const CONN=['','Wi-Fi','Zigbee','Z-Wave','Thread / Matter','Bluetooth','Through a hub','Not sure'];
+const DEFAULT_TROUBLE=[
+  'Say it again a little slower, using the exact name in this guide.',
+  'Use the wall switch or the control listed under the device. Everything here still works by hand.',
+  'If a light ignores you, check its wall switch is ON. A smart bulb can\'t hear anything with the switch off.',
+  'If nothing responds, the Wi-Fi may be down. Unplug the router for 30 seconds, plug it back in and wait 5 minutes.',
+  'Still stuck? Contact the host.'
+];
+function blank(){return{v:1,hid:uid(),setupDone:false,home:{name:'',assistant:'alexa',wifiName:'',wifiPass:'',hostName:'',hostContact:'',welcome:'',rules:'',checkout:'',trouble:DEFAULT_TROUBLE.slice(),paper:'',cutLines:false,lang:'en',look:'classic',accent:'#2f6fde'},lasting:{},log:[],rooms:[],devices:[],routines:[],hubs:[]};}
+function normalize(d){const b=blank();d=Object.assign(b,d||{});d.home=Object.assign(blank().home,d.home||{});['rooms','devices','routines','hubs','log'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[];});if(!Array.isArray(d.home.trouble))d.home.trouble=DEFAULT_TROUBLE.slice();if(!d.hid)d.hid=uid();if(!d.lasting||typeof d.lasting!=='object')d.lasting={};return d;}
+// Data model v2: BOOK holds every home, D is the selected one (still the v1 shape plus hid). The storage key keeps its
+// old name so a v1 phone migrates in place. Every backup, link and print is per home (they all read D).
+let D=blank(),tab='home',BOOK={v:2,cur:'',homes:[]};
+function migrate(o){if(o&&o.v===2&&Array.isArray(o.homes)){const homes=o.homes.filter(h=>h&&typeof h==='object').map(normalize);return{v:2,cur:String(o.cur||''),homes};}
+  if(o&&typeof o==='object'&&o.home){const h=normalize(o);return{v:2,cur:h.hid,homes:[h]};}return{v:2,cur:'',homes:[]};}
+function load(){try{const s=localStorage.getItem(KEY);if(s)BOOK=migrate(JSON.parse(s));}catch(e){}D=BOOK.homes.find(h=>h.hid===BOOK.cur)||BOOK.homes[0]||D;}
+function switchHome(hid){const h=BOOK.homes.find(x=>x.hid===hid);if(!h)return;D=h;BOOK.cur=hid;save(true);W={step:0,rooms:[],picks:{},hand:{},more:{}};tab='home';closeModal();render();window.scrollTo(0,0);}
+function addHome(){D=blank();W={step:0,rooms:[],picks:{},hand:{},more:{}};save(true);closeModal();render();window.scrollTo(0,0);}
+function homesSheet(){sheet('Your homes',`<p class="hint">Each home has its own guide, ledger, backup and printed pieces.</p><div class="card">${BOOK.homes.map(h=>`<div class="dev"><div class="e">${ic('home')}</div><div class="sp"><b>${esc(h.home.name||'Not named yet')}</b><span>${h.setupDone?h.devices.length+' device'+(h.devices.length===1?'':'s')+', '+h.rooms.length+' room'+(h.rooms.length===1?'':'s'):'Not set up yet'}</span></div>${h.hid===D.hid?'<span class="tag">this one</span>':`<button class="btn sm" data-a="switchHome" data-id="${esc(h.hid)}">Open</button>`}</div>`).join('')}</div><button class="btn" data-a="addHome">Add another home</button>`);}
+// META sits beside the house, never inside it (so it never rides in a backup): edits since the last backup
+const MKEY='housebook.meta';let META={edits:0,last:''};try{META=Object.assign(META,JSON.parse(localStorage.getItem(MKEY)||'{}'));}catch(e){}
+function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(META));}catch(e){}}
+function save(quiet){const i=BOOK.homes.findIndex(h=>h.hid===D.hid);if(i<0)BOOK.homes.push(D);else BOOK.homes[i]=D;BOOK.cur=D.hid;try{localStorage.setItem(KEY,JSON.stringify(BOOK));}catch(e){}if(!quiet&&D.setupDone){META.edits++;saveMeta();}}
+function backedUp(){META.edits=0;META.last=new Date().toISOString().slice(0,10);saveMeta();}
+function persist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}}
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// ---------- a photo of the switch (4.4): one per device, downscaled to 800 px, kept in IndexedDB on this phone ----------
+const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('housebook',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));},
+  async op(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('photos',mode),rq=fn(tx.objectStore('photos'));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);});},
+  get(k){return this.op('readonly',s=>s.get(k));},put(k,v){return this.op('readwrite',s=>s.put(v,k));},del(k){return this.op('readwrite',s=>s.delete(k));},keys(){return this.op('readonly',s=>s.getAllKeys());}};
+let PHOTOS=new Set();async function photoKeys(){try{PHOTOS=new Set(await IDB.keys());}catch(e){PHOTOS=new Set();}return PHOTOS;}
+async function shrink(src,max,q){const bmp=await createImageBitmap(src),k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q));}
+const toDataURL=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b);});
+const PHOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+async function fromDataURL(u){return (await fetch(u)).blob();}
+// photos ride inside a guide only for print, the preview and a lasting link (they do not fit inside a plain link)
+async function withPhotos(P,max,q){const ids=D.devices.filter(d=>d.guest&&PHOTOS.has(d.id));if(!ids.length)return P;const Q=JSON.parse(JSON.stringify(P));
+  for(const r of Q.R){const room=D.rooms.find(x=>x.name===r[0]);for(const dv of r[1]){const d=D.devices.find(x=>x.guest&&x.name===dv[0]&&(!room||x.room===room.id));if(d&&PHOTOS.has(d.id)){try{const b=await IDB.get(d.id);if(b)dv[4]=await toDataURL(max?await shrink(b,max,q):b);}catch(e){}}}}return Q;}
+async function photoBlock(id){const has=PHOTOS.has(id);let src='';if(has){try{src=URL.createObjectURL(await IDB.get(id));}catch(e){}}
+  return `<div class="photo-row">${src?`<img src="${src}" alt="The photo of this device's switch" class="dev-photo">`:''}<label class="btn filebtn">${has?'Change the photo':'Add a photo of the switch'}<input type="file" id="photoIn" accept="image/*" capture="environment" data-id="${esc(id)}"></label>${has?`<button type="button" class="btn ghost" data-a="photoDel" data-id="${esc(id)}">Remove photo</button>`:''}</div>`;}
+async function photoSet(id,file){try{const b=await shrink(file,800,0.82);await IDB.put(id,b);PHOTOS.add(id);const blk=document.querySelector('.photo-row');if(blk)blk.outerHTML=await photoBlock(id);toast('Photo kept on this phone.');}catch(e){toast('Could not use that picture.');}}
+function saveBackupFile(){const name=[slug(NAME),slug(D.home.name),new Date().toISOString().slice(0,10)].filter(Boolean).join('-')+'.json';
+  backupJSON().then(txt=>{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a2.download=name;document.body.appendChild(a2);a2.click();a2.remove();backedUp();toast('Backup saved as '+name+'. Keep it somewhere off this phone.');}).catch(()=>toast('Could not save a file here. Use Copy as text instead.'));}
+// a one way bridge to the studio's Home Inventory (5.3): its "Import a backup file" reads {v:2, id, name, rooms, items}
+// and runs everything through sanitizeInventory. Devices become items (name, room, brand, a note of type, app, connection
+// and battery, the switch photo); private notes, hubs and account hints stay here. A stable id per home, so a second export
+// lands on Home Inventory's own "Keep both or Replace" question instead of a silent duplicate.
+async function inventoryJSON(){const rooms=D.rooms.map(r=>({id:('r'+r.id).slice(0,40),name:(r.name||'Room').slice(0,60)})),items=[];
+  for(const d of D.devices){let photo=null;if(PHOTOS.has(d.id)){try{photo=await toDataURL(await IDB.get(d.id));}catch(e){}}
+    items.push({id:('hb'+d.id).slice(0,40),roomId:D.rooms.some(r=>r.id===d.room)?('r'+d.room).slice(0,40):'',name:(d.name||'Smart device').slice(0,80),brand:(d.brand||'').slice(0,40),model:'',serial:'',condition:'',quantity:1,purchaseDate:'',valueCents:0,replacementCents:0,
+      notes:[(TYPES[d.type]||TYPES.other).l+' (smart home)',d.app?'set up in '+d.app:'',d.conn,d.battery?'battery: '+d.battery:''].filter(Boolean).join('. ').slice(0,300),photo,receipt:null});}
+  return JSON.stringify({v:2,id:('hb-'+D.hid).slice(0,40),name:((D.home.name||'My home')+' smart devices').slice(0,80),rooms,items,draft:null,lastExportAt:0,updatedAt:Date.now()});}
+async function saveInventory(){const txt=await inventoryJSON(),a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a2.download=(slug(D.home.name)||'home')+'-devices.inventory.json';document.body.appendChild(a2);a2.click();a2.remove();
+  toast('Saved. In Home Inventory, tap Import a backup file and pick it.');}
+// the file carries this home's photos beside it (as _photos); the copied text does not (it would be too long to paste)
+async function backupJSON(){const o=JSON.parse(JSON.stringify(D)),ph={};if(PHOTOS.has('logo-'+D.hid)){try{ph['logo-'+D.hid]=await toDataURL(await IDB.get('logo-'+D.hid));}catch(e){}}for(const d of D.devices){if(PHOTOS.has(d.id)){try{ph[d.id]=await toDataURL(await IDB.get(d.id));}catch(e){}}}if(Object.keys(ph).length)o._photos=ph;return JSON.stringify(o,null,2);}
+function restoreFrom(txt){try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.home)throw 0;const ph=o._photos&&typeof o._photos==='object'?o._photos:{};delete o._photos;
+  Object.entries(ph).forEach(([k,u])=>{if(typeof u==='string'&&PHOTO_RE.test(u))fromDataURL(u).then(b=>IDB.put(k,b)).then(()=>{PHOTOS.add(k);}).catch(()=>{});});const nd=normalize(o);BOOK.homes=BOOK.homes.filter(h=>h.hid!==D.hid&&h.hid!==nd.hid);D=nd;D.setupDone=true;save(true);backedUp();persist();closeModal();tab='home';render();toast('Backup restored');}catch(err){toast(`That does not look like a ${NAME} backup.`);}}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,2600);}
+const A=()=>ASSIST[D.home.assistant]||ASSIST.other;
+const roomName=id=>(D.rooms.find(r=>r.id===id)||{}).name||'No room';
+function defaultName(room,type){const nw=TYPES[type].n.split(' ').filter(w=>!room.toLowerCase().split(' ').includes(w.toLowerCase()));return (room+' '+nw.join(' ')).trim();}
+function sayHTML(wake,p){return `<span class="say">“${esc(wake?wake+', ':'')}${esc(p)}”</span>`;}
+
+// ---------- name doctor ----------
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const stem=s=>norm(s).split(' ').map(w=>w.length>3?w.replace(/s$/,''):w).join(' ');
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function nameIssues(){
+  const out=[],ds=D.devices,st=ds.map(d=>stem(d.name)),rooms=D.rooms.map(r=>stem(r.name));
+  ds.forEach((d,i)=>{const s=st[i],probs=[];
+    if(!s)probs.push('It has no name.');
+    else{
+      const dup=ds.find((o,j)=>j!==i&&st[j]===s);if(dup)probs.push(`Same name as another device in ${roomName(dup.room)}. The assistant can't tell them apart.`);
+      if(rooms.includes(s))probs.push('Same as a room name. Assistants treat room names as whole groups, so this can switch everything in the room.');
+      if(/\d/.test(d.name))probs.push('Has a number in it. Numbered names are easy to mix up and awkward to say.');
+      if(/[^a-zA-Z0-9 ']/.test(d.name))probs.push('Has symbols the assistant can\'t hear.');
+      if(s.split(' ').length>4)probs.push('Long name. Three words or fewer is easier to say and to hear.');
+      if(!dup){const near=ds.find((o,j)=>j!==i&&st[j]&&st[j]!==s&&s.length>4&&lev(s,st[j])<=1);if(near)probs.push(`Sounds almost the same as “${near.name}”.`);
+        const inside=!rooms.includes(s)&&ds.find((o,j)=>j!==i&&st[j]&&st[j]!==s&&(' '+st[j]+' ').includes(' '+s+' '));if(inside)probs.push(`“${inside.name}” contains this whole name, so one can be mistaken for the other. Make this one more specific.`);}
+    }
+    if(probs.length){let sug=defaultName(roomName(d.room),d.type);if(stem(sug)===s||ds.some((o,j)=>j!==i&&st[j]===stem(sug))||rooms.includes(stem(sug)))sug='';out.push({id:d.id,probs,sug});}});
+  return out;
+}
+// ---------- batteries ----------
+// upkeep: batteries and filters (or any part changed on a schedule), each with a last changed date and a period in months
+function dueOf(date,months,fallback){if(!date)return{due:true,txt:'No change date logged',next:''};const next=new Date(date+'T12:00:00');next.setMonth(next.getMonth()+(+months||fallback));const days=Math.round((next-Date.now())/864e5);return{due:days<30,txt:days<0?`Overdue by ${-days} days`:`Due in about ${days} days`,next:next.toISOString().slice(0,10)};}
+function upkeepItems(){const out=[];D.devices.forEach(d=>{if(d.battery)out.push(Object.assign({d,kind:'battery',what:d.battery,months:+d.batteryMonths||12,date:d.batteryDate},dueOf(d.batteryDate,d.batteryMonths,12)));
+  if(d.filter)out.push(Object.assign({d,kind:'filter',what:d.filter,months:+d.filterMonths||3,date:d.filterDate},dueOf(d.filterDate,d.filterMonths,3)));});return out;}
+const icsText=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const icsFold=l=>{const out=[];while(l.length>73){out.push(l.slice(0,73));l=' '+l.slice(73);}out.push(l);return out.join('\r\n');};
+function icsFile(){const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),t=today();
+  const ev=upkeepItems().map(u=>{const start=(u.next&&u.next>t?u.next:t).replace(/-/g,'');
+    return ['BEGIN:VEVENT',`UID:${u.d.id}-${u.kind}-${slug(D.home.name)}@skywolfstudio.com`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${start}`,`RRULE:FREQ=MONTHLY;INTERVAL=${Math.max(1,Math.round(u.months))}`,
+      `SUMMARY:${icsText((u.kind==='battery'?'Change the battery: ':'Change the filter: ')+u.d.name+' ('+u.what+')')}`,`DESCRIPTION:${icsText([roomName(u.d.room)+'.',u.d.notes,'Then tap Changed today in '+NAME+'.'].filter(Boolean).join(' '))}`,'TRANSP:TRANSPARENT','END:VEVENT'].map(icsFold).join('\r\n');});
+  return ['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//Sky Wolf Studio//${NAME}//EN`,'CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n';}
+function saveICS(){const n=upkeepItems().length;if(!n)return;const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([icsFile()],{type:'text/calendar'}));a2.download=[slug(D.home.name)||'home','reminders'].join('-')+'.ics';document.body.appendChild(a2);a2.click();a2.remove();
+  toast(`${n} reminder${n===1?'':'s'} saved. Open the file to add them to your calendar.`);}
+
+// =====================================================================
+// SETUP WIZARD
+// =====================================================================
+// the front door (5.2): what this is, for a first visit with no data
+const SAMPLE={n:'The Lake House',a:'alexa',u:'',w:['LakeHouse-Guest','loons2026'],h:['Sam','555 0142'],m:'Welcome! Make yourself at home. Here is how to get the lights, the heat and the music going.',r:'The thermostat stays between 68 and 76.',c:'Say goodnight to turn everything off.',t:DEFAULT_TROUBLE.slice(),
+  R:[['Living Room',[['Living Room Lights','light','Wall switch by the door',''],['Floor Lamp','lamp','Foot switch on the cord',''],['Living Room TV','tv','Remote on the coffee table','']]],['Kitchen',[['Kitchen Lights','light','Switch left of the sink',''],['Kitchen Speaker','speaker','Buttons on top','']]],['Front Door',[['Front Door Lock','lock','Keypad: the code is in your booking','']]]],
+  S:[['goodnight','Turns off every light and locks the front door.']],X:[['Kitchen','Kitchen Speaker','speaker',DEFAULT_MUTE],['Front Door','Porch Camera','camera','Over the front steps, faces the driveway. Video only, no sound.']]};
+function frontDoor(){return `<div class="card hero"><h2>Your smart home, easy for anyone who visits</h2>
+  <ul class="hero-l"><li>Write the house down once: rooms, devices, and where each switch is.</li><li>Get a guest guide for a link or the fridge: what to say, and how to do it by hand.</li><li>Keep a ledger that helps you rebuild when an update wipes it. Free, no account, and it stays on this phone.</li></ul>
+  <p class="hint"><b>Hosts:</b> no more texts about the lights. <b>Families:</b> set up a parent's house once, and print it in large type.</p>
+  <div class="row"><button class="btn" data-a="sample">See a sample guide</button><button class="btn primary" data-a="startHere">Start</button></div></div>`;}
+let W={step:0,rooms:[],picks:{},hand:{},more:{}};
+const WIZ_MAIN=['light','lamp','fan','tv','plug','speaker','thermostat','lock'];
+const HAND_CHIPS={light:['wall switch by the door'],lamp:['switch on the lamp','switch on the cord'],fan:['pull chain','wall switch by the door'],tv:['remote on the table','button under the screen'],thermostat:['buttons on the thermostat'],lock:['key or keypad'],speaker:['buttons on top'],plug:['button on the plug'],blinds:['wand or cord'],appliance:['buttons on the front']};
+function handChips(t){return [...new Set([...(HAND_CHIPS[t]||[]),...(['light','fan','other'].includes(t)?['wall switch by the door']:[]),'button on the device','remote on the table'])].slice(0,3);}
+// every wizard action first keeps what was typed, so a re-render never loses it
+function wCapture(){const n=$('#wName');if(n)D.home.name=n.value.trim();const wf=$('#wWifi'),wp=$('#wPass');if(wf)D.home.wifiName=wf.value.trim();if(wp)D.home.wifiPass=wp.value.trim();
+  document.querySelectorAll('[data-wh]').forEach(i=>{W.hand[i.dataset.wh]=i.value.trim();});}
+function wizard(){
+  $('#tabs').style.display='none';$('#setBtn').style.display='none';
+  let h='';
+  if(W.step===0){h=(BOOK.homes.some(x=>x.setupDone)?'':frontDoor())+`<div class="card" id="wStart"><h3>Let's write down your house</h3><p class="hint">Three short screens. You'll end up with a guide your guests can use and a record that survives the next broken update.</p>
+    <label class="f">What do you call this place?<input id="wName" placeholder="The Lake House, Mom's place, Unit 4B" value="${esc(D.home.name)}"></label>
+    <label class="f">Which assistant runs it?</label><div class="chips" style="margin-top:6px">${Object.entries(ASSIST).map(([k,v])=>`<button class="chip ${D.home.assistant===k?'on':''}" data-a="wAssist" data-k="${k}">${v.l}</button>`).join('')}</div>
+    <label class="f">Which rooms have smart things? Tap each one.</label><div class="chips" style="margin-top:6px">${[...new Set([...ROOMS,...W.rooms])].map(r=>`<button class="chip ${W.rooms.includes(r)?'on':''}" data-a="wRoom" data-k="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><input id="wCustom" placeholder="Another room" aria-label="Another room" style="flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px"><button class="btn" data-a="wAddRoom">Add</button></div>
+    <div class="row end">${BOOK.homes.some(h=>h.setupDone&&h.hid!==D.hid)?'<button class="btn ghost" data-a="homes">Back to my homes</button>':''}<button class="btn primary" data-a="wNext">Next: devices</button></div></div>
+    <div class="card"><p class="hint" style="margin-top:0">Faster if you know the house: type it, one room per line.</p><button class="btn" data-a="bulk">Type the whole house instead</button></div>
+    <div class="card"><p class="hint" style="margin-top:0">New phone, or the browser was cleared? Bring the house back from a backup file.</p><label class="btn filebtn">Restore from a backup file<input type="file" id="restoreFile" accept=".json,application/json"></label></div>`;}
+  else if(W.step===1){h=`<div class="card"><h3>What's in each room?</h3><p class="hint">Tap what's there, or take the typical set. Names and details can change later.</p></div>`+
+    W.rooms.map(r=>{const st=starterFor(r),p=W.picks[r]||[],all=st.types.every(t=>p.includes(t)),types=W.more[r]?WIZ_TYPES:WIZ_TYPES.filter(t=>WIZ_MAIN.includes(t)||st.types.includes(t)||p.includes(t));
+      return `<div class="card"><h3>${esc(r)}</h3><button class="btn starter${all?' on':''}" data-a="wStarter" data-r="${esc(r)}">${all?ic('ok','sm')+' ':''}Typical ${esc(st.label)}: ${esc(st.types.map(t=>TYPES[t].l.toLowerCase().replace(/^tv$/,'TV')).join(', '))}</button><div class="chips">${types.map(t=>`<button class="chip ${p.includes(t)?'on':''}" data-a="wPick" data-r="${esc(r)}" data-k="${t}">${ic(t,'sm')} ${TYPES[t].l}</button>`).join('')}${W.more[r]?'':`<button class="chip ghostchip" data-a="wMore" data-r="${esc(r)}">More types</button>`}</div></div>`;}).join('')+
+    `<div class="row end"><button class="btn ghost" data-a="wBack">Back</button><button class="btn primary" data-a="wNext">Next: switches and Wi-Fi</button></div>`;}
+  else{const g=[];W.rooms.forEach(r=>(W.picks[r]||[]).forEach(t=>{if(TYPES[t].g)g.push([r,t]);}));
+    h=`<div class="card"><h3>Where is the switch?</h3><p class="hint">For each thing a guest can use: how to work it without the assistant. Tap one, or type your own.</p>${g.length?'':'<p class="hint">No guest devices picked. You can add them later.</p>'}</div>`+
+    (g.length?`<div class="card">${g.map(([r,t])=>{const k=r+'|'+t,v=W.hand[k]||'';return `<div class="wh"><b>${tIc(t)} ${esc(defaultName(r,t))}</b><div class="chips">${handChips(t).map(c=>`<button class="chip ${v===c?'on':''}" data-a="wHand" data-key="${esc(k)}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div><input data-wh="${esc(k)}" value="${esc(v)}" placeholder="Or type it: switch left of the sink" aria-label="By hand for ${esc(defaultName(r,t))}"></div>`;}).join('')}</div>`:'')+
+    `<div class="card"><h3>Wi-Fi for guests</h3><label class="f">Network name<input id="wWifi" value="${esc(D.home.wifiName)}" placeholder="Leave blank to skip" autocomplete="off"></label><label class="f">Password<input id="wPass" value="${esc(D.home.wifiPass)}" placeholder="Leave blank to keep it out of the guide" autocomplete="off"><small>Anyone with the guide can read this. Use a guest network if you have one.</small></label></div>`+
+    `<div class="row end"><button class="btn ghost" data-a="wBack">Back</button><button class="btn primary" data-a="wDone">Build my ${esc(NAME)}</button></div>`;}
+  $('#view').innerHTML=h;
+}
+// room starters: one tap fills a room with what that kind of room usually has
+const STARTERS=[[/bed|guest|kid|nursery/,'bedroom',['light','lamp','fan','tv']],[/living|family|den|lounge|great/,'living room',['light','lamp','tv','speaker']],[/kitchen/,'kitchen',['light','speaker','plug','appliance']],
+  [/bath/,'bathroom',['light','fan']],[/front|porch|entry|door/,'entry',['lock','doorbell','camera','light']],[/garage/,'garage',['garage','light']],[/office|study/,'office',['light','lamp','plug','speaker']],
+  [/dining/,'dining room',['light','speaker']],[/hall/,'hallway',['light','thermostat']],[/basement|laundry/,'basement',['light','sensor']],[/yard|garden|patio|deck/,'outdoor space',['light','camera','plug']]];
+function starterFor(r){const s=STARTERS.find(x=>x[0].test(r.toLowerCase()));return s?{label:s[1],types:s[2]}:{label:'room',types:['light','plug']};}
+function wizardDone(){wCapture();D.home.name=D.home.name||'My Home';
+  W.rooms.forEach(r=>{const room={id:uid(),name:r};D.rooms.push(room);(W.picks[r]||[]).forEach(t=>{const d=newDevice(room,t);d.fallback=W.hand[r+'|'+t]||'';D.devices.push(d);});});
+  D.setupDone=true;save();persist();tab='home';render();toast('Done. Preview the guest guide to see what guests get.');
+}
+// ---------- bulk add: "Kitchen: lights, fan, coffee maker", one room per line ----------
+// first match wins, so the specific words sit above the general ones
+const KEYWORDS=[['garage',/\bgarage\b/],['doorbell',/\b(doorbell|door bell|ring)\b/],['camera',/\b(camera|cam|cams|cameras)\b/],['sensor',/\b(sensor|sensors|motion|leak|smoke|detector|contact)\b/],
+  ['vacuum',/\b(vacuum|roomba|robot|mop)\b/],['appliance',/\b(dishwasher|washer|washing machine|dryer|oven|range|microwave|fridge|refrigerator|freezer|appliance)\b/],
+  ['thermostat',/\b(thermostat|nest|ecobee|heating|ac|air conditioning|hvac)\b/],['lamp',/\b(lamp|lamps)\b/],['fan',/\b(fan|fans)\b/],['light',/\b(light|lights|bulb|bulbs|ceiling|chandelier|sconce|sconces|pendant|pendants|strip|led)\b/],
+  ['lock',/\b(lock|locks|deadbolt)\b/],['tv',/\b(tv|tvs|television|roku|fire stick|firestick|apple tv|chromecast)\b/],['blinds',/\b(blind|blinds|shade|shades|curtain|curtains)\b/],
+  ['speaker',/\b(speaker|speakers|echo|sonos|homepod|soundbar|nest mini|music)\b/],['plug',/\b(plug|plugs|outlet|outlets|socket|coffee|kettle|heater|humidifier|dehumidifier|tree|purifier)\b/]];
+function guessType(w){const s=' '+w.toLowerCase()+' ';const k=KEYWORDS.find(([t,re])=>re.test(s));return k?k[0]:'other';}
+const titleCase=s=>s.replace(/\s+/g,' ').trim().replace(/\b([a-z])/g,(m,c)=>c.toUpperCase()).replace(/\bTv\b/g,'TV');
+// a bare type word ("lights", "a fan", "tv") takes the default name; anything more specific keeps the host's own words
+function isBareType(w,t){const s=w.toLowerCase().replace(/^(the|a|an|some|two|three|2|3)\s+/,'').replace(/s$/,'').trim();return [t,TYPES[t].l.toLowerCase(),TYPES[t].n.toLowerCase(),'light','tv'].some(x=>x.replace(/s$/,'')===s)&&guessType(w)===t;}
+function bulkParse(text){const out=[],skipped=[];
+  String(text).split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^([^:]+?)\s*:\s*(.*)$/);if(!m){skipped.push(line);return;}
+    const room=titleCase(m[1]).slice(0,40),ex=D.rooms.find(r=>r.name.toLowerCase()===room.toLowerCase()),rn=ex?ex.name:room;
+    m[2].split(/\s*(?:,|;|\band\b|\+|&)\s*/i).map(s=>s.trim()).filter(Boolean).forEach(w=>{const t=guessType(w);out.push({room:rn,type:t,name:isBareType(w,t)?defaultName(rn,t):titleCase(w).slice(0,40)});});});
+  return{items:out,skipped};}
+function bulkSheet(){sheet('Add many at once',`<p class="hint">One room per line: the room, a colon, then what is in it. We guess each type and name; you can fix them before anything is saved.</p>
+  <textarea class="code" id="bulkTxt" style="min-height:150px;font-family:inherit;font-size:16px" placeholder="Kitchen: lights, fan, coffee maker&#10;Bedroom: lamp, TV, ceiling fan&#10;Front door: lock, doorbell"></textarea>
+  <div class="row end"><button class="btn primary" data-a="bulkPreview">Preview</button></div><div id="bulkPrev"></div>`);}
+function bulkPreview(){const {items,skipped}=bulkParse($('#bulkTxt').value);bulkPreview.items=items;
+  if(!items.length){$('#bulkPrev').innerHTML=`<p class="hint">Nothing to add yet. Write a room, a colon, then its devices.</p>`;return;}
+  let h='',last='';items.forEach((it,i)=>{if(it.room!==last){h+=`<h3 style="margin:16px 0 6px">${esc(it.room)}${D.rooms.some(r=>r.name===it.room)?'':' <span class="tag">new room</span>'}</h3>`;last=it.room;}
+    h+=`<div class="bp-row"><span class="e">${tIc(it.type)}</span><input data-bi="${i}" value="${esc(it.name)}" aria-label="Name"><select data-bt="${i}" aria-label="Type">${typeOpts().map(([k,l])=>`<option value="${k}" ${k===it.type?'selected':''}>${esc(l)}</option>`).join('')}</select></div>${D.devices.some(d=>stem(d.name)===stem(it.name))?'<p class="hint" style="margin:0 0 6px 36px"><span class="tag w">name taken</span> A device here already has this name. Change one so the assistant can tell them apart.</p>':''}`;});
+  $('#bulkPrev').innerHTML=h+(skipped.length?`<p class="hint">Skipped (no colon): ${esc(skipped.join('; '))}</p>`:'')+`<div class="row end"><button class="btn primary" data-a="bulkSave">Add ${items.length} device${items.length===1?'':'s'}</button></div>`;}
+function bulkSave(){const items=bulkPreview.items||[];if(!items.length)return;
+  items.forEach((it,i)=>{const n=document.querySelector(`[data-bi="${i}"]`),t=document.querySelector(`[data-bt="${i}"]`);if(n)it.name=n.value.trim();if(t&&TYPES[t.value])it.type=t.value;
+    let room=D.rooms.find(r=>r.name===it.room);if(!room){room={id:uid(),name:it.room};D.rooms.push(room);}const d=newDevice(room,it.type);d.name=it.name||d.name;D.devices.push(d);});
+  const wasSetup=D.setupDone;if(!wasSetup){if($('#wName'))D.home.name=$('#wName').value.trim();D.home.name=D.home.name||'My Home';D.setupDone=true;persist();}
+  save();closeModal();if(!wasSetup)tab='home';render();toast(`Added ${items.length} device${items.length===1?'':'s'}. Run the Name Doctor if anything is flagged.`);}
+// ---------- devices from a screenshot (2.4): read ON THE DEVICE by tesseract.js in a Worker, loaded only when this screen opens ----------
+const OCR_ON=/[?&]ocr=1\b/.test(location.search);
+const OCR_SKIP=/^(all devices|devices|device|groups?|favorites|lights?|plugs?|switches|cameras?|locks?|thermostats?|speakers?|sensors?|scenes?|routines?|home|rooms?|more|play|communicate|add device|add|edit|search|on|off|offline|online|open|closed|locked|unlocked|idle|on ?\/ ?off|no response|device is unresponsive|unresponsive|not responding|\d+ ?%|\d+ ?(°|degrees)?[fc]?|\d{1,2}:\d\d ?(am|pm)?|google home|alexa|amazon alexa|smart home|other|dry|wet|clear|detected|no motion|motion detected|heating|cooling|playing|paused|docked|cleaning|charging|recording|live|standby|closing|opening|jammed)$/i;
+function ocrClean(text){const out=[];String(text).split(/\n+/).forEach(l=>{let s=l.replace(/[|©®@•·*~_=<>{}\[\]\\]/g,' ').replace(/^[^A-Za-z0-9]+/,'').replace(/\s+/g,' ').trim();
+  s=s.replace(/^(?:[a-z]{1,2}|[A-Z])\s+(?=[A-Z][a-z])/,'').replace(/[^A-Za-z0-9')]+$/,'').trim();
+  if(s.length<3||!/[A-Za-z]{2}/.test(s)||OCR_SKIP.test(s)||/\b(unresponsive|responding|battery low|offline)\b/i.test(s))return;if(!out.some(x=>x.toLowerCase()===s.toLowerCase()))out.push(s);});return out;}
+function ocrLoad(src){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
+async function ocrWorker(){if(ocrWorker.w)return ocrWorker.w;await ocrLoad('vendor/tesseract/tesseract.min.js');const base=new URL('vendor/tesseract/',location.href).href;
+  const w=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.js',langPath:base+'lang',workerBlobURL:false,gzip:true,cacheMethod:'none'});
+  await w.setParameters({tessedit_pageseg_mode:'11'});/* sparse text: tiles in a grid are read as separate pieces, not run together across columns */
+  ocrWorker.w=w;return w;}
+// lines that sit inside one tile (same left edge, touching, same size) are one name wrapped; a smaller line under a name is its status
+function ocrJoin(lines,W){const L=lines.map(l=>({c:(ocrClean(l.t)[0]||''),raw:l.t,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1,h:Math.max(1,l.y1-l.y0)})).sort((a,b)=>a.y0-b.y0||a.x0-b.x0);
+  const used=new Set(),out=[];
+  L.forEach((a,i)=>{if(used.has(i)||!a.c)return;let cur=a,text=a.c;
+    for(let j=i+1;j<L.length;j++){const b=L[j];if(used.has(j))continue;if(b.y0-cur.y1>0.6*cur.h)break;
+      if(!b.c||Math.abs(b.x0-cur.x0)>W*0.03||b.h<0.85*cur.h||b.h>1.2*cur.h)continue;text+=' '+b.c;used.add(j);cur=b;}
+    out.push(text);});
+  return out;}
+// screenshots in dark mode are inverted, and small ones doubled, before reading
+async function ocrPrep(file){const bmp=await createImageBitmap(file),k=Math.max(1,Math.min(2,3000/bmp.width)),c=document.createElement('canvas');c.width=bmp.width*k;c.height=bmp.height*k;const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data;let sum=0;for(let i=0;i<d.length;i+=40)sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const dark=sum/(d.length/40)<110;
+  if(dark){for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2];}x.putImageData(im,0,0);}return c;}
+function roomFor(name){const n=' '+name.toLowerCase()+' ';const r=D.rooms.slice().sort((a,b)=>b.name.length-a.name.length).find(r=>n.includes(' '+r.name.toLowerCase()+' '));return r?r.id:'';}
+function ocrSheet(){sheet('Devices from a screenshot',`<p class="hint">Take screenshots of your assistant app's device list, then pick them here. The names are read on this phone; the pictures never leave it. Tick the ones to add.</p>
+  <label class="btn primary filebtn">Choose screenshots<input type="file" id="ocrFiles" accept="image/*" multiple></label><p class="hint" id="ocrStatus"></p><div id="ocrList"></div>`);}
+async function ocrRead(files){const st=$('#ocrStatus');const names=[];try{st.textContent='Getting the reader ready (the first time takes a moment)...';const w=await ocrWorker();
+  for(let i=0;i<files.length;i++){st.textContent=`Reading screenshot ${i+1} of ${files.length} on this phone...`;const cv=await ocrPrep(files[i]),{data}=await w.recognize(cv,{},{text:true,blocks:true});const ls=[];(data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>ls.push(Object.assign({t:l.text},l.bbox)))));
+    (ls.length?ocrJoin(ls,cv.width):ocrClean(data.text)).forEach(n=>{if(!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n);});}
+  }catch(e){st.textContent='The reader could not start on this phone. Type the names instead (+ Many).';return [];}
+  ocrRead.names=names;const have=new Set(D.devices.map(d=>stem(d.name)));
+  st.textContent=names.length?`Found ${names.length} name${names.length===1?'':'s'}. Untick anything that is not a device.`:'No names found. Try a sharper screenshot of the list itself.';
+  $('#ocrList').innerHTML=names.map((n,i)=>{const t=guessType(n),r=roomFor(n),dup=have.has(stem(n));return `<div class="bp-row ocr-row"><input type="checkbox" data-oc="${i}" ${dup?'':'checked'} aria-label="Add ${esc(n)}"><span class="e">${tIc(t)}</span><input data-on="${i}" value="${esc(n)}" aria-label="Name"><select data-or="${i}" aria-label="Room">${roomOpts().map(([k,l])=>`<option value="${esc(k)}" ${k===r?'selected':''}>${esc(l)}</option>`).join('')}</select></div>${dup?'<p class="hint" style="margin:0 0 6px 36px">Already in the house.</p>':''}`;}).join('')+(names.length?`<div class="row end"><button class="btn primary" data-a="ocrSave">Add the ticked devices</button></div>`:'');
+  return names;}
+function ocrSave(){let n=0;(ocrRead.names||[]).forEach((x,i)=>{const c=document.querySelector(`[data-oc="${i}"]`);if(!c||!c.checked)return;const name=(document.querySelector(`[data-on="${i}"]`).value||'').trim();if(!name)return;
+  const room=D.rooms.find(r=>r.id===document.querySelector(`[data-or="${i}"]`).value)||{id:'',name:''};const d=newDevice(room,guessType(name));d.name=name;D.devices.push(d);n++;});
+  save();closeModal();render();toast(`Added ${n} device${n===1?'':'s'}. Add by hand notes so guests can use them.`);}
+window.HB_OCR={clean:ocrClean,read:ocrRead};
+// ---------- Home Assistant in one paste (2.5, beta): a template the host runs in Developer tools, Template; its JSON pasted back ----------
+// Written from Home Assistant's template function reference (areas, area_name, device_id, device_attr, device_entities, state_attr, namespace, to_json).
+// UNTESTED against a real Home Assistant (see OWED in HANDOFF).
+const HA_TEMPLATE=`{%- set ns = namespace(out=[], areas=[]) -%}
+{%- for a in areas() -%}{%- set ns.areas = ns.areas + [area_name(a)] -%}{%- endfor -%}
+{%- for s in states if s.domain in ['light','switch','fan','climate','lock','media_player','cover','vacuum','camera','binary_sensor'] -%}
+{%- set dev = device_id(s.entity_id) -%}
+{%- set bt = namespace(v='') -%}
+{%- if dev -%}{%- for e in device_entities(dev) if e.startswith('sensor.') and state_attr(e, 'device_class') == 'battery' -%}{%- set bt.v = states(e) -%}{%- endfor -%}{%- endif -%}
+{%- set ns.out = ns.out + [{'n': s.name, 'd': s.domain, 'c': s.attributes.device_class | default(''), 'a': area_name(s.entity_id) or '', 'm': (device_attr(dev, 'manufacturer') if dev else '') or '', 'o': (device_attr(dev, 'model') if dev else '') or '', 'b': bt.v}] -%}
+{%- endfor -%}
+{{ {'hb': 1, 'areas': ns.areas, 'entities': ns.out} | to_json }}`;
+const HA_SKIP_CLASS=['connectivity','problem','update','plug','power','battery','battery_charging','running','tamper','safety','light','sound','vibration','cold','heat'];
+function haType(e){const d=e.d,c=String(e.c||'').toLowerCase(),n=String(e.n||'').toLowerCase();
+  if(d==='light')return 'light';if(d==='switch')return /\b(fan)\b/.test(n)?'fan':'plug';if(d==='fan')return 'fan';if(d==='climate')return 'thermostat';if(d==='lock')return 'lock';
+  if(d==='media_player')return c==='tv'||/\b(tv|television|roku|shield|apple tv|chromecast)\b/.test(n)?'tv':'speaker';
+  if(d==='cover')return c==='garage'||/\bgarage\b/.test(n)?'garage':'blinds';if(d==='vacuum')return 'vacuum';if(d==='camera')return 'camera';
+  if(d==='binary_sensor')return HA_SKIP_CLASS.includes(c)?'':'sensor';return '';}
+function haParse(text){let o;try{const t=String(text).trim();o=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));}catch(e){return null;}
+  if(!o||!Array.isArray(o.entities))return null;const seen=new Set(),items=[];
+  o.entities.forEach(e=>{if(!e||typeof e!=='object')return;const type=haType(e),name=String(e.n||'').replace(/\s+/g,' ').trim().slice(0,60);if(!type||!name||seen.has(name.toLowerCase()))return;seen.add(name.toLowerCase());
+    const b=parseFloat(e.b);items.push({name,type,area:String(e.a||'').slice(0,40),brand:[e.m,e.o].filter(Boolean).map(String).join(' ').slice(0,80),batt:isFinite(b)?Math.round(b):null});});
+  return{areas:Array.isArray(o.areas)?o.areas.map(String).filter(Boolean):[],items};}
+function haSheet(){sheet('Home Assistant (beta)',`<p class="hint"><span class="tag w">beta</span> For houses run by Home Assistant. Nothing connects to your hub: you copy a template in, and paste its answer back.</p>
+  <ol class="hint" style="padding-left:20px"><li>In Home Assistant open Developer tools, then the Template tab.</li><li>Replace what is in the template box with this, all of it.</li><li>Copy the whole result on the right and paste it below.</li></ol>
+  <textarea class="code" id="haTpl" readonly style="min-height:110px">${esc(HA_TEMPLATE)}</textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="haCopy">Copy the template</button></div>
+  <label class="f">The result from Home Assistant<textarea class="code" id="haIn" placeholder="{&quot;hb&quot;: 1, &quot;areas&quot;: [...], &quot;entities&quot;: [...]}"></textarea></label>
+  <div class="row end"><button class="btn primary" data-a="haRead">Read it</button></div><div id="haList"></div>`);}
+function haRead(){const r=haParse($('#haIn').value);haRead.r=r;const box=$('#haList');
+  if(!r){box.innerHTML='<p class="hint">That is not what the template gives. Copy everything on the right of the Template tab, starting at the first curly bracket.</p>';return;}
+  const have=new Set(D.devices.map(d=>stem(d.name)));
+  box.innerHTML=`<p class="hint">${r.items.length} device${r.items.length===1?'':'s'} in ${r.areas.length} area${r.areas.length===1?'':'s'}. Untick anything a guest or the ledger does not need (helpers, groups, indicator lights).</p>`+
+    r.items.map((it,i)=>`<div class="bp-row ocr-row"><input type="checkbox" data-hc="${i}" ${have.has(stem(it.name))?'':'checked'} aria-label="Add ${esc(it.name)}"><span class="e">${tIc(it.type)}</span><div class="sp" style="min-width:0"><b>${esc(it.name)}</b><span class="hint" style="display:block;margin:0">${esc([have.has(stem(it.name))?'already in the house':'',it.area||(roomFor(it.name)?roomName(roomFor(it.name))+' (from the name)':'No area'),TYPES[it.type].l,it.brand,it.batt!=null?'battery '+it.batt+' percent':''].filter(Boolean).join(', '))}</span></div></div>`).join('')+
+    (r.items.length?`<div class="row end"><button class="btn primary" data-a="haSave">Add the ticked devices</button></div>`:'');}
+function haSave(){const r=haRead.r;if(!r)return;let n=0;const today=new Date().toISOString().slice(0,10);
+  const roomOf=(a,nm)=>{if(!a){const id=roomFor(nm);return D.rooms.find(x=>x.id===id)||{id:'',name:''};}let room=D.rooms.find(x=>x.name.toLowerCase()===a.toLowerCase());if(!room){room={id:uid(),name:a};D.rooms.push(room);}return room;};
+  r.items.forEach((it,i)=>{const c=document.querySelector(`[data-hc="${i}"]`);if(!c||!c.checked)return;const d=newDevice(roomOf(it.area,it.name),it.type);d.name=it.name;d.brand=it.brand;d.app='Home Assistant';
+    if(it.batt!=null){d.battery='Battery';d.notes=`Home Assistant said the battery was at ${it.batt} percent on ${today}.`;}D.devices.push(d);n++;});
+  if(!D.setupDone){D.home.name=D.home.name||'My Home';D.setupDone=true;persist();tab='home';}
+  save();closeModal();render();toast(`Added ${n} device${n===1?'':'s'} from Home Assistant. Check their names in the Name Doctor.`);}
+window.HB_HA={parse:haParse,template:HA_TEMPLATE};
+function newDevice(room,type){return{id:uid(),room:room.id,name:defaultName(room.name,type),type,guest:!!TYPES[type].g,fallback:'',guestNote:'',brand:'',app:'',conn:'',battery:'',batteryDate:'',batteryMonths:12,filter:'',filterDate:'',filterMonths:3,disclose:false,discloseNote:'',muteNote:'',notes:''};}
+
+// =====================================================================
+// MAIN VIEWS
+// =====================================================================
+function render(){
+  $('#homeName').textContent=(D.home.name||'')+(BOOK.homes.length>1?' · other homes':'');$('#homeName').style.display=D.home.name||BOOK.homes.length>1?'':'none';
+  if(!D.setupDone){wizard();return;}
+  $('#tabs').style.display='';$('#setBtn').style.display='';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  ({home:vHome,devices:vDevices,guest:vGuest,ledger:vLedger}[tab])();
+}
+function readiness(){const g=D.devices.filter(d=>d.guest);const items=[
+  [g.length>0,'At least one device is in the guest guide'],
+  [!!D.home.wifiName,'Wi-Fi details added'],
+  [g.length>0&&g.every(d=>d.fallback),'Every guest device has a "by hand" fallback'],
+  [!!D.home.hostContact,'Host contact added'],
+  [nameIssues().length===0,'No confusing device names']];
+  return{items,pct:Math.round(items.filter(i=>i[0]).length/items.length*100)};}
+function vHome(){
+  const iss=nameIssues(),batt=upkeepItems().filter(u=>u.due).map(u=>u.d),nofb=D.devices.filter(d=>d.guest&&!d.fallback),R=readiness();
+  const chk=(cls,ic,b,s,a)=>`<div class="check ${cls}" data-a="${a}"><div class="ic">${ic}</div><div><b>${b}</b><span>${s}</span></div></div>`;
+  $('#view').innerHTML=`
+  ${META.edits>=10?`<div class="card nudge"><p class="hint" style="margin:0 0 8px">${META.edits} changes since your last backup${META.last?' ('+esc(META.last)+')':''}. A backup file keeps the ledger safe if this browser is ever cleared.</p><button class="btn" data-a="dlBackup">Save a backup file</button></div>`:''}
+  <div class="card"><div class="stat"><div><b>${D.devices.length}</b><span>devices</span></div><div><b>${D.rooms.length}</b><span>rooms</span></div><div><b>${D.routines.length}</b><span>routines</span></div></div></div>
+  <div class="card"><h3>Guest guide</h3><div class="bar"><i style="width:${R.pct}%"></i></div><p class="hint">${R.pct===100?'Ready to share.':R.pct+'% ready. '+esc((R.items.find(i=>!i[0])||[])[1]||'')+' is next.'}</p>
+    <div class="row"><button class="btn primary" data-a="preview">Preview</button><button class="btn" data-a="share">Share</button></div></div>
+  <div class="card"><h3>House check</h3>
+    ${iss.length?chk('warn',ic('warn'),`${iss.length} confusing name${iss.length>1?'s':''}`,'Names an assistant is likely to mix up. Tap to fix.','doctor'):chk('ok',ic('ok'),'Names are clear','No duplicates or sound-alikes.','doctor')}
+    ${nofb.length?chk('warn',ic('warn'),`${nofb.length} guest device${nofb.length>1?'s have':' has'} no "by hand" fallback`,'Guests need to know where the switch is.','tabDevices'):chk('ok',ic('ok'),'Every guest device has a fallback','Guests can always do it by hand.','tabDevices')}
+    ${batt.length?chk('bad',ic('bad'),`${batt.length} batter${batt.length>1?'ies or filters':'y or filter'} to check`,esc(batt.map(d=>d.name).slice(0,3).join(', ')),'tabLedger'):chk('ok',ic('ok'),'Batteries and filters are fine','Nothing due in the next 30 days.','tabLedger')}
+    ${D.hubs.length?chk('ok',ic('ok'),`${D.hubs.length} hub${D.hubs.length>1?'s':''} / account${D.hubs.length>1?'s':''} on record`,'Your recovery plan knows where things live.','tabLedger'):chk('warn',ic('warn'),'No hubs or accounts on record','Log your router, hubs and app accounts so you can rebuild.','tabLedger')}
+  </div>`;
+}
+function vDevices(){
+  const iss=new Set(nameIssues().map(i=>i.id));
+  let h=`<div class="row"><button class="btn sm" data-a="addRoom">+ Room</button><button class="btn sm" data-a="bulk">+ Many</button>${OCR_ON?'<button class="btn sm" data-a="ocr">+ From screenshots</button>':''}<button class="btn sm" data-a="ha">+ Home Assistant</button><button class="btn sm" data-a="doctor">Name Doctor${iss.size?` (${iss.size})`:''}</button></div>`;
+  const groups=[...D.rooms,{id:'',name:'No room'}];
+  groups.forEach(r=>{const ds=D.devices.filter(d=>(d.room||'')===r.id||(!r.id&&!D.rooms.some(x=>x.id===d.room)));if(!r.id&&!ds.length)return;
+    h+=`<div class="roomh"><h3>${esc(r.name)}</h3><span>${r.id?`<button class="btn sm ghost" data-a="editRoom" data-id="${r.id}">Edit</button> `:''}<button class="btn sm" data-a="addDev" data-id="${r.id}">+ Device</button></span></div><div class="card">${
+      ds.length?ds.map(d=>{const t=TYPES[d.type]||TYPES.other;return `<div class="dev" data-a="editDev" data-id="${d.id}"><div class="e">${tIc(d.type)}</div><div class="sp"><b>${esc(d.name)||'(no name)'}</b><span>${esc(t.l)}${d.fallback?' · by hand: '+esc(d.fallback):''}</span></div>${PHOTOS.has(d.id)?'<span class="tag off">photo</span>':''}${iss.has(d.id)?'<span class="tag w">name</span>':''}${d.guest?'<span class="tag">guest</span>':d.disclose&&['camera','doorbell','sensor'].includes(d.type)?'<span class="tag">told</span>':'<span class="tag off">private</span>'}</div>`;}).join(''):'<p class="hint" style="margin:0">Nothing here yet.</p>'}</div>`;});
+  h+=`<div class="roomh"><h3>Routines &amp; scenes</h3><button class="btn sm" data-a="addRoutine">+ Routine</button></div><div class="card">${
+    D.routines.length?D.routines.map(r=>`<div class="dev" data-a="editRoutine" data-id="${r.id}"><div class="e">${ic('routine')}</div><div class="sp"><b>“${esc(r.phrase)}”</b><span>${esc(r.does)}</span></div>${r.guest?'<span class="tag">guest</span>':'<span class="tag off">private</span>'}</div>`).join(''):'<p class="hint" style="margin:0">Write down each routine: what you say and what it does. If an update wipes them, you can rebuild from here.</p>'}</div>`;
+  $('#view').innerHTML=h;
+}
+function vGuest(){
+  const h=D.home,g=D.devices.filter(d=>d.guest).length;
+  $('#view').innerHTML=`
+  <div class="card"><h3>Guest guide</h3><p class="hint">A simple guide for guests, sitters and family: what to say, where the switches are, and what to do when something doesn't answer. ${g} device${g===1?'':'s'} on it.</p>
+    <div class="row"><button class="btn primary" data-a="preview">Preview</button><button class="btn" data-a="share">Share link &amp; QR</button></div></div>
+  <div class="card"><h3>Print</h3><p class="hint">On ${paper()==='a4'?'A4':'Letter'} paper (change it in Settings). Switch labels print on ${esc(LABEL[paper()].name)} sheets, ${LABEL[paper()].per} to a sheet.</p>
+    <label class="f">Look<select data-h="look">${LOOKS.map(([k,l])=>`<option value="${k}" ${look()===k?'selected':''}>${l}</option>`).join('')}</select><small>Classic: the guide's serif and green. Modern: clean sans, one colour of your choice. Cabin: warm paper and a ruled border.</small></label>
+    ${look()==='modern'?`<label class="f">Accent colour<input type="color" data-h="accent" value="${esc(/^#[0-9a-f]{6}$/i.test(h.accent||'')?h.accent:'#2f6fde')}" style="height:44px;padding:4px"></label>`:''}
+    <div class="row" style="margin-top:12px"><label class="btn filebtn">Your logo or a sketch of the house<input type="file" id="logoIn" accept="image/*"></label>${PHOTOS.has('logo-'+D.hid)?'<button class="btn ghost" data-a="logoDel">Remove it</button>':''}</div><p class="hint">It sits at the top of the door card, the fridge sheet and the guide, and stays on this phone.</p>
+    <div class="row"><button class="btn" data-a="printGuide">The guide</button><button class="btn" data-a="printCard">Door card</button><button class="btn" data-a="printFridge">Fridge sheet</button><button class="btn" data-a="printLabels">Switch labels</button></div></div>
+  <div class="card"><h3>What guests see</h3>
+    <label class="f">Language of the guide<select data-h="lang">${LANGS.map(([k,l])=>`<option value="${k}" ${(h.lang||'en')===k?'selected':''}>${esc(l)}</option>`).join('')}</select><small>Only the guide's own words change: headings, the help steps, the tips. What a guest says stays in English, because that is the language the assistant listens for, and the guide tells them so. Spanish and French have not yet been read by a native speaker.</small></label>
+    <label class="f">Welcome note<textarea id="gWelcome" data-h="welcome" placeholder="Welcome! Make yourself at home. Here is how to get the lights, the heat and the music going.">${esc(h.welcome)}</textarea></label>
+    <label class="f">Wi-Fi name<input data-h="wifiName" value="${esc(h.wifiName)}" placeholder="Network name"></label>
+    <label class="f">Guest Wi-Fi password<input data-h="wifiPass" value="${esc(h.wifiPass)}" placeholder="Leave blank to keep it out of the guide" autocomplete="off"><small>Anyone with the guide, its link or the printed card can read this. Use a guest network if you have one.</small></label>
+    <label class="f">Host name<input data-h="hostName" value="${esc(h.hostName)}" placeholder="Who to ask"></label>
+    <label class="f">Host contact<input data-h="hostContact" value="${esc(h.hostContact)}" placeholder="Phone or email"></label>
+    <label class="f">House notes<textarea data-h="rules" placeholder="Thermostat stays between 68 and 76. Don't unplug the white box by the TV.">${esc(h.rules)}</textarea></label>
+    <label class="f">Before you leave<textarea data-h="checkout" placeholder="Say &quot;goodnight&quot; to turn everything off. Lock the front door.">${esc(h.checkout)}</textarea></label>
+    <label class="f">If something doesn't work (one step per line)<textarea data-h="trouble" style="min-height:140px">${esc(h.trouble.join('\n'))}</textarea></label>
+  </div>`;
+}
+function vLedger(){
+  const batt=D.devices.filter(d=>d.battery);
+  $('#view').innerHTML=`
+  <div class="card"><h3>Recovery plan</h3><p class="hint">Everything needed to rebuild this house from scratch, in order. Keep a copy outside your phone.</p><div class="row"><button class="btn primary" data-a="plan">View plan</button><button class="btn" data-a="printLedger">Print the ledger</button></div></div>
+  <div class="roomh"><h3>Hubs &amp; accounts</h3><button class="btn sm" data-a="addHub">+ Add</button></div>
+  <div class="card">${D.hubs.length?D.hubs.map(x=>`<div class="dev" data-a="editHub" data-id="${x.id}"><div class="e">${ic('hub')}</div><div class="sp"><b>${esc(x.name)}</b><span>${esc([x.app,x.account,x.where].filter(Boolean).join(' · '))}</span></div></div>`).join(''):'<p class="hint" style="margin:0">Router, hubs, bridges and the app accounts they belong to. Note which email each account uses. Never store passwords here.</p>'}</div>
+  <div class="roomh"><h3>Batteries and filters</h3>${upkeepItems().length?'<button class="btn sm" data-a="ics">Add to calendar</button>':''}</div>
+  <div class="card">${upkeepItems().length?upkeepItems().map(u=>`<div class="dev batt"><div class="e">${ic(u.kind==='battery'?'battery':'filter')}</div><div class="sp" data-a="editDev" data-id="${u.d.id}"><b>${esc(u.d.name)}</b><span>${esc(u.what)} · ${esc(u.txt)}</span></div>${u.due?'<span class="tag w">check</span>':''}<button class="btn sm" data-a="battToday" data-id="${u.d.id}" data-k="${u.kind}">Changed today</button></div>`).join('')+'<p class="hint" style="margin:8px 0 0">Add to calendar saves one repeating reminder per item to a calendar file. Nothing asks for permission and nothing is sent anywhere.</p>':'<p class="hint" style="margin:0">Open a device and fill in its battery type, or a filter to change, to track it here.</p>'}</div>
+  <div class="roomh"><h3>What broke</h3><button class="btn sm" data-a="addLog">+ Add</button></div>
+  <div class="card">${D.log.length?`<input id="logQ" type="search" placeholder="Search what broke and what fixed it" aria-label="Search the log" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div id="logList">${logHTML('')}</div>`:'<p class="hint" style="margin:0">Each time something stops working, write down what failed and what fixed it. Over a year this becomes the house\'s own troubleshooting book, and a fix can go into the guest guide in one tap.</p>'}</div>
+  <div class="roomh"><h3>Backup</h3></div>
+  <div class="card"><p class="hint" style="margin-top:0">Your ${esc(NAME)} lives only on this device. Save a backup file somewhere off this phone (email it to yourself, or keep it in your cloud drive).${META.last?' Last backup: '+esc(META.last)+'.':' No backup yet.'}</p>
+    <div class="row"><button class="btn primary" data-a="dlBackup">Save backup file</button><button class="btn" data-a="restore">Restore</button><button class="btn" data-a="copyBackup">Copy as text</button></div></div>
+  <div class="card"><div class="row"><span class="sp hint" style="margin:0">Keep a record for insurance too: send every device, with its room, brand and switch photo, to the studio's Home Inventory app.</span><button class="btn sm" data-a="toInventory">Send to Home Inventory</button></div></div>
+  <div class="card"><div class="row"><span class="sp hint" style="margin:0">${BOOK.homes.length>1?'Erase this home (the others stay).':'Erase everything and start again.'}</span><button class="btn danger sm" data-a="wipe" id="wipeBtn">Start over</button></div></div>
+  <div class="card"><div class="row"><span class="sp hint" style="margin:0">A cabin, a rental, a parent's house: each home gets its own guide and ledger.</span><button class="btn sm" data-a="homes">Homes</button></div></div>`;
+}
+
+// =====================================================================
+// FORMS (bottom sheet)
+// =====================================================================
+function closeModal(){$('#modal').classList.remove('open');$('#modal').innerHTML='';}
+function fieldHTML(f,v){
+  if(f.type==='check')return `<label class="c"><input type="checkbox" name="${f.k}" ${v?'checked':''}>${esc(f.label)}</label>${f.help?`<small class="hint" style="display:block;margin:2px 0 0 32px">${esc(f.help)}</small>`:''}`;
+  const help=f.help?`<small>${esc(f.help)}</small>`:'';
+  if(f.type==='select')return `<label class="f">${esc(f.label)}<select name="${f.k}">${f.opts.map(([k,l])=>`<option value="${esc(k)}" ${String(v??'')===String(k)?'selected':''}>${esc(l)}</option>`).join('')}</select>${help}</label>`;
+  if(f.type==='textarea')return `<label class="f">${esc(f.label)}<textarea name="${f.k}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>${help}</label>`;
+  return `<label class="f">${esc(f.label)}<input type="${f.type||'text'}" name="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}" autocomplete="off">${help}</label>`;
+}
+function openForm({title,fields,values,onSave,onDelete,note,onAnother,top}){
+  const m=$('#modal');
+  m.innerHTML=`<div class="sheet"><div class="sheet-h"><h3>${esc(title)}</h3><button class="x" data-a="close" aria-label="Close">${ic('close')}</button></div>${note?`<p class="hint">${esc(note)}</p>`:''}${top||''}<form id="f">${fields.map(f=>fieldHTML(f,values[f.k])).join('')}<div class="row end">${onDelete?'<button type="button" class="btn danger" id="fDel">Delete</button><span class="sp"></span>':''}${onAnother?'<button type="button" class="btn" id="fAnother">Save, add another like this</button>':''}<button class="btn primary">Save</button></div></form></div>`;
+  m.classList.add('open');
+  const collect=()=>{const out={};fields.forEach(f=>{const el=$('#f [name="'+f.k+'"]');out[f.k]=f.type==='check'?el.checked:f.type==='number'?(+el.value||0):el.value.trim();});return out;};
+  $('#f').onsubmit=e=>{e.preventDefault();onSave(collect());closeModal();save();render();};
+  if(onAnother)$('#fAnother').onclick=()=>{const o=collect();onSave(o);closeModal();save();render();onAnother(o);};
+  if(onDelete){let armed=false;$('#fDel').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to delete';return;}onDelete();closeModal();save();render();};}
+}
+function sheet(title,html){const m=$('#modal');m.innerHTML=`<div class="sheet"><div class="sheet-h"><h3>${esc(title)}</h3><button class="x" data-a="close" aria-label="Close">${ic('close')}</button></div>${html}</div>`;m.classList.add('open');}
+const roomOpts=()=>[...D.rooms.map(r=>[r.id,r.name]),['','No room']];
+const typeOpts=()=>Object.entries(TYPES).map(([k,v])=>[k,v.l]);
+function deviceForm(d,isNew){
+  openForm({title:isNew?'Add device':'Edit device',values:d,
+    note:isNew?'':'If you change the name here, change it in your '+A().app+' too so they match.',
+    fields:[{k:'name',label:'Name (exactly what you say out loud)',ph:'Kitchen Lights'},{k:'type',label:'Type',type:'select',opts:typeOpts()},{k:'room',label:'Room',type:'select',opts:roomOpts()},
+      {k:'guest',label:'Show in the guest guide',type:'check'},
+      ...(d.type==='speaker'?[{k:'muteNote',label:'How a guest turns its microphone off',ph:DEFAULT_MUTE,help:'Shown under What listens and what watches. Leave it blank for the usual words.'}]:[]),
+      ...(['camera','doorbell','sensor'].includes(d.type)?[{k:'disclose',label:'Tell guests about this device',type:'check',help:'Guests relax when they know. Many booking sites also ask hosts to say where cameras are; check yours.'},{k:'discloseNote',label:'What guests are told',ph:WATCH_PH[d.type],help:'Only its name, type, room and these words reach the guide, never notes, brand or accounts.'}]:[]),
+      {k:'fallback',label:'By hand (where is the switch or control?)',ph:'Switch by the back door',help:'Guests see this when voice doesn\'t work.'},
+      {k:'guestNote',label:'Tip for guests (optional)',ph:'Takes a second to warm up'},
+      {k:'brand',label:'Brand / model',ph:'Kasa HS200'},{k:'app',label:'Set up in which app?',ph:'Kasa, Hue, SmartThings'},{k:'conn',label:'How it connects',type:'select',opts:CONN.map(c=>[c,c||'Not set'])},
+      {k:'battery',label:'Battery type (blank if none)',ph:'CR2032, 4x AA'},{k:'batteryDate',label:'Battery last changed',type:'date'},{k:'batteryMonths',label:'Battery lasts about (months)',type:'number'},
+      {k:'filter',label:'Filter or other part to change (blank if none)',ph:'HVAC filter 16x25x1, water filter'},{k:'filterDate',label:'Last changed',type:'date'},{k:'filterMonths',label:'Change it every (months)',type:'number'},
+      {k:'notes',label:'Private notes',type:'textarea',ph:'Reset: hold button 10 seconds. Pairing code is on the back.'}],
+    onSave:o=>{Object.assign(d,o);if(isNew)D.devices.push(d);},
+    onAnother:o=>{const room=D.rooms.find(r=>r.id===o.room)||{id:'',name:''},n=newDevice(room,TYPES[o.type]?o.type:'other');
+      ['guest','app','brand','conn','battery','batteryMonths'].forEach(k=>{n[k]=o[k];});n.name='';deviceForm(n,true);setTimeout(()=>{const f=$('#f [name="name"]');if(f){f.placeholder='A name that tells it apart from '+(o.name||'the last one');f.focus();}},50);},
+    onDelete:isNew?null:()=>{D.devices=D.devices.filter(x=>x.id!==d.id);IDB.del(d.id).catch(()=>{});PHOTOS.delete(d.id);}});
+  photoBlock(d.id).then(h=>{const f=$('#f');if(f&&!document.querySelector('.photo-row'))f.insertAdjacentHTML('beforebegin',h);});
+}
+function routineForm(r,isNew){openForm({title:isNew?'Add routine':'Edit routine',values:r,
+  fields:[{k:'phrase',label:'What you say',ph:'Goodnight'},{k:'does',label:'What it does',type:'textarea',ph:'Turns off all lights, locks the front door, sets thermostat to 68.'},{k:'trigger',label:'Other triggers (time, sensor, location)',ph:'Also runs at 11pm'},{k:'guest',label:'Show in the guest guide',type:'check'}],
+  onSave:o=>{Object.assign(r,o);if(isNew)D.routines.push(r);},onDelete:isNew?null:()=>{D.routines=D.routines.filter(x=>x.id!==r.id);}});}
+function hubForm(x,isNew){openForm({title:isNew?'Add hub or account':'Edit hub or account',values:x,note:'Never store passwords here. Note which email the account uses so you know where to reset it.',
+  fields:[{k:'name',label:'What is it?',ph:'Router, Hue Bridge, Amazon account'},{k:'app',label:'App or service',ph:'Hue app'},{k:'account',label:'Account email or hint',ph:'the gmail one'},{k:'where',label:'Where is it physically?',ph:'Hall closet, top shelf'},{k:'notes',label:'Notes',type:'textarea',ph:'Reset button on the back. Must be wired to the router.'}],
+  onSave:o=>{Object.assign(x,o);if(isNew)D.hubs.push(x);},onDelete:isNew?null:()=>{D.hubs=D.hubs.filter(h=>h.id!==x.id);}});}
+function roomForm(r,isNew){openForm({title:isNew?'Add room':'Edit room',values:r,fields:[{k:'name',label:'Room name',ph:'Sunroom'}],
+  onSave:o=>{if(!o.name)return;Object.assign(r,o);if(isNew)D.rooms.push(r);},onDelete:isNew?null:()=>{D.rooms=D.rooms.filter(x=>x.id!==r.id);D.devices.forEach(d=>{if(d.room===r.id)d.room='';});}});}
+function settingsForm(){openForm({title:'Settings',values:Object.assign({},D.home,{theme:THEME}),fields:[{k:'theme',label:'Look',type:'select',opts:[['system','Match this phone'],['light','Light'],['dark','Dark']],help:'Printing is always light.'},{k:'name',label:'Home name'},{k:'assistant',label:'Assistant',type:'select',opts:Object.entries(ASSIST).map(([k,v])=>[k,v.l])},{k:'paper',label:'Paper for printing',type:'select',opts:[['','Match this phone ('+(paper()==='a4'?'A4':'Letter')+')'],['letter','Letter, 8.5 by 11 in'],['a4','A4']]},{k:'cutLines',label:'Plain paper: print cut lines on switch labels',type:'check'}],onSave:o=>{setTheme(o.theme);delete o.theme;Object.assign(D.home,o);}});}
+function doctorSheet(){
+  const iss=nameIssues();
+  sheet('Name Doctor',iss.length?`<p class="hint">Assistants match what they hear against device names. Names that repeat, sound alike or overlap are the usual reason the wrong thing switches on. After renaming here, rename it in your ${esc(A().app)} too.</p>`+iss.map(i=>{const d=D.devices.find(x=>x.id===i.id);return `<div class="card"><b>${esc(d.name)||'(no name)'}</b> <span class="hint">· ${esc(roomName(d.room))}</span><ul style="margin:6px 0 10px;padding-left:18px;font-size:14px">${i.probs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="row">${i.sug?`<button class="btn sm primary" data-a="rename" data-id="${d.id}" data-n="${esc(i.sug)}">Rename to “${esc(i.sug)}”</button>`:''}<button class="btn sm" data-a="editDev" data-id="${d.id}">Edit</button></div></div>`;}).join(''):'<p class="hint">No duplicates, sound-alikes or overlaps found. Nice clean house.</p>');
+}
+// the house's own troubleshooting book: newest first, searchable, a fix promotes to the guide in one tap
+const logLine=x=>`If ${String(x.what).replace(/[.\s]+$/,'').replace(/^./,c=>c.toLowerCase())}: ${String(x.fix).replace(/\s+$/,'')}`;
+function logHTML(q){q=String(q||'').toLowerCase().trim();const rows=D.log.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).filter(x=>!q||[x.what,x.fix,x.date,(D.devices.find(d=>d.id===x.dev)||{}).name].join(' ').toLowerCase().includes(q));
+  if(!rows.length)return '<p class="hint" style="margin:0">Nothing matches.</p>';
+  return rows.map(x=>{const dv=D.devices.find(d=>d.id===x.dev),inG=x.fix&&D.home.trouble.includes(logLine(x));return `<div class="dev" style="flex-wrap:wrap"><div class="e">${ic('ledger')}</div><div class="sp" data-a="editLog" data-id="${x.id}" style="min-width:60%"><b>${esc(x.what||'(not written)')}</b><span>${esc([/^\d{4}-\d\d-\d\d$/.test(x.date||'')?new Date(x.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):x.date,dv&&dv.name].filter(Boolean).join(' · '))}${x.fix?'<br>Fixed by: '+esc(x.fix):''}</span></div>${x.fix?(inG?'<span class="tag">in the guide</span>':`<button class="btn sm" data-a="logPromote" data-id="${x.id}">Add to the guide</button>`):''}</div>`;}).join('');}
+function logForm(x,isNew){openForm({title:isNew?'Something broke':'Edit the log entry',values:x,
+  fields:[{k:'date',label:'When',type:'date'},{k:'what',label:'What stopped working',ph:'Kitchen lights ignored Alexa'},{k:'fix',label:'What fixed it',type:'textarea',ph:'Turned the wall switch back on; the bulbs had lost power.'},{k:'dev',label:'Which device (optional)',type:'select',opts:[['','None in particular'],...D.devices.map(d=>[d.id,d.name])]}],
+  onSave:o=>{Object.assign(x,o);if(isNew)D.log.push(x);},onDelete:isNew?null:()=>{D.log=D.log.filter(y=>y.id!==x.id);}});}
+function recoveryPlan(){
+  const h=D.home,L=[],apps={};
+  D.devices.forEach(d=>{const k=d.app||'App not recorded';(apps[k]=apps[k]||[]).push(d);});
+  L.push(`RECOVERY PLAN: ${h.name||'My home'}`,`Assistant: ${A().l}`,`Written ${new Date().toLocaleDateString()}`,'');
+  L.push('1. NETWORK',`   Wi-Fi name: ${h.wifiName||'(not recorded)'}`,'   Get the router online first. Nothing else works without it.','');
+  L.push('2. HUBS AND ACCOUNTS');if(D.hubs.length)D.hubs.forEach(x=>L.push(`   - ${x.name}${x.app?' ('+x.app+')':''}${x.account?' | account: '+x.account:''}${x.where?' | location: '+x.where:''}${x.notes?'\n     '+x.notes:''}`));else L.push('   (none recorded)');L.push('');
+  L.push('3. DEVICES, BY THE APP THEY WERE SET UP IN');Object.entries(apps).forEach(([a,ds])=>{L.push(`   ${a}:`);ds.forEach(d=>L.push(`   - "${d.name}" | ${roomName(d.room)} | ${(TYPES[d.type]||TYPES.other).l}${d.brand?' | '+d.brand:''}${d.conn?' | '+d.conn:''}${d.notes?'\n     '+d.notes:''}`));});L.push('');
+  L.push(`4. LINK EACH APP TO ${A().l.toUpperCase()}, THEN CHECK NAMES`,'   Names must match this list exactly or routines will miss devices.','');
+  L.push('5. ROUTINES TO REBUILD');if(D.routines.length)D.routines.forEach(r=>L.push(`   - Say "${r.phrase}": ${r.does}${r.trigger?' ['+r.trigger+']':''}`));else L.push('   (none recorded)');L.push('');
+  L.push('6. BY-HAND FALLBACKS');D.devices.filter(d=>d.fallback).forEach(d=>L.push(`   - ${d.name}: ${d.fallback}`));
+  return L.join('\n');
+}
+
+// =====================================================================
+// GUEST GUIDE: payload, encode, render, share
+// =====================================================================
+function guestPayload(){const h=D.home;return{n:h.name,a:h.assistant,w:h.wifiName?[h.wifiName,h.wifiPass||'']:0,h:[h.hostName,h.hostContact],m:h.welcome,r:h.rules,c:h.checkout,t:h.trouble.filter(Boolean),L:G[h.lang]&&h.lang!=='en'?h.lang:undefined,
+  R:D.rooms.map(r=>[r.name,D.devices.filter(d=>d.room===r.id&&d.guest).map(d=>[d.name,d.type,d.fallback||'',d.guestNote||''])]).filter(r=>r[1].length),
+  S:D.routines.filter(r=>r.guest&&r.phrase).map(r=>[r.phrase,r.does||'']),
+  X:D.rooms.flatMap(r=>D.devices.filter(d=>d.room===r.id&&((d.type==='speaker'&&d.guest)||(['camera','doorbell','sensor'].includes(d.type)&&d.disclose))).map(d=>[r.name,d.name,d.type,d.type==='speaker'?(d.muteNote||DEFAULT_MUTE):(d.discloseNote||'')]))};}
+const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const unb64u=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+async function pack(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){try{const cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()));}catch(e){}}
+  return 'p'+b64u(bytes);}
+async function unpack(s){let bytes=unb64u(s.slice(1));if(s[0]==='z'){const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(ds).arrayBuffer());}return JSON.parse(new TextDecoder().decode(bytes));}
+// ---------- lasting links (M3), the lock: AES-GCM, a fresh 256 bit key per guide; the key lives only after the # ----------
+// OFF until Stephen's word: ?lasting=1 shows the switch, and only the in page mock store is wired (LASTING_LIVE stays false).
+const LASTING_ON=/[?&]lasting=1\b/.test(location.search);
+const LASTING_LIVE=false;
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+const today=()=>new Date().toISOString().slice(0,10);
+async function aesKey(k){const raw=unb64u(k);if(raw.length!==32)throw new Error('key');return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);}
+async function seal(P,k){const pt=new TextEncoder().encode(await pack(Object.assign({},P,{u:today()}))),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(k),pt)),out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return b64u(out);}
+async function unseal(c,k){const b=unb64u(c);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},await aesKey(k),b.subarray(12));return unpack(new TextDecoder().decode(pt));}
+const sha256hex=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+// the in page mock keeps the boxes in this browser and enforces the same rules as firestore.rules.fragment
+function okDoc(d){return !!d&&typeof d.c==='string'&&d.c.length<=32768&&/^[0-9a-f]{64}$/.test(d.next)&&Number.isInteger(d.v)&&typeof d.exp==='string'&&Date.parse(d.exp)<=Date.now()+400*864e5&&Object.keys(d).every(k=>['c','next','v','exp','s'].includes(k));}
+const mockStore={K:'housebook.mockstore',all(){try{return JSON.parse(localStorage.getItem(this.K)||'{}');}catch(e){return {};}},put(o){try{localStorage.setItem(this.K,JSON.stringify(o));}catch(e){}},
+  async get(id){const d=this.all()[id];return d?Object.assign({},d):null;},
+  async create(id,doc){const all=this.all();if(all[id])throw new Error('exists');if(!/^[A-Za-z0-9_-]{22}$/.test(id)||!okDoc(doc)||doc.v!==1||'s' in doc)throw new Error('denied');all[id]=doc;this.put(all);},
+  async update(id,doc){const all=this.all(),old=all[id];if(!old)throw new Error('missing');
+    if(!okDoc(doc)||typeof doc.s!=='string'||doc.s.length>64||await sha256hex(doc.s)!==old.next||doc.next===old.next||doc.v!==old.v+1)throw new Error('denied');all[id]=doc;this.put(all);}};
+// the real box: one document per guide in the studio's Firestore, plain fetch to the REST endpoint, no SDK, no sign in. Used only when LASTING_LIVE.
+const FS_DOCS='https://firestore.googleapis.com/v1/projects/sws-apps-9646d/databases/(default)/documents/hbGuides';
+const toF=d=>({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,k==='v'?{integerValue:String(v)}:k==='exp'?{timestampValue:v}:{stringValue:v}]))});
+const fromF=j=>{const o={};Object.entries((j&&j.fields)||{}).forEach(([k,v])=>{o[k]=k==='v'?+v.integerValue:(v.stringValue!==undefined?v.stringValue:v.timestampValue);});return o;};
+const restStore={async get(id){const r=await fetch(FS_DOCS+'/'+id);if(r.status===404)return null;if(!r.ok)throw new Error('store '+r.status);return fromF(await r.json());},
+  async create(id,doc){const r=await fetch(FS_DOCS+'?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(toF(doc))});if(!r.ok)throw new Error('denied '+r.status);},
+  async update(id,doc){const r=await fetch(FS_DOCS+'/'+id+'?currentDocument.exists=true&'+Object.keys(doc).map(k=>'updateMask.fieldPaths='+k).join('&'),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(toF(doc))});if(!r.ok)throw new Error('denied '+r.status);}};
+let STORE=LASTING_LIVE?restStore:mockStore;
+// the owner's proof is a hash chain: the box holds sha256(next secret); an update carries that secret and the hash of a new one.
+// The secrets live in D.lasting, so they ride in the backup file (restore on a new phone and the printed QR still updates). Never in a guide or a link.
+const expIn=()=>new Date(Date.now()+395*864e5).toISOString();/* 13 months; the TTL policy deletes the box after this */
+// a lasting link carries small photos when they fit the box, and goes without them when they do not
+async function sealBest(key){const P=guestPayload(),Pp=await withPhotos(P,320,0.6);if(Pp!==P){const c=await seal(Pp,key);if(c.length<=32768)return c;}const c=await seal(P,key);if(c.length>32768)throw new Error('big');return c;}
+const guideHash=async()=>sha256hex(JSON.stringify(guestPayload())+'|'+D.devices.filter(d=>d.guest&&PHOTOS.has(d.id)).map(d=>d.id).join(','));
+async function lastingStart(){const id=rnd(16),key=rnd(32),s=rnd(32),c=await sealBest(key);
+  D.lasting={id,key,secret:s,pending:'',v:1,sent:'',updated:''};save(true);/* kept before the write: a lost reply never strands the box */
+  await STORE.create(id,{c,next:await sha256hex(s),v:1,exp:expIn()});D.lasting.sent=await guideHash();D.lasting.updated=today();save();}
+async function lastingPush(c){const L=D.lasting,cur=await STORE.get(L.id);if(!cur)throw new Error('gone');
+  if(L.pending&&cur.v===L.v+1&&cur.next===await sha256hex(L.pending)){L.secret=L.pending;L.v=cur.v;}/* the last push landed but its reply was lost */
+  const n=rnd(32);L.pending=n;save(true);
+  await STORE.update(L.id,{c,s:L.secret,next:await sha256hex(n),v:L.v+1,exp:expIn()});L.secret=n;L.pending='';L.v++;L.updated=today();save();}
+async function lastingSync(){const L=D.lasting;if(!L||!L.id)return false;const h=await guideHash();if(h===L.sent)return false;
+  const c=await sealBest(L.key);await lastingPush(c);L.sent=h;save(true);return true;}
+async function lastingOff(){if(D.lasting&&D.lasting.id){await lastingPush('');}D.lasting={};save();}
+window.HB_LAST={start:lastingStart,sync:lastingSync,off:lastingOff,open:openLasting,store:()=>STORE};
+async function openLasting(frag){const m=/^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/.exec(frag);if(!m)return {err:'damaged'};
+  let doc;try{doc=await STORE.get(m[1]);}catch(e){return {err:'offline'};}
+  if(!doc||Date.parse(doc.exp)<Date.now())return {err:'gone'};if(!doc.c)return {err:'off'};
+  try{return {P:await unseal(doc.c,m[2])};}catch(e){return {err:'damaged'};}}
+const LASTING_MSG={damaged:'This guide link is damaged or was replaced. Ask your host for the new one.',gone:'This guide is no longer online. Ask your host for a new link.',off:'Your host has switched this guide off.',offline:'The guide could not be fetched. Check the Wi-Fi or mobile data and open the link again.'};
+function guestMessage(t){const g=$('#guest');g.innerHTML=`<div class="g-wrap"><div class="g-kick">Guest guide</div><h1>Not available</h1><p>${esc(t)}</p></div>`;g.classList.add('open');}
+// the code and its module count, so print can size it to a real minimum module
+function qrInfo(text){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'L');q.addData(text);q.make();return{svg:q.createSvgTag({cellSize:4,margin:2,scalable:true}),n:q.getModuleCount()};}catch(e){return null;}}
+function qrSVG(text){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'L');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true});}catch(e){return '';}}
+const wifiEsc=s=>String(s).replace(/([\\;,:"])/g,'\\$1');
+const arr=x=>Array.isArray(x)?x:[];
+// The guide's own fixed words in English, Spanish and French (4.5). The phrases a guest SAYS stay in the assistant's
+// language (English), and the guide says why. Spanish and French: NOT YET READ BY A NATIVE SPEAKER (see HANDOFF).
+const G={
+  en:{wifiBack:'Wi-Fi: on the back.',ask:'Ask the house',doorWelcome:'Welcome to',doorLead:'Scan for the guest guide: the lights, the heat and the Wi-Fi, by voice or by hand, and what to do if something does not answer.',shareLead:'Scan for the guest guide: the lights, the heat and the Wi-Fi, by voice or by hand.',wifiJoin:'Scan to join.',
+    watch:'What listens and what watches',watchIntro:'So nothing here surprises you: every device in this home that can hear or see, where it is, and how to turn a microphone off.',kinds:{speaker:'Smart speaker, it listens for its wake word',camera:'Camera',doorbell:'Video doorbell',sensor:'Sensor',other:'Device'},muteDefault:null,
+    loc:'en-GB',kick:'Guest guide',welcome:'Welcome',updated:'Updated {d}',net:'Network',pass:'Password',scan:'Point your phone camera at the code to join.',talk:'Asking the house',
+    intro:'Say <b>{w}</b>, then a phrase from a device below and its name. Speak normally.',introNo:'Say a phrase from a device below and its name.',allHand:'Everything also works by hand. Look for the hand under each device.',
+    sayThen:'Say <b>{w}</b>, then:',byHand:'By hand:',photo:'Where the switch is',shortcuts:'Shortcuts',trouble:"If something doesn't work",notes:'House notes',leave:'Before you leave',help:'Need help?',host:'Your host',made:'Made with',large:'Large print',
+    langNote:'',tips:{thermostat:'To ask, say the wake word, then: what is the temperature inside?',lock:'Unlocking by voice usually needs a PIN.',speaker:'Say these near the speaker, no name needed.'},troubleDefault:null},
+  es:{wifiBack:'El wifi, al dorso.',ask:'Pregúntale a la casa',doorWelcome:'Bienvenidos a',doorLead:'Escanea para ver la guía: las luces, la calefacción y el wifi, con la voz o a mano, y qué hacer si algo no responde.',shareLead:'Escanea para ver la guía: las luces, la calefacción y el wifi, con la voz o a mano.',wifiJoin:'Escanea para conectarte.',
+    watch:'Qué escucha y qué observa',watchIntro:'Para que nada te sorprenda: cada aparato de esta casa que puede oír o ver, dónde está y cómo apagar un micrófono.',kinds:{speaker:'Altavoz inteligente, escucha su palabra de activación',camera:'Cámara',doorbell:'Timbre con vídeo',sensor:'Sensor',other:'Aparato'},muteDefault:'Pulsa el botón del micrófono de arriba; una luz roja indica que está apagado.',
+    loc:'es-ES',kick:'Guía para invitados',welcome:'Bienvenidos',updated:'Actualizada el {d}',net:'Red',pass:'Contraseña',scan:'Apunta la cámara del teléfono al código para conectarte.',talk:'Cómo pedirle cosas a la casa',
+    intro:'Di <b>{w}</b> y luego una frase de un aparato de abajo y su nombre. Habla con normalidad.',introNo:'Di una frase de un aparato de abajo y su nombre.',allHand:'Todo funciona también a mano. Busca la mano debajo de cada aparato.',
+    sayThen:'Di <b>{w}</b> y luego:',byHand:'A mano:',photo:'Dónde está el interruptor',shortcuts:'Atajos',trouble:'Si algo no funciona',notes:'Notas de la casa',leave:'Antes de irte',help:'¿Necesitas ayuda?',host:'Tu anfitrión',made:'Hecho con',large:'Letra grande',
+    langNote:'Di las frases en inglés, tal como están escritas: el asistente está configurado en inglés.',
+    tips:{thermostat:'Para preguntar, di la palabra de activación y luego: what is the temperature inside?',lock:'Para abrir con la voz suele hacer falta un PIN.',speaker:'Dilas cerca del altavoz, sin nombre.'},
+    troubleDefault:['Repítelo un poco más despacio, con el nombre exacto de esta guía.','Usa el interruptor de pared o el mando que aparece debajo del aparato. Todo lo de esta guía funciona también a mano.','Si una luz no responde, comprueba que su interruptor de pared esté encendido. Una bombilla inteligente no oye nada si el interruptor está apagado.','Si nada responde, puede que no haya wifi. Desenchufa el router 30 segundos, vuelve a enchufarlo y espera 5 minutos.','¿Sigue sin funcionar? Escribe a tu anfitrión.']},
+  fr:{wifiBack:'Le wifi est au dos.',ask:'Demandez à la maison',doorWelcome:'Bienvenue à',doorLead:"Scannez pour le guide : les lumières, le chauffage et le wifi, à la voix ou à la main, et quoi faire si quelque chose ne répond pas.",shareLead:'Scannez pour le guide : les lumières, le chauffage et le wifi, à la voix ou à la main.',wifiJoin:'Scannez pour vous connecter.',
+    watch:'Ce qui écoute et ce qui regarde',watchIntro:"Pour qu'il n'y ait aucune surprise : chaque appareil de la maison qui peut entendre ou voir, où il se trouve, et comment couper un micro.",kinds:{speaker:"Enceinte connectée, elle écoute son mot d'activation",camera:'Caméra',doorbell:'Sonnette vidéo',sensor:'Capteur',other:'Appareil'},muteDefault:'Appuyez sur le bouton du micro, sur le dessus ; un voyant rouge indique qu\'il est coupé.',
+    loc:'fr-FR',kick:'Guide pour les invités',welcome:'Bienvenue',updated:'Mis à jour le {d}',net:'Réseau',pass:'Mot de passe',scan:"Pointez l'appareil photo de votre téléphone vers le code pour vous connecter.",talk:'Demander à la maison',
+    intro:"Dites <b>{w}</b>, puis une phrase d'un appareil ci-dessous et son nom. Parlez normalement.",introNo:"Dites une phrase d'un appareil ci-dessous et son nom.",allHand:'Tout fonctionne aussi à la main. Cherchez la main sous chaque appareil.',
+    sayThen:'Dites <b>{w}</b>, puis :',byHand:'À la main :',photo:"Où se trouve l'interrupteur",shortcuts:'Raccourcis',trouble:'Si quelque chose ne marche pas',notes:'À savoir sur la maison',leave:'Avant de partir',help:"Besoin d'aide ?",host:'Votre hôte',made:'Fait avec',large:'Gros caractères',
+    langNote:"Dites les phrases en anglais, telles qu'elles sont écrites : l'assistant est réglé en anglais.",
+    tips:{thermostat:"Pour demander, dites le mot d'activation, puis : what is the temperature inside?",lock:'Déverrouiller à la voix demande en général un code.',speaker:'Dites-les près de l\'enceinte, sans nom.'},
+    troubleDefault:["Répétez un peu plus lentement, avec le nom exact de ce guide.","Utilisez l'interrupteur mural ou la commande indiquée sous l'appareil. Tout ici fonctionne aussi à la main.","Si une lampe ne répond pas, vérifiez que son interrupteur mural est allumé. Une ampoule connectée n'entend rien quand l'interrupteur est éteint.","Si rien ne répond, le wifi est peut-être coupé. Débranchez la box 30 secondes, rebranchez-la et attendez 5 minutes.","Toujours bloqué ? Contactez votre hôte."]}
+};
+const GL=()=>G[D.home.lang]||G.en;
+const LANGS=[['en','English'],['es','Español (Spanish)'],['fr','Français (French)']];
+function guestHTML(P){
+  // P comes from a URL when a guest opens a link, so treat every field as untrusted text.
+  const T=G[P.L]||G.en,wake=(ASSIST[P.a]||ASSIST.other).w,rooms=arr(P.R),sc=arr(P.S),host=arr(P.h);let tr=arr(P.t);
+  if(T.troubleDefault&&JSON.stringify(tr)===JSON.stringify(DEFAULT_TROUBLE))tr=T.troubleDefault;
+  const lines=s=>esc(s).replace(/\n/g,'<br>'),W=x=>x.replace('{w}',esc(wake));
+  let h=`<div class="g-wrap"${T!==G.en?` lang="${esc(P.L)}"`:''}><section class="g-sec"><div class="g-kick">${T.kick}</div><h1>${esc(P.n||T.welcome)}</h1>${/^\d{4}-\d\d-\d\d$/.test(P.u||'')?`<p class="g-upd">${T.updated.replace('{d}',esc(new Date(P.u+'T12:00:00').toLocaleDateString(T.loc,{day:'numeric',month:'long'})))}</p>`:''}${P.m?`<p>${lines(P.m)}</p>`:''}`;
+  if(Array.isArray(P.w)&&P.w[0]){const q=qrSVG(`WIFI:T:${P.w[1]?'WPA':'nopass'};S:${wifiEsc(P.w[0])};${P.w[1]?'P:'+wifiEsc(P.w[1])+';':''};`);
+    h+=`<h2>Wi-Fi</h2><div class="g-dev wifi">${q?`<div class="qr">${q}</div>`:''}<div><div>${T.net}: <b>${esc(P.w[0])}</b></div>${P.w[1]?`<div>${T.pass}: <b>${esc(P.w[1])}</b></div>`:''}${q?`<div class="byhand">${T.scan}</div>`:''}</div></div>`;}
+  h+='</section>';
+  if(rooms.length){const d0=arr(arr(rooms[0])[1])[0]||['Kitchen Lights','light'],t0=TYPES[d0[1]]||TYPES.other,ex=(t0.c[0]||'turn on')+(t0.solo?'':' '+d0[0]);
+    h+=`<section class="g-sec"><h2>${T.talk}</h2><p>${wake?W(T.intro):T.introNo}</p>${T.langNote?`<p class="g-lang">${T.langNote}</p>`:''}<p class="g-ex" lang="en">${wake?esc(wake)+', ':''}${esc(ex)}</p><p>${T.allHand}</p></section>`;
+    rooms.forEach(r=>{h+=`<section class="g-sec g-room"><h2>${esc(r[0])}</h2>${wake?`<p class="g-wake">${W(T.sayThen)}</p>`:''}`;arr(r[1]).forEach(d=>{const k=TYPES[d[1]]?d[1]:'other',t=TYPES[k],tip=T.tips[k];
+      h+=`<div class="g-dev"><h4>${tIc(d[1])} ${esc(d[0])}</h4>${t.c.length?`<div class="saychips" lang="en">${t.c.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`:''}${tip?`<div class="byhand">${esc(tip)}</div>`:''}${d[3]?`<div class="byhand">${esc(d[3])}</div>`:''}${d[2]?`<div class="hand">${ic('hand')}<div><b>${T.byHand}</b> ${esc(d[2])}</div></div>`:''}${typeof d[4]==='string'&&PHOTO_RE.test(d[4])?`<img class="g-photo" src="${esc(d[4])}" alt="${esc(T.photo)}">`:''}</div>`;});h+='</section>';});}
+  const xs=arr(P.X).filter(x=>Array.isArray(x)),TW=T.watch?T:G.en;
+  if(xs.length){h+=`<section class="g-sec"><h2>${TW.watch}</h2><p>${TW.watchIntro}</p>`;xs.forEach(x=>{const k=['speaker','camera','doorbell','sensor'].includes(x[2])?x[2]:'other',line=k==='speaker'&&x[3]===DEFAULT_MUTE&&TW.muteDefault?TW.muteDefault:x[3];
+    h+=`<div class="g-dev g-watch"><h4>${tIc(k)} ${esc(x[1])}</h4><div class="byhand">${esc([x[0],TW.kinds[k]].filter(Boolean).join(' · '))}</div>${line?`<div class="hand">${ic('ok')}<div>${esc(line)}</div></div>`:''}</div>`;});h+='</section>';}
+  if(sc.length){h+=`<section class="g-sec"><h2>${T.shortcuts}</h2>`;sc.forEach(s=>{h+=`<div class="g-dev">${sayHTML(wake,s[0])}<div class="byhand">${lines(s[1])}</div></div>`;});}
+  if(sc.length)h+='</section>';
+  h+='<section class="g-sec">';
+  if(tr.length)h+=`<h2>${T.trouble}</h2><ol>${tr.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
+  if(P.r)h+=`<h2>${T.notes}</h2><p>${lines(P.r)}</p>`;
+  if(P.c)h+=`<h2>${T.leave}</h2><p>${lines(P.c)}</p>`;
+  if(host[0]||host[1])h+=`<h2>${T.help}</h2><p>${esc(host[0]||T.host)}${host[1]?': <b>'+esc(host[1])+'</b>':''}</p>`;
+  return h+`</section><div class="g-foot">${T.made} ${esc(NAME)}</div></div>`;
+}
+let LARGE=false;try{LARGE=localStorage.getItem('housebook.large')==='1';}catch(e){}
+function openGuest(P,preview){const g=$('#guest');g.innerHTML=`<div class="g-bar"><span>${preview==='sample'?'A sample guide':preview?'Preview':''}</span><button class="btn lp${LARGE?' on':''}" data-a="large" aria-pressed="${LARGE}">${(G[P.L]||G.en).large}</button>${preview==='sample'?'<button class="btn" data-a="closeGuest">Close</button>':preview?'<button class="btn" data-a="printGuide">Print</button><button class="btn" data-a="closeGuest">Close</button>':''}</div>`+guestHTML(P);g.classList.toggle('large',LARGE);g.classList.add('open');g.scrollTop=0;}
+// ---------- print ----------
+function paper(){return D.home.paper||(/^(en-US|en-CA|es-MX|en-PH|es-US)$/i.test(navigator.language||'')?'letter':'a4');}
+const PAGE={letter:{size:'letter',w:'8.5in',h:'11in',card:'4in 6in',cw:'4in',ch:'6in'},a4:{size:'A4',w:'210mm',h:'297mm',card:'105mm 148mm',cw:'105mm',ch:'148mm'}};
+const LABEL={letter:{name:'Avery 5160',per:30,cols:3,top:'0.5in',left:'0.1875in',w:'2.625in',h:'1in',px:'2.75in',py:'1in',W:171,H:64,base:[12,10.5,9.5]},a4:{name:'L7160',per:21,cols:3,top:'15.15mm',left:'7.25mm',w:'63.5mm',h:'38.1mm',px:'66mm',py:'38.1mm',W:163,H:100,base:[14,12,11]}};
+// fill the label without measuring the page (it is hidden until print): estimated widths, a long name shrinks to one line, phrase and By hand wrap, then all scale to the height
+function labelSizes(L,name,say,hand){let [n,s,h]=L.base;n=Math.max(7,Math.min(n,(L.W-n-4)/(Math.max(1,name.length)*0.55)));
+  const lines=(t,z)=>t?Math.ceil(t.length*z*0.53/L.W):0,height=()=>n*1.15+lines(say,s)*s*1.15+lines(hand,h)*h*1.15+4;
+  for(let i=0;i<20&&height()>L.H;i++){s*=0.95;h*=0.95;}return [n,s,h].map(x=>Math.round(x*10)/10);}
+const wifiQR=(n,p)=>qrSVG(`WIFI:T:${p?'WPA':'nopass'};S:${wifiEsc(n)};${p?'P:'+wifiEsc(p)+';':''};`);
+async function guideURL(){if(D.lasting&&D.lasting.id){try{await lastingSync();}catch(e){}return lastingURL();}return location.href.split('#')[0]+'#g='+await pack(guestPayload());}
+function fullPhrase(d){const t=TYPES[d.type]||TYPES.other,w=A().w,p=t.ph(d.name)[0];return p?(w?w+', ':'')+p:'';}
+const TOP_ORDER=['light','thermostat','tv','lock','speaker','fan','lamp','blinds','plug','appliance','other'];
+async function buildPiece(kind){
+  let pages=1;const pp=paper(),P=PAGE[pp],h=D.home;let css=`@page{size:${P.size};margin:12mm}`,html='',cls='pr-'+kind;
+  if(kind==='guide'){css=`@page{size:${P.size};margin:14mm 14mm 16mm}`;html=guestHTML(await withPhotos(guestPayload(),600,0.8));}
+  else if(kind==='door'){const qi=qrInfo(await guideURL()),wq=h.wifiName?wifiQR(h.wifiName,h.wifiPass):'';css=`@page{size:${P.card};margin:0}`;
+    // the guide code is sized from its module count so no module prints under 0.6 mm; when that needs more than 50 mm,
+    // the code wins the front and the Wi-Fi moves to the back (a second page of the same PDF)
+    const need=qi?0.6*(qi.n+4):0,back=!!wq&&need>50,qw=Math.min(82,Math.max(need,back?58:44)).toFixed(1);pages=back?2:1;
+    const wifiTxt=`<b>Wi-Fi</b><br>${esc(h.wifiName)}${h.wifiPass?`<br>${GL().pass}: <b>${esc(h.wifiPass)}</b>`:''}<br>${GL().wifiJoin}`;
+    html=`<div class="p-door" style="width:${P.cw};height:${P.ch};--qw:${qw}mm"><div class="g-kick">${GL().doorWelcome}</div><h1>${esc(h.name||GL().welcome)}</h1><div class="p-ask">${GL().ask}</div><p class="p-lead">${GL().doorLead}</p>${qi?`<div class="p-qr">${qi.svg}</div>`:'<p class="p-lead">This guide is too long for a code. Ask your host for the link.</p>'}${wq&&!back?`<div class="p-wifi"><div class="p-qr sm">${wq}</div><div>${wifiTxt}</div></div>`:''}${back?`<p class="p-turn">${esc(GL().wifiBack)}</p>`:''}</div>`+
+      (back?`<div class="p-door p-back" style="width:${P.cw};height:${P.ch};--qw:56mm"><div class="g-kick">${esc(h.name||GL().welcome)}</div><h1>Wi-Fi</h1><div class="p-qr p-wq">${wq}</div><p class="p-wtxt">${esc(h.wifiName)}${h.wifiPass?`<br>${GL().pass}: <b>${esc(h.wifiPass)}</b>`:''}<br>${GL().wifiJoin}</p></div>`:'');}
+  else if(kind==='fridge'){const rank=d=>{const i=TOP_ORDER.indexOf(d.type);return i<0?99:i;};
+    const top=D.devices.filter(d=>d.guest).map((d,i)=>[d,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).slice(0,5).map(x=>x[0]);
+    html=`<div class="p-fridge"><div class="g-kick">${esc(h.name||'Welcome')}</div><h1>The house on one page</h1>${h.wifiName?`<div class="p-wifi">${(q=>q?`<div class="p-qr sm">${q}</div>`:'')(wifiQR(h.wifiName,h.wifiPass))}<div><b>Wi-Fi:</b> ${esc(h.wifiName)}${h.wifiPass?`<br><b>Password:</b> ${esc(h.wifiPass)}`:''}<br>Point your phone camera at the code to join.</div></div>`:''}
+      <h2>Say it</h2>${top.map(d=>`<div class="p-row">${tIc(d.type)}<div><b>${esc(d.name)}</b>${fullPhrase(d)?`<div class="p-say">“${esc(fullPhrase(d))}”</div>`:''}${d.fallback?`<div class="p-hand">By hand: ${esc(d.fallback)}</div>`:''}</div></div>`).join('')}
+      <h2>When it does not answer</h2><ol>${h.trouble.slice(0,5).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${h.hostName||h.hostContact?`<h2>Need help?</h2><p>${esc(h.hostName||'Your host')}${h.hostContact?': <b>'+esc(h.hostContact)+'</b>':''}</p>`:''}</div>`;}
+  else if(kind==='labels'){const L=LABEL[pp],ds=D.devices.filter(d=>d.guest),pages=[];cls+=' pr-labels-'+pp;css=`@page{size:${P.size};margin:0}`;
+    for(let i=0;i<ds.length;i+=L.per)pages.push(ds.slice(i,i+L.per));
+    if(D.home.cutLines)cls+=' p-cut';
+    html=pages.map(pg=>`<div class="p-lsheet" style="width:${P.w};height:${P.h}">${pg.map((d,j)=>{const say=fullPhrase(d)?'“'+fullPhrase(d)+'”':'',hand=d.fallback?'By hand: '+d.fallback:'',z=labelSizes(L,d.name,say,hand);
+      return `<div class="p-label" style="top:calc(${L.top} + ${Math.floor(j/L.cols)} * ${L.py});left:calc(${L.left} + ${j%L.cols} * ${L.px});width:${L.w};height:${L.h}"><div class="p-ln" style="font-size:${z[0]}pt">${tIc(d.type)}<b>${esc(d.name)}</b></div>${say?`<div class="p-say" style="font-size:${z[1]}pt">${esc(say)}</div>`:''}${hand?`<div class="p-hand" style="font-size:${z[2]}pt">${esc(hand)}</div>`:''}</div>`;}).join('')}</div>`).join('')||'<p>No devices in the guest guide yet.</p>';}
+  else if(kind==='ledger'){const hubFor=d=>D.hubs.filter(x=>d.app&&x.app&&x.app.toLowerCase()===d.app.toLowerCase()),groups=[...D.rooms,{id:'',name:'No room'}];
+    html=`<div class="p-ledger"><div class="g-kick">House ledger, keep it in a drawer</div><h1>${esc(h.name||'My home')}</h1><p>Assistant: ${esc(A().l)}. Wi-Fi: ${esc(h.wifiName||'not recorded')}. Printed ${esc(new Date().toLocaleDateString())}.</p>`+
+      groups.map(r=>{const ds=D.devices.filter(d=>r.id?d.room===r.id:!D.rooms.some(x=>x.id===d.room));if(!ds.length)return '';
+        return `<section class="p-lroom"><h2>${esc(r.name)}</h2><table><thead><tr><th>Device</th><th>App</th><th>Brand</th><th>Connection</th><th>Hub and account</th><th>Battery</th></tr></thead><tbody>${ds.map(d=>`<tr><td><b>${esc(d.name)}</b><br><small>${esc((TYPES[d.type]||TYPES.other).l)}${d.guest?'':', private'}</small>${d.notes?`<br><small>${esc(d.notes)}</small>`:''}</td><td>${esc(d.app)}</td><td>${esc(d.brand)}</td><td>${esc(d.conn)}</td><td>${hubFor(d).map(x=>esc(x.name)+(x.account?'<br><small>'+esc(x.account)+'</small>':'')).join('<br>')}</td><td>${d.battery?esc(d.battery)+'<br><small>'+(d.batteryDate?'changed '+esc(d.batteryDate):'date not logged')+'</small>':''}</td></tr>`).join('')}</tbody></table></section>`;}).join('')+
+      `<section class="p-lroom"><h2>Hubs and accounts</h2>${D.hubs.length?`<table><thead><tr><th>What</th><th>App</th><th>Account hint</th><th>Where</th><th>Notes</th></tr></thead><tbody>${D.hubs.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.app)}</td><td>${esc(x.account)}</td><td>${esc(x.where)}</td><td>${esc(x.notes)}</td></tr>`).join('')}</tbody></table>`:'<p>None recorded.</p>'}</section>`+
+      `<section class="p-lroom"><h2>Routines</h2>${D.routines.length?D.routines.map(r=>`<p><b>“${esc(r.phrase)}”</b>: ${esc(r.does)}${r.trigger?' ('+esc(r.trigger)+')':''}</p>`).join(''):'<p>None recorded.</p>'}</section></div>`;}
+  if(['door','fridge','guide','labels'].includes(kind)){cls+=' look-'+look();if(kind!=='labels'){const lg=await logoHTML();if(lg)html=kind==='door'?html.replace('<div class="p-door"','<div class="p-door has-logo"').replace(/(<div class="p-door[^>]*>)/,'$1'+lg):lg+html;}}
+  return{html,css,cls,pages};
+}
+// three looks for the printed pieces (5.1): Classic (serif, green, the guide's own look), Modern (sans, left aligned, one accent the host picks,
+// the QR in a heavy rounded frame), Cabin (warm paper, a double ruled border, italic serif, the QR on a white card with a drop rule)
+const LOOKS=[['classic','Classic'],['modern','Modern'],['cabin','Cabin']];
+const look=()=>LOOKS.some(l=>l[0]===D.home.look)?D.home.look:'classic';
+async function logoHTML(){try{const b=await IDB.get('logo-'+D.hid);return b?`<img class="p-logo" src="${await toDataURL(b)}" alt="">`:'';}catch(e){return '';}}
+async function preparePrint(kind){const b=await buildPiece(kind);$('#pageCss').textContent=b.css;$('#printArea').className=b.cls;$('#printArea').style.setProperty('--acc',/^#[0-9a-f]{6}$/i.test(D.home.accent||'')?D.home.accent:'#2f6fde');$('#printArea').innerHTML=b.html;return b;}
+window.HB={preparePrint};
+async function printPiece(kind){await preparePrint(kind);try{window.print();}catch(e){}setTimeout(()=>toast('If no print dialog opened, printing works once the app is on your own site.'),600);}
+function doPrint(html){$('#pageCss').textContent='@page{margin:14mm}';$('#printArea').className='';$('#printArea').innerHTML=html;try{window.print();}catch(e){}setTimeout(()=>toast('If no print dialog opened, printing works once the app is on your own site.'),600);}
+function lastingURL(){const L=D.lasting;return L&&L.id?location.href.split('#')[0].split('?')[0]+'#p='+L.id+'.'+L.key:'';}
+const fmtDay=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'';
+async function shareSheet(){
+  let note='';if(D.lasting&&D.lasting.id){try{if(await lastingSync())note='Updated just now. The same link and printed code show the new guide.';}catch(e){note=e.message==='big'?'This guide is now too long for a lasting link. Trim it, or switch the lasting link off.':'Could not update the lasting link just now. Guests still see the version from '+fmtDay(D.lasting.updated)+'.';}}
+  const lasting=!!(D.lasting&&D.lasting.id);
+  const url=lasting?lastingURL():location.href.split('#')[0]+'#g='+await pack(guestPayload()),q=qrSVG(url),wake=A().w;
+  const top=D.devices.filter(d=>d.guest).slice(0,4).map(d=>sayHTML(wake,(TYPES[d.type]||TYPES.other).ph(d.name)[0]||d.name)).join('');
+  const card=`<div class="doorcard"><div class="g-kick">${esc(D.home.name||GL().welcome)}</div><h2 style="font-size:26px;margin-top:4px">${GL().ask}</h2><p>${GL().shareLead}</p>${q?`<div class="qr">${q}</div>`:'<p class="hint">This guide is too long for a QR code. Use the link.</p>'}${top}</div>`;
+  shareSheet.card=card;
+  const sw=LASTING_ON||lasting?`<div class="card"><label class="c"><input type="checkbox" id="lastOn" ${lasting?'checked':''}>Make this link last</label>
+    <p class="hint">A locked copy of the guide is kept online, and only this link can open it. You can update it or switch it off at any time from this phone. If it goes 13 months without an update, it lapses.</p>
+    ${lasting?`<p class="hint" id="lastNote">${esc(note||'Updated '+fmtDay(D.lasting.updated)+'. Change the guide and open Share again: the same link and printed code show the new version.')}</p>`:''}</div>`:'';
+  sheet('Share the guest guide',`<p class="hint">${lasting?'Guests open the locked copy with this link. The key is inside the link, so give it only to people you want in the house.':'The whole guide is packed into the link itself. Nothing is uploaded. The link opens wherever this app is hosted.'}</p>${sw}<div class="card">${card}</div>
+    ${(()=>{if(lasting)return '';const qi=qrInfo(url);if(!qi||0.6*(qi.n+4)<=50)return '';const cm=Math.ceil(0.6*(qi.n+4)/10*1.25),inch=(cm/2.54).toFixed(1);return `<p class="hint">This code is dense. Print it at least ${cm} cm (${inch} in) wide, or put fewer devices in the guide so it gets simpler.${LASTING_ON?' A lasting link also keeps the code small.':''}</p>`;})()}
+    <textarea class="code" readonly id="shareUrl">${esc(url)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn primary" data-a="copyLink">Copy link</button><button class="btn" data-a="printCard">Print door card</button><button class="btn" data-a="preview">Preview guide</button></div>
+    ${lasting?'':'<p class="hint">Changed something? Share again. Old links keep showing the old version.</p>'}`);
+}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);}catch(e){toast('Couldn\'t copy automatically. Select the text and copy it.');}}
+
+// =====================================================================
+// EVENTS
+// =====================================================================
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('#tabs button');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return;}
+  if(e.target.id==='modal'){closeModal();return;}
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  const acts={
+    close:closeModal,closeGuest:()=>$('#guest').classList.remove('open'),settings:settingsForm,
+    wAssist:()=>{wCapture();D.home.assistant=el.dataset.k;wizard();},
+    wNext:()=>{wCapture();if(W.step===0&&!W.rooms.length){toast('Pick at least one room');return;}save(true);W.step++;wizard();window.scrollTo(0,0);},
+    wBack:()=>{wCapture();W.step--;wizard();},
+    wMore:()=>{W.more[el.dataset.r]=1;wizard();},
+    wHand:()=>{const k=el.dataset.key,v=el.dataset.v;W.hand[k]=v;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));const i=[...document.querySelectorAll('[data-wh]')].find(x=>x.dataset.wh===k);if(i)i.value=v;},
+    wRoom:()=>{wCapture();const k=el.dataset.k;W.rooms=W.rooms.includes(k)?W.rooms.filter(r=>r!==k):[...W.rooms,k];wizard();},
+    wAddRoom:()=>{wCapture();const v=$('#wCustom').value.trim();if(v&&!W.rooms.includes(v))W.rooms.push(v);wizard();},
+    wPick:()=>{const r=el.dataset.r,k=el.dataset.k,p=W.picks[r]=W.picks[r]||[];W.picks[r]=p.includes(k)?p.filter(x=>x!==k):[...p,k];el.classList.toggle('on');},
+    wStarter:()=>{wCapture();const r=el.dataset.r,p=W.picks[r]||[];W.picks[r]=[...new Set([...p,...starterFor(r).types])];wizard();},
+    wDone:wizardDone,ocr:ocrSheet,ocrSave:ocrSave,ha:haSheet,haRead:haRead,haSave:haSave,haCopy:()=>copyText(HA_TEMPLATE,'Template copied. Paste it into the Template tab.'),bulk:bulkSheet,bulkPreview:bulkPreview,bulkSave:bulkSave,
+    tabDevices:()=>{tab='devices';render();},tabLedger:()=>{tab='ledger';render();},
+    doctor:doctorSheet,
+    rename:()=>{const d=D.devices.find(x=>x.id===id);d.name=el.dataset.n;save();render();doctorSheet();toast(`Renamed. Now rename it in your ${A().app} too.`);},
+    addRoom:()=>roomForm({id:uid(),name:''},true),editRoom:()=>roomForm(D.rooms.find(r=>r.id===id)),
+    addDev:()=>{const room=D.rooms.find(r=>r.id===id)||{id:'',name:''};const d=newDevice(room,'light');d.name='';deviceForm(d,true);},
+    editDev:()=>deviceForm(D.devices.find(d=>d.id===id)),
+    addRoutine:()=>routineForm({id:uid(),phrase:'',does:'',trigger:'',guest:false},true),editRoutine:()=>routineForm(D.routines.find(r=>r.id===id)),
+    addHub:()=>hubForm({id:uid(),name:'',app:'',account:'',where:'',notes:''},true),editHub:()=>hubForm(D.hubs.find(h=>h.id===id)),
+    addLog:()=>logForm({id:uid(),date:today(),what:'',fix:'',dev:''},true),editLog:()=>logForm(D.log.find(x=>x.id===id)),
+    logPromote:()=>{const x=D.log.find(y=>y.id===id);const line=logLine(x);if(!D.home.trouble.includes(line)){const last=D.home.trouble.length&&/host/i.test(D.home.trouble[D.home.trouble.length-1])?D.home.trouble.length-1:D.home.trouble.length;D.home.trouble.splice(last,0,line);}save();render();toast('Added to the guide under: If something does not work.');},
+    battToday:()=>{const d=D.devices.find(x=>x.id===id);if(el.dataset.k==='filter')d.filterDate=today();else d.batteryDate=today();save();render();toast('Date updated');},ics:saveICS,
+    preview:async()=>{closeModal();openGuest(await withPhotos(guestPayload(),800,0.82),true);},
+    sample:()=>openGuest(Object.assign({},SAMPLE,{u:today()}),'sample'),startHere:()=>{const s=$('#wStart');if(s)s.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const n=$('#wName');if(n)n.focus();},300);},
+    toInventory:saveInventory,
+    logoDel:async()=>{try{await IDB.del('logo-'+D.hid);}catch(e){}PHOTOS.delete('logo-'+D.hid);render();},
+    photoDel:async()=>{try{await IDB.del(id);}catch(e){}PHOTOS.delete(id);const blk=document.querySelector('.photo-row');if(blk)blk.outerHTML=await photoBlock(id);render();},
+    large:()=>{LARGE=!LARGE;try{localStorage.setItem('housebook.large',LARGE?'1':'0');}catch(e){}$('#guest').classList.toggle('large',LARGE);el.classList.toggle('on',LARGE);el.setAttribute('aria-pressed',LARGE);},
+    share:shareSheet,copyLink:()=>copyText($('#shareUrl').value,'Link copied'),
+    printCard:()=>printPiece('door'),printGuide:()=>printPiece('guide'),printFridge:()=>printPiece('fridge'),printLabels:()=>printPiece('labels'),printLedger:()=>printPiece('ledger'),
+    plan:()=>sheet('Recovery plan',`<pre class="plan" id="planTxt">${esc(recoveryPlan())}</pre><div class="row"><button class="btn primary" data-a="copyPlan">Copy</button><button class="btn" data-a="printPlan">Print</button></div>`),
+    copyPlan:()=>copyText($('#planTxt').textContent,'Plan copied'),printPlan:()=>doPrint(`<pre style="white-space:pre-wrap;font-size:12px">${esc(recoveryPlan())}</pre>`),
+    copyBackup:()=>{copyText(JSON.stringify(D),'Backup copied. Paste it somewhere safe.');backedUp();},
+    dlBackup:saveBackupFile,
+    restore:()=>sheet('Restore a backup',`<p class="hint">Choose a backup file, or paste a backup copied as text. This replaces what is here now.</p><label class="btn primary filebtn">Choose a backup file<input type="file" id="restoreFile" accept=".json,application/json"></label><textarea class="code" id="restoreTxt" placeholder="Or paste a backup here" style="margin-top:12px"></textarea><div class="row end"><button class="btn" data-a="doRestore">Restore pasted text</button></div>`),
+    doRestore:()=>restoreFrom($('#restoreTxt').value.trim()),
+    homes:homesSheet,addHome:addHome,switchHome:()=>switchHome(id),
+    wipe:()=>{if(el.dataset.armed){const gone=D.hid;BOOK.homes=BOOK.homes.filter(h=>h.hid!==gone);D=BOOK.homes[0]||blank();META.edits=0;saveMeta();W={step:0,rooms:[],picks:{},hand:{},more:{}};save();render();}else{el.dataset.armed=1;el.textContent='Tap again to erase everything';}}
+  };
+  if(acts[a])acts[a]();
+});
+// guest-info fields save as you type
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.h;if(!k)return;D.home[k]=k==='trouble'?e.target.value.split('\n').map(s=>s.trim()).filter(Boolean):e.target.value;save(true);if(k==='look')render();});
+document.addEventListener('input',e=>{if(e.target.id==='logQ')$('#logList').innerHTML=logHTML(e.target.value);});
+document.addEventListener('change',async e=>{if(e.target.dataset&&e.target.dataset.h){META.edits++;saveMeta();return;}
+  if(e.target.dataset&&e.target.dataset.bt){const row=e.target.closest('.bp-row');if(row)row.querySelector('.e').innerHTML=tIc(e.target.value);return;}
+  if(e.target.id==='lastOn'){e.target.disabled=true;try{if(e.target.checked){await lastingStart();toast('This link now lasts. Print its code once.');}else{await lastingOff();toast('Switched off. The old link now says so.');}}
+    catch(err){toast(err.message==='big'?'This guide is too long for a lasting link.':'Could not reach the box. Try again with a connection.');if(e.target.checked&&D.lasting&&D.lasting.id&&!D.lasting.updated)D.lasting={};save(true);}shareSheet();return;}
+  if(e.target.id==='logoIn'){const f=e.target.files[0];if(f){try{await IDB.put('logo-'+D.hid,await shrink(f,600,0.9));PHOTOS.add('logo-'+D.hid);render();toast('Kept on this phone. It prints at the top.');}catch(err){toast('Could not use that picture.');}}return;}
+  if(e.target.id==='photoIn'){const f=e.target.files[0];if(f)photoSet(e.target.dataset.id,f);return;}
+  if(e.target.id==='ocrFiles'){const fs=[...e.target.files];if(fs.length)ocrRead(fs);return;}
+  if(e.target.id==='restoreFile'){const f=e.target.files[0];if(f)restoreFrom(await f.text());}});
+
+// =====================================================================
+// BOOT
+// =====================================================================
+async function boot(){
+  document.querySelectorAll('[data-ic]').forEach(el=>{el.innerHTML=ic(el.dataset.ic);});
+  $('#appName').textContent=NAME;document.title=NAME;$('#fbLink').href='mailto:stephen@skywolfstudio.com?subject='+encodeURIComponent('Feedback: '+NAME);
+  if(location.hash.startsWith('#p=')){const r=await openLasting(location.hash.slice(3));document.querySelector('.app').style.display='none';$('#tabs').style.display='none';
+    if(r.P){document.title=(r.P.n||'House')+' · guide';openGuest(r.P,false);}else guestMessage(LASTING_MSG[r.err]);return;}
+  if(location.hash.startsWith('#g=')){
+    try{const P=await unpack(location.hash.slice(3));document.querySelector('.app').style.display='none';$('#tabs').style.display='none';document.title=(P.n||'House')+' · guide';openGuest(P,false);return;}
+    catch(e){toast('This guide link is damaged. Ask your host for a new one.');}
+  }
+  load();render();photoKeys().then(()=>{if(tab==='devices')render();});
+}
+boot();
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+</script>
+</body>
+</html>
