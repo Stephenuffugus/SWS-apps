@@ -2306,7 +2306,7 @@ function owInbox(){var raw=null;try{raw=localStorage.getItem('kintsugi.inbox')}c
   var o;try{o=JSON.parse(raw)}catch(e){return false}if(!o||o.v!==1||typeof o.img!=='string'||o.img.indexOf('data:image/')!==0||o.img.length>3e6)return false;
   var name=typeof o.name==='string'?o.name.replace(/[\u0000-\u001f]/g,'').slice(0,28):'',img=new Image();
   img.onload=function(){owSet(img,'kiln',name);
-    if(OW.res&&phase==='whole'){var p=ownPiece(OW.res,name,'kiln');if(p){photoImg(p.art.dataUrl);loadPiece(p);OW.src=null;OW.res=null;setScreen('table');toast('Your pot from KILN is on the table. Hold it up and let go.',5200);return}}
+    if(OW.res&&phase==='whole'){var p=ownPiece(OW.res,name,'kiln');if(p){photoImg(p.art.dataUrl);loadPiece(p);OW.src=null;OW.res=null;setScreen('table');if(!guide)toast('Your pot from KILN is on the table.',4200);return}}
     studioMode='own';setScreen('studio');toast(OW.res?'Your pot from KILN is waiting here.':'The pot from KILN could not be read.',5200)};
   img.onerror=function(){toast('The pot from KILN could not be read.')};img.src=o.img;return true}
 window.addEventListener('pageshow',function(e){if(e.persisted)owInbox()});
@@ -2322,12 +2322,14 @@ function guideShow(){var el=$('guide');if(!guide||screen!=='table'){if(!el.hidde
   var t=phase==='whole'||phase==='falling'?'<b>1 of 3</b>  Press and hold the piece, then let go to drop it.':
     phase==='broken'?(guide.step<2?'<b>2 of 3</b>  Drag a shard onto the one it fits. They join.':'Good. Join the rest until the piece is whole.'):
     phase==='dusting'?'<b>3 of 3</b>  Rub along a dark seam with your finger.':'';
-  if($('guideText').innerHTML!==t)$('guideText').innerHTML=t;el.hidden=false}
+  if($('guideText').innerHTML!==t)$('guideText').innerHTML=t;el.hidden=false;toastPut()}
 function guideEnd(done){if(!guide)return;var g=guide;guide=null;settings.guideDone=true;if(!g.touched&&settings.diff===0)settings.diff=g.diffWas;saveSettings();
   $('guide').hidden=true;if(done)toast('Guide done. Make your own piece in the Studio.');updateHud()}
 $('guideSkip').onclick=function(){guideEnd(false)};
 var toastT=0;
-function toast(t,ms){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},ms||3600)}
+/* a toast never lies on the guide: while the guide is up it sits just under it */
+function toastPut(){var el=$('toast'),g=$('guide');if(el.hidden)return;el.style.top=(g&&!g.hidden)?Math.round(g.getBoundingClientRect().bottom+8)+'px':''}
+function toast(t,ms){var el=$('toast');el.textContent=t;el.hidden=false;toastPut();requestAnimationFrame(toastPut);clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},ms||3600)}
 
 /* =========================================================
    codes: a piece and its break travel as text (KTG1-<base64url json>-<checksum>)

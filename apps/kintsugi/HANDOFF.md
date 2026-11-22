@@ -226,3 +226,5 @@ Tests and sheets added: `look.py` (scene capture for any build), `rot.py` (one s
 - Not done: a handle seen from the side (its loop is a hole; the outline has none), codes for own pots (refused like photo pieces), clay body colour on broken edges (pale, as for photos).
 
 **Studio shell** (a builder's work, see `SHELL-NOTES.md`): the font is vendored, no outside request is left, worker `kintsugi-v1`, manifest, icons and store shots rendered by the game itself, `privacy.html`, the studio foot at the end of the Shelf, patch files for the hub entry and the hosting ignore list (not applied).
+
+**kintsugi-v2 (22 Nov 2026, evening):** a message never lies on the guide (`toastPut`: while the guide is up, a toast sits just under it), and a pot arriving from KILN no longer raises one while the guide is showing (the guide and the line under the cloth already say it; the lead saw the message cover step 1 and "Skip the guide" in a builder's shot of the live build). Without the guide the message is one short line. Worker `kintsugi-v2`. Checked in a browser at 360 by 640 both ways.

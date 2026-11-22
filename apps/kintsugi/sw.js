@@ -1,7 +1,7 @@
 /* KINTSUGI service worker (the Saccade pattern): offline once installed, and the page itself is network first so a fix
    never strands on a stale phone. Bump CACHE with every shipped change to an asset (fonts, icons, privacy) or
    nobody who already installed ever receives it; the page itself is always fetched fresh when online. */
-var CACHE = 'kintsugi-v1';
+var CACHE = 'kintsugi-v2';
 var ASSETS = [
   './',
   'index.html',
