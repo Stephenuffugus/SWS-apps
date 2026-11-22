@@ -132,6 +132,9 @@ const SELF_STYLED = {
      deep green of a house ledger. */
   'sumi': { darkAccent: '#e0705a', accent: '#b2432c' },
   'kiln': { darkAccent: '#e8894a', accent: '#b0541c' },
+  /* KINTSUGI (22 Nov 2026, Stephen's drop, made a studio app by Claude Code):
+     the gold of its seams on the indigo cloth. */
+  'kintsugi': { darkAccent: '#d9b25a', accent: '#8a6516' },
   'housebook': { darkAccent: '#8fcaa9', accent: '#2b6349' },
 };
 
@@ -212,6 +215,7 @@ const CATALOGUE = [
     { id: 'pen-paper', kick: 'The workbench', q: 'Want to make something by hand?',
       sub: 'Throw a pot, glaze it and open the kiln. Float ink on water and pull a print worth framing. Draw three letters and grow a whole alphabet you can install as a font. Nothing to buy and nothing to clean up.' }, [
     ['kiln', 'KILN', 'Throw a pot, glaze it, fire it. Open the kiln', 'pottery ceramics wheel throwing clay glaze kiln raku celadon tenmoku kintsugi potter studio art craft sculpt 3d relaxing', 'beta'],
+    ['kintsugi', 'KINTSUGI', 'Break it. Mend it with gold', 'kintsugi gold repair ceramics pottery mend puzzle jigsaw relaxing japanese wabi sabi broken plate tea bowl shards seams paint', 'beta'],
     ['sumi', 'SUMI', 'Float ink on water. Pull a print you will want to frame', 'paper marbling suminagashi ebru ink art print wallpaper hanko seal calligraphy japanese turkish pattern relaxing craft svg plotter', 'beta'],
     ['ductus', 'DUCTUS', 'Draw three letters. Get a whole alphabet, a font and a cipher game', 'font maker alphabet handwriting invented script cipher secret code conlang neography calligraphy puzzle cryptogram ttf family language kids', 'beta'],
   ]],
