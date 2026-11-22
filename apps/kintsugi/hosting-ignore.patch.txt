@@ -1,0 +1,26 @@
+KINTSUGI: the firebase.json hosting ignore lines (NOT applied; firebase.json was left untouched).
+
+The drop keeps its history in the app folder (tests/, previous-versions/, docs/, screenshots/) and the studio
+shell adds tools/ and these patch files. None of them may be served. Already covered by the existing rules:
+HANDOFF.md, README.md, SHELL-NOTES.md and docs/*.md ("**/*.md"), marketing/shots/ ("**/marketing/shots/**").
+fonts/OFL-ShipporiMincho.txt stays served, as KILN's OFL texts are.
+
+Apply from the repository root (the text above the diff is ignored by git apply):
+  git apply apps/kintsugi/hosting-ignore.patch.txt
+Checked: `git apply --check` passes against firebase.json at 095b339 (22 Nov 2026).
+
+--- a/firebase.json	2026-11-22 15:18:40.170230519 +0000
++++ b/firebase.json	2026-11-22 15:18:40.343230507 +0000
+@@ -22,6 +22,12 @@
+       "**/marketing/*.mjs",
+       "**/marketing/*.json",
+       "**/kiln/tools/**",
++      "**/kintsugi/tests/**",
++      "**/kintsugi/previous-versions/**",
++      "**/kintsugi/docs/**",
++      "**/kintsugi/screenshots/**",
++      "**/kintsugi/tools/**",
++      "**/kintsugi/*.patch.txt",
+       "**/*.fragment"
+     ],
+     "rewrites": [

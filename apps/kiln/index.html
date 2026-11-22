@@ -209,7 +209,7 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
   <p class="note" id="studioNote" style="margin-top:8px"></p>
   <p class="note" style="margin-top:auto">Throw, trim and decorate, bisque, glaze, then fire it electric, gas, wood or raku.<br>Pinch or scroll to zoom. Drag empty space to turn the pot.</p>
   <p class="foot">A game by <a href="../" id="studioLink">Sky Wolf Studio</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20KILN">Feedback</a></p>
-  <p class="buildtag" id="buildTag">kiln-v2</p>
+  <p class="buildtag" id="buildTag">kiln-v3</p>
 </div>
 <div class="overlay" id="board"><h2>Order board</h2><p class="note" id="boardNote"></p><div class="list" id="orders"></div>
   <div class="row" style="width:100%;max-width:440px"><button class="act" id="shopBtn">Supplies</button><button class="act" id="boardBack">Studio door</button></div></div>
@@ -1546,6 +1546,38 @@ function snapshotPot(size=360,caption=null){
       x.font=`700 ${size*0.03}px Fraunces, Georgia, serif`;x.textAlign='right';x.fillText('KILN',size*0.95,size*0.95);}
     res(c.toDataURL('image/jpeg',size>400?0.92:0.82));};im.src=url;});
 }
+// ====================== to KINTSUGI (the game next door, ../kintsugi/, same site) ======================
+// The pot alone on nothing: a square picture with a clear background, seen a little from above like the shelf photo.
+// A handle is turned to face the camera so the pot's outline has no hole in it. KINTSUGI traces that outline and breaks along it.
+function potCutout(){
+  const keepZ=cam.zoom,keepE=cam.elev,keepY=cam.yaw,keepR=potGroup.rotation.y,bg=scene.background,sv=shadow.visible,hv=halo.visible;
+  const r=view.getBoundingClientRect(),S=Math.max(240,Math.min(r.width,r.height,640));
+  renderer.setSize(S,S,false);camera.aspect=1;camera.updateProjectionMatrix();
+  const f=fitCam(),el=measure(pot).ratio<0.8?0.5:0.24,d=f.d*0.84;cam.zoom=1;camera.position.set(0,f.ty+Math.sin(el)*d,Math.cos(el)*d);camera.lookAt(0,f.ty,0);
+  potGroup.rotation.y=pot.handle?KINTSUGI_HANDLE_YAW:-0.6;wheelHead.visible=wheelBody.visible=shadow.visible=halo.visible=false;scene.background=null;
+  if(pot.handle&&handleMesh)fillHandleTex();flushTex(true);
+  renderer.setClearColor(0x000000,0);renderer.render(scene,camera);
+  let url='';try{url=renderer.domElement.toDataURL('image/png');}catch(e){}
+  scene.background=bg;wheelHead.visible=wheelBody.visible=true;shadow.visible=sv;halo.visible=hv;potGroup.rotation.y=keepR;cam.zoom=keepZ;cam.elev=keepE;cam.yaw=keepY;resize();wake(30);
+  return url;
+}
+const KINTSUGI_HANDLE_YAW=-Math.PI/2;
+let kintsugiBusy=false;
+async function toKintsugi(){
+  if(kintsugiBusy||!fired||fired.glued)return;kintsugiBusy=true;
+  try{
+    const raw=potCutout();if(!raw){say('Couldn’t picture the pot');return;}
+    const im=new Image();await new Promise(res=>{im.onload=res;im.onerror=res;im.src=raw;});if(!im.width){say('Couldn’t picture the pot');return;}
+    const S=560,c=mkCanvas(S,S);c.getContext('2d').drawImage(im,0,0,S,S);
+    let img=c.toDataURL('image/webp',0.9);if(img.indexOf('data:image/webp')!==0)img=c.toDataURL('image/png');
+    const name=(fired.customName&&fired.customName.trim())||fired.title||'';
+    try{localStorage.setItem('kintsugi.inbox',JSON.stringify({v:1,from:'kiln',name:name,img:img,at:Date.now()}));}
+    catch(e){say('No room to carry it over');return;}
+    say('Carrying it to the kintsugi table…');
+    try{if(wipOn)await wipSave();}catch(e){}
+    location.href='../kintsugi/';
+  }finally{kintsugiBusy=false;}
+}
 async function savePhoto(){
   const ev=fired.ev,name=(fired.customName&&fired.customName.trim())||fired.title;
   const url=await snapshotPot(1080,[name,`${clayOf(pot).name} · ${ev.m.h.toFixed(1)} × ${ev.m.w.toFixed(1)} cm · ${KILNS.find(k=>k.id===fired.kiln).name}`]);
@@ -2021,6 +2053,7 @@ function refreshResult(){
   const ni=document.getElementById('nameIn');if(ni)ni.oninput=e=>{fired.customName=e.target.value;head.querySelector('.ct').textContent=e.target.value.trim()||title;};
   const pb=btnH(ic('camera')+' Save photo','chip',savePhoto);pb.style.marginTop='6px';body.appendChild(pb);
   const vb=btnH(ic('film')+' Spin video','chip',saveSpin);vb.style.cssText='margin:6px 0 0 6px';body.appendChild(vb);
+  if(!fired.glued){const kb=btnH('Break and mend it in KINTSUGI','chip',toKintsugi);kb.id='toKintsugi';kb.style.cssText='margin:6px 0 0 0';body.appendChild(kb);}
   buildPanel();
 }
 function renderOrder(){
@@ -2390,7 +2423,7 @@ requestAnimationFrame(frame);
 window.__kilnX={fitView,setZoom,get atFit(){return Math.abs(cam.zoom-1)<0.02&&Math.abs(cam.panX)<1;},clearInsets,ringMap:(x,y)=>{const row=clamp(rowAtScreen(y),0,N-1);return{row,ax:SIL.ax[row],ppu:SIL.ppu[row],r:rAt(pot,row),silY:[SIL.y[0],SIL.y[N-1]]};},addHandle,get rings(){return hRings.map(d=>({r:d.dataset.r,shown:d.style.display==='block',x:parseFloat(d.style.left),y:parseFloat(d.style.top)}));},get wipRestoring(){return wipRestoring;},wareList,toWareBoard,get wareCache(){return wareCache;},get loadPending(){return loadPending;},REGULARS,nextRegular,regDelivered,fireTile,get tileLast(){return tileLast;},tilePick,kilnModels:()=>loadKilns().then(()=>Object.fromEntries(Object.entries(KILN_MODELS).map(([k,m])=>[k,m.userData.real]))),get kilnShown(){return!!kilnShown;},get opening(){return opening&&{t:opening.t,dur:opening.dur,raku:opening.raku};},three:{THREE,scene,potGroup,potMesh,potMat,camera,get env(){return studioEnv;}},get frames(){return{draws:frameDraws,skips:frameSkips,pending:texPend.size};},get glLost(){return glLost;},get glRestores(){return glRestores;},TW,TS,get tier(){return TIER_INFO;},canvasHash,get fireLast(){return fireLast;},decoUndo,decoHist,saveSpin,dailyOrder,shelfItems,openPiece,putBack,get shelfOpen(){return shelfOpen;},get spinRec(){return spinRec;},wipSave,wipLoad,get wipLast(){return wipLast;},get wipOn(){return wipOn;},set wipOn(v){wipOn=v;}};
 window.__kiln={get pot(){return pot;},get stage(){return stage;},get fired(){return fired;},glazeSel,potType,measure,cam,setTool:t=>{tool=t;buildPanel();},
   setStage:s=>{stage=s;setStage();},setOrder:o=>{order=o;mode='studio';},ORDER_TEMPLATES,save,brush,hitPot,L,fire,openAt,raise,
-  get mode(){return mode;},set mode(v){mode=v;},setKiln:k=>kilnSel=k,dirty:()=>{dirtyGeom=dirtyTex=true;}};
+  get mode(){return mode;},set mode(v){mode=v;},potCutout,toKintsugi,setKiln:k=>kilnSel=k,dirty:()=>{dirtyGeom=dirtyTex=true;}};
 </script>
 </body>
 </html>

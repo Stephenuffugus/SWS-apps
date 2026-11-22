@@ -1,7 +1,7 @@
 /* KILN service worker (the Saccade pattern): offline once installed, and the page itself is network first so a fix
    never strands on a stale phone. Bump CACHE with every shipped change (and the build tag in index.html, which
    test/check.mjs holds equal to it) or nobody who already installed ever receives it. */
-var CACHE = 'kiln-v2';
+var CACHE = 'kiln-v3';
 var ASSETS = [
   './',
   'index.html',

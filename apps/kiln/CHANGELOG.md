@@ -1,5 +1,6 @@
 # KILN changelog
 
+- **kiln-v3** (22 Nov 2026) The result card gets "Break and mend it in KINTSUGI": the fired pot is pictured alone on a clear background (a handle turned to face the camera) and handed to the studio's kintsugi game next door, where it keeps its own shape, breaks along it and is mended with gold.
 - **v0.7** Repeat (symmetry) painting and stamps, decoration undo, daily special order, sell from the shelf, 5 more stamps, spin-video export, loading/WebGL failure messages, PWA packaging with vendored three.js.
 - **v0.6** View pad (tilt/turn/zoom with one thumb while the other works), hint bar instead of pop-ups, short tips, 4-step walkthrough with a pulsing tool.
 - **v0.5** Lids, teapot spout (teapot form + order), Save photo.
