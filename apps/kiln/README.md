@@ -29,6 +29,7 @@ Any static server works (ES modules need http, not `file://`):
 ## Test
     node apps/kiln/test/check.mjs            # seconds, no browser: parses, no outside URLs, tag equals CACHE, no dashes
     node apps/kiln/test/smoke.browser.mjs    # minutes: the whole pipeline in Chrome with WebGL, network blocked
+    node apps/kiln/test/trip.browser.mjs /tmp/trip bowl|mug|pierced|crust   # minutes: fire one, tap the KINTSUGI chip, land next door, drop it; shots in /tmp/trip
 
 Debug hooks: `window.__kiln`, `window.__kilnX`, and `window.__kilnSpeed = 15` to fast-forward firings.
 

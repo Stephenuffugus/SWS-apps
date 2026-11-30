@@ -69,6 +69,7 @@ h1{font-family:Fraunces,serif;font-weight:700;font-size:22px;letter-spacing:.14e
 #spinBtn .ic{width:20px;height:20px}
 #card .ln{display:flex;justify-content:space-between;opacity:.85}
 #card .min{font-size:11px;opacity:.6}
+#card .chip{min-height:48px}#card .kRow{padding:0 14px 12px}#card .chip.kin{box-shadow:inset 0 0 0 1px #d9b25a99}
 #hintBar{height:24px;flex:0 0 24px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font:500 12px Inter;color:#e9dccb;background:#1a1512;border-top:1px solid #2e2620;white-space:nowrap;overflow:hidden}
 #hintText{overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
 #hintStep{display:none;background:#d9773c;color:#fff;border-radius:10px;padding:1px 8px;font:700 10.5px Inter}
@@ -88,6 +89,7 @@ h1{font-family:Fraunces,serif;font-weight:700;font-size:22px;letter-spacing:.14e
 .row{display:flex;gap:6px;align-items:center}
 .scroll{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 .scroll.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.scroll.more:has(.done){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 130px),transparent calc(100% - 92px),#000 calc(100% - 90px));mask-image:linear-gradient(to right,#000 calc(100% - 130px),transparent calc(100% - 92px),#000 calc(100% - 90px))} /* the fade stops short of Done, which stays in reach */
 /* tablet, desktop and landscape: from 700 px wide the tools move to a side panel and the pot gets the rest */
 @media (min-width:700px){
   #app{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr)}
@@ -145,6 +147,12 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
 .tileBench .lbl{min-width:70px}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:inset -2px -3px 5px #0006}
 .tileBig{width:96px;height:96px;border-radius:10px;flex:0 0 96px;background:#15110e}.nbTile{width:42px;height:42px;border-radius:8px;justify-self:center;background:#15110e}
 .hring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid #f0c27a;background:radial-gradient(circle,#f0c27a 0 3px,transparent 4px);box-shadow:0 0 0 1px #0007;touch-action:none;display:none;z-index:2;cursor:grab}
+.hx{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid #f0c27a99;background:#1d1713e6;color:#f0c27a;display:none;align-items:center;justify-content:center;z-index:3;padding:0}
+.hx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.chip.done{position:sticky;right:0;box-shadow:0 0 0 6px #17120f,-16px 0 14px #17120f;background:#e07b3c;color:#fff;border-color:#e07b3c}
+.chip.sub{opacity:.85}
+#optRow.altBench{gap:4px;flex-wrap:nowrap}
+#optRow.altBench .chip{padding-left:7px;padding-right:7px;flex:1 1 auto;justify-content:center} /* the five Alter chips and Done fit a phone without scrolling */
 .hring.on{background:radial-gradient(circle,#fff 0 3px,transparent 4px);border-color:#fff}
 .kthumb{float:left;width:76px;height:76px;margin:0 12px 2px 0;border-radius:10px;background:#1d1713;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .kthumb img{width:100%;height:100%;object-fit:cover}.kdraw{width:52px;height:52px;fill:none;stroke:#c9b8a4;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -209,7 +217,7 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
   <p class="note" id="studioNote" style="margin-top:8px"></p>
   <p class="note" style="margin-top:auto">Throw, trim and decorate, bisque, glaze, then fire it electric, gas, wood or raku.<br>Pinch or scroll to zoom. Drag empty space to turn the pot.</p>
   <p class="foot">A game by <a href="../" id="studioLink">Sky Wolf Studio</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20KILN">Feedback</a></p>
-  <p class="buildtag" id="buildTag">kiln-v3</p>
+  <p class="buildtag" id="buildTag">kiln-v6</p>
 </div>
 <div class="overlay" id="board"><h2>Order board</h2><p class="note" id="boardNote"></p><div class="list" id="orders"></div>
   <div class="row" style="width:100%;max-width:440px"><button class="act" id="shopBtn">Supplies</button><button class="act" id="boardBack">Studio door</button></div></div>
@@ -310,6 +318,7 @@ const KITS={slip:{name:'Slip & sgraffito kit',desc:'Coloured slips, sgraffito sc
  kintsugi:{name:'Kintsugi kit',desc:'Mend cracks with gold. A broken pot becomes worth more.',cost:90}};
 
 const TOOLDEFS={
+ hands:{label:'Hands',kind:'throw',svg:'',tip:''}, // on the wheel a finger is a hand: not a tool to pick
  shape:{label:'Shape',kind:'throw',svg:'<path d="M6 20c0-6 6-6 6-12M18 20c0-6-6-6-6-12"/>',tip:'Drag on the clay to squeeze it in. Inside an opened pot, drag outward to belly it.'},
  open:{label:'Open',kind:'throw',svg:'<path d="M12 4v12M8 12l4 4 4-4"/><path d="M4 20h16"/>',tip:'Press down at the top centre to open the clay.'},
  raise:{label:'Pull',kind:'throw',svg:'<path d="M12 20V6M8 10l4-4 4 4"/>',tip:'Drag up to pull the walls taller. Drag down to compress.'},
@@ -332,7 +341,7 @@ const TOOLDEFS={
  glazebrush:{label:'Brush glaze',kind:'brush',svg:'<path d="M3 21l7-7M10 14l7-11 4 4-11 7"/>',tip:'Brush glaze 2 on by hand instead of dipping.'},
  enamel:{label:'Enamel',kind:'brush',kit:'enamel',svg:'<path d="M14 4l6 6-9 9H5v-6z"/><circle cx="18" cy="18" r="2"/>',tip:'Paint bright overglaze enamels on the fired glaze.'},
  luster:{label:'Luster',kind:'brush',kit:'luster',svg:'<path d="M12 3l2.5 6 6.5.5-5 4 1.5 6.5L12 16l-5.5 4L8 13.5l-5-4 6.5-.5z"/>',tip:'Paint real gold, platinum or pearl. Try the rim.'},
- alter:{label:'Alter',kind:'opt',svg:'<ellipse cx="12" cy="12" rx="9" ry="5"/>',tip:'Squeeze the round pot into an oval: dishes, bakers, vases.'},
+ alter:{label:'Alter',kind:'opt',svg:'<ellipse cx="12" cy="12" rx="9" ry="5"/>',tip:'Alter the leather hard wall by hand: press, push, oval.'},
  facet:{label:'Facet',kind:'opt',svg:'<path d="M12 3l8 5v8l-8 5-8-5V8z"/>',tip:'Cut flat facets around the wall with a wire.'},
  flute:{label:'Flute',kind:'opt',svg:'<path d="M6 4v16M10 4v16M14 4v16M18 4v16"/>',tip:'Carve vertical flutes all the way round.'},
  spout:{label:'Spout',kind:'tap',svg:'<path d="M4 14c4 0 6-6 10-6h6"/><path d="M4 18h16"/>',tip:'Tap the rim where you want a pouring lip. Use the slider to pull it further.'},
@@ -341,12 +350,12 @@ const TOOLDEFS={
  wipe:{label:'Wipe',kind:'brush',svg:'<rect x="4" y="8" width="16" height="9" rx="3"/>',tip:'Wipe off unfired enamel or luster.'}
 };
 const SHORT_TIPS={shape:'Drag the edge in · inside to belly out',open:'Press down at the top centre',raise:'Drag up to raise · down to squash',rib:'Drag along the wall to smooth',
- turn:'Drag to turn it · the pad tilts',trim:'Drag the edge to shave clay',foot:'Tap to add or remove a foot',handle:'Drag the rings to shape the handle',groove:'Tap the wall for a ring',carve:'Draw lines into the clay',
+ turn:'Drag to turn it · the pad tilts',handle:'Draw from the wall out and back',trim:'Drag the edge to shave clay',foot:'Tap to add or remove a foot',handle:'Drag the rings to shape the handle',groove:'Tap the wall for a ring',carve:'Draw lines into the clay',
  stamp:'Tap to press a stamp',mark:'Tap to press your mark',slip:'Brush slip · or Dip in slip',sgraffito:'Scratch through the slip',trail:'Draw raised slip lines',inlay:'Carve & fill with slip',
  underglaze:'Paint under the glaze',wax:'Paint where glaze shouldn’t go',sponge:'Wipe off paint & wax',glazebrush:'Paint on glaze 2',enamel:'Paint bright enamels',luster:'Paint gold · try the rim',
- alter:'Slide to make it oval',facet:'Pick a number of sides',flute:'Pick a number of flutes',spout:'Tap the rim for a lip',lid:'Pick a lid shape',tspout:'Attach · lid + handle = teapot',wipe:'Wipe off enamel & luster'};
+ alter:'Pick a tool, then touch the pot',facet:'Pick a number of sides',flute:'Pick a number of flutes',spout:'Tap the rim for a lip',lid:'Pick a lid shape',tspout:'Attach · lid + handle = teapot',wipe:'Wipe off enamel & luster'};
 for(const k in SHORT_TIPS)if(TOOLDEFS[k])TOOLDEFS[k].tip=SHORT_TIPS[k];
-const TOOLSETS={throw:['shape','open','raise','rib'],leather:['turn','trim','foot','handle','lid','tspout','spout','alter','facet','flute','groove','carve','stamp','mark','slip','sgraffito','trail','inlay'],
+const TOOLSETS={throw:['rib'],leather:['turn','trim','foot','handle','lid','tspout','spout','alter','facet','flute','groove','carve','stamp','mark','slip','sgraffito','trail','inlay'],
  bisque:['turn','underglaze','wax','sponge'],glaze:['turn','glazebrush','wax'],enamel:['turn','enamel','luster','wipe'],result:['turn']};
 
 const ORDER_TEMPLATES=[
@@ -520,7 +529,34 @@ if(uOn>0.5){float lag=heatLag(),T=clamp(1.0-uP*1.45+lag,0.0,1.0);
 `;
 function heatify(mat,lag){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uP:HEAT.uP,uOn:HEAT.uOn,uTime:HEAT.uTime,uLag:{value:lag}});
   sh.fragmentShader=sh.fragmentShader.replace('#include <uv_pars_fragment>','#include <uv_pars_fragment>\n'+HEAT_FN).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+HEAT_MAIN);};mat.customProgramCacheKey=()=>'heat'+lag;mat.needsUpdate=true;}
-heatify(potMat,-1);heatify(handleMat,0.02);heatify(lidMat,0.18);heatify(spoutMat,0.05);
+heatify(potMat,-1);heatify(handleMat,0.02);
+// M9.4 pierced holes: the pot's own surfaces (outer, inner, the joint skirts) let go of every fragment inside a hole, cut
+// straight through at the hole's angle and height (x the angle, y the height, z its size, negative for a leaf; w the radius it was cut at)
+const HOLES={uH:{value:Array.from({length:24},()=>new THREE.Vector4(0,-1e5,0,1))},uHN:{value:0}};
+{const prev=potMat.onBeforeCompile;potMat.onBeforeCompile=sh=>{prev(sh);sh.uniforms.uH=HOLES.uH;sh.uniforms.uHN=HOLES.uHN;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;uniform vec4 uH[24];uniform int uHN;')
+    .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nfor(int i=0;i<24;i++){if(i>=uHN)break;vec4 q=uH[i];float d=atan(vLp.x,vLp.z)-q.x;d-=6.2831853*floor(d/6.2831853+0.5);float dx=d*q.w,dy=vLp.y-q.y,s=abs(q.z);if(q.z>0.0){if(dx*dx+dy*dy<s*s)discard;}else{float u=dy/s;if(abs(u)<1.0&&abs(dx)<0.5*s*(1.0-u*u))discard;}}');};
+  potMat.customProgramCacheKey=()=>'heatpierce';potMat.needsUpdate=true;}
+function syncHoles(){const hs=(pot&&pot.alter&&pot.alter.holes)||[];HOLES.uHN.value=Math.min(24,hs.length);
+  hs.slice(0,24).forEach((h,i)=>{const y=h.t*pot.H;HOLES.uH.value[i].set(h.a,y,h.k==='leaf'?-h.r*1.6:h.r,Math.max(4,wallR(y,h.a)));});
+  holeTunnels(hs.slice(0,24));}
+// 9.7b each hole's tunnel: a thin strip of clay joining the outer wall to the inner round the hole's outline, so the
+// wall's thickness shows at a hole from any angle
+let holeMesh=null;const holeMat=new THREE.MeshStandardMaterial({color:0xc9a27e,roughness:.92,metalness:0,side:THREE.DoubleSide,envMapIntensity:.6});
+function riAtY(y,th){const row=clamp(y/pot.H*(N-1),0,N-1),i=Math.floor(row),j=Math.min(N-1,i+1),f=row-i,ri=pot.ri[i]*(1-f)+pot.ri[j]*f,t=row/(N-1);
+  if(pot.ri[i]<=0||pot.ri[j]<=0)return wallR(y,th)-(pot.wall0||8);return ri*modR(pot,t,th,'i',ri);}
+function holeTunnels(hs){
+  if(holeMesh){potGroup.remove(holeMesh);holeMesh.geometry.dispose();holeMesh=null;}if(!hs.length||!pot)return;
+  holeMat.clippingPlanes=potMat.clippingPlanes;
+  const cl=clayOf(pot),c=stage==='throw'?cl.wet:stage==='leather'?cl.leather:stage==='bisque'||stage==='glaze'?cl.bisque:cl.bare;holeMat.color.setRGB(c[0]/255*0.82,c[1]/255*0.82,c[2]/255*0.82,THREE.SRGBColorSpace); // a cut face sits a shade darker than the wall it cuts
+  const pos=[],idx=[],K=28;let base=0;
+  for(const h of hs){const y0=h.t*pot.H,Rref=Math.max(4,wallR(y0,h.a)),s=h.k==='leaf'?h.r*1.6:h.r;
+    for(let k=0;k<=K;k++){const ph=k/K*TAU,dx=(h.k==='leaf'?0.5*s*Math.sin(ph)*Math.abs(Math.sin(ph)):s*Math.sin(ph))*0.985,dy=s*Math.cos(ph)*0.985,th=h.a+dx/Rref,y=y0+dy;
+      const ro=wallR(y,th)+0.05,ri=riAtY(y,th)-0.05;pos.push(Math.sin(th)*ro,y,Math.cos(th)*ro,Math.sin(th)*ri,y,Math.cos(th)*ri);}
+    for(let k=0;k<K;k++){const a=base+k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}base+=(K+1)*2;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  holeMesh=new THREE.Mesh(g,holeMat);holeMesh.castShadow=false;potGroup.add(holeMesh);}heatify(lidMat,0.18);heatify(spoutMat,0.05);
 function bbJS(T){const st=[[0.15,[0.35,0.02,0]],[0.35,[0.9,0.12,0.02]],[0.6,[1,0.42,0.08]],[0.85,[1,0.75,0.35]],[1,[1,0.93,0.72]]];if(T<=0.15)return st[0][1].map(v=>v*T/0.15);
   for(let i=1;i<st.length;i++)if(T<=st[i][0]){const[a,ca]=st[i-1],[b,cb]=st[i],k=(T-a)/(b-a);return mix(ca,cb,k);}return st[4][1];}
 const heatT=(p,lag)=>clamp(1-p*1.45+lag,0,1);
@@ -560,14 +596,13 @@ let brush={sym:1,handle:'strap',size:3,color:{slip:SLIPS[0][1],underglaze:UNDERG
 let dirtyGeom=true, dirtyTex=true;
 
 const clayOf=p=>CLAYS[p.clay]||CLAYS.stoneware;
-function vol(p){let s=0;for(const x of p.r)s+=x*x;return s*p.H/N;}
-function conserve(){let s=0;for(const x of pot.r)s+=x*x;pot.H=clamp(pot.V*N/s,28,MAXH);}
+function vol(p){return clayVol(p);}
+function conserve(){if(pot.vk!=='clay'){pot.V=clayVol(pot);pot.vk='clay';}conserveClay(pot);} // the clay itself is kept: squeezed walls become height
 
 function newPot(clay,lb){
   clay=clay||pendingClay.clay;lb=lb||pendingClay.lb;
-  const s=Math.cbrt(lb/2),r=[],R0=58*s;
-  for(let i=0;i<N;i++){const t=i/(N-1);r.push(R0*Math.sqrt(1-0.75*t*t)+2);}
-  pot={r,H:118*s,V:0,open:0,wall:CLAYS[clay].minWall+10,ridges:new Array(N).fill(0).map(()=>Math.random()*.6),wobble:0,seed:(Math.random()*1e9)|0,
+  const lp=lump(lb),r=lp.r; // a lump the size a real ball of clay of this weight is, since the clay's volume is kept now
+  pot={r,H:lp.H,V:0,vk:'clay',ri:new Array(N).fill(0),wall0:CLAYS[clay].minWall+10,ridges:new Array(N).fill(0).map(()=>Math.random()*.6),wobble:0,seed:(Math.random()*1e9)|0,
        collapsed:false,danger:0,clay,lb,foot:false,handle:null,trimmed:0,used:new Set(),cracks:[],cracked:false,mended:false,enamelFired:false,
        alter:{oval:0,facets:0,facetDepth:0.6,flutes:0,fluteDepth:0.035,spout:null},lid:null,tspout:null};
   throwHist.length=0;while(decoHist.length){for(const[,c]of decoHist.pop().layers)canvasPool.push(c);}
@@ -575,7 +610,7 @@ function newPot(clay,lb){
   for(const k in L)cx2(L[k]).clearRect(0,0,TW,TH);
   wipFresh=true;wipDirty.clear();shelfOpen=null;
   makeBase();resetBump();
-  stage='throw';fired=null;cam.tYaw=0;cam.yaw=0;cam.tElev=0.16;spin=false;tool='shape';
+  stage='throw';fired=null;cam.tYaw=0;cam.yaw=0;cam.tElev=0.34;spin=false;tool='hands'; // high enough to see into the well
   dirtyGeom=dirtyTex=true;setStage();
 }
 function makeBase(){ // clay body speckle & grog, stored as an overlay
@@ -597,34 +632,154 @@ function drawRidges(){
 }
 
 // ====================== geometry ======================
+// ====================== the pot model (pure: no DOM, no three.js; test/hands.mjs extracts it) ======================
+// MODEL START
+// A pot is an outer radius r[j] and an inner radius ri[j] for every row j (0 the foot, N-1 the rim). ri[j] > 0 means
+// the row is hollow; the hollow rows run from the floor row to the rim. Saves from v1 and v2 (one `open` count and one
+// `wall` for the whole pot) are migrated to the same outline.
 function rAt(p,i){const r=p.r[clamp(i,0,N-1)];return(p.foot&&i<FOOT_ROWS)?r*(0.8+0.04*i):r;}
 function rowY(p,i){return i/(N-1)*p.H;}
+function isHollow(p,j){return p.ri[j]>0;}
+function wallAt(p,j){return p.ri[j]>0?p.r[j]-p.ri[j]:p.r[j];}
+function floorRow(p){for(let j=0;j<N;j++)if(p.ri[j]>0)return j;return N;}
+function hollowRows(p){return N-floorRow(p);}
+function isOpen(p){return floorRow(p)<N;}
+function thinnest(p){let m=Infinity;for(let j=floorRow(p);j<N;j++)m=Math.min(m,p.r[j]-p.ri[j]);return m===Infinity?null:m;}
+function curWall(p){return isOpen(p)?wallAt(p,N-1):p.wall0;} // the thickness newly opened rows take
+function outlineVol(p){let s=0;for(const x of p.r)s+=x*x;return s*p.H/N;}
+function clayVol(p){let s=0;for(let j=0;j<N;j++)s+=p.r[j]*p.r[j]-(p.ri[j]>0?p.ri[j]*p.ri[j]:0);return s*p.H/N;}
+function migratePot(p){
+  if(p.open!=null||!Array.isArray(p.ri)||p.ri.length!==N){const o=p.open|0,w=p.wall!=null?p.wall:(p.wall0||8);p.ri=p.r.map((r,j)=>o>0&&j>=N-o?Math.max(0.5,r-w):0);
+    p.wall0=w;delete p.vk;}
+  if(p.wall0==null)p.wall0=8;delete p.open;delete p.wall;return p;
+}
 function profilePoints(p){
-  const pts=[];const open=p.open>0,floorRow=open?Math.max(2,N-p.open):N-1,floorY=open?rowY(p,floorRow):p.H+1;
+  const pts=[],fr=floorRow(p),open=fr<N,floorY=open?rowY(p,fr):p.H+1;
   pts.push([0,0.01,0,0,'c']);
   for(let i=0;i<N;i++)pts.push([rAt(p,i),rowY(p,i),V_OUT*i/(N-1),i/(N-1),'o']);
-  const rt=rAt(p,N-1),capY=p.H+Math.min(6,rt*0.08);
-  pts.push(open?[Math.max(1,rt-p.wall*0.5),p.H+p.wall*0.22,(V_OUT+V_RIM)/2,1,'r']:[rt*0.55,capY,(V_OUT+V_RIM)/2,1,'r']);
+  const rt=rAt(p,N-1),capY=p.H+Math.min(6,rt*0.08),wt=wallAt(p,N-1);
+  pts.push(open?[Math.max(1,rt-wt*0.5),p.H+wt*0.22,(V_OUT+V_RIM)/2,1,'r']:[rt*0.55,capY,(V_OUT+V_RIM)/2,1,'r']);
   for(let j=0;j<N;j++){const i=N-1-j,v=V_RIM+(1-V_RIM)*j/(N-1);
-    if(open&&i>=floorRow)pts.push([Math.max(0.5,rAt(p,i)-p.wall),rowY(p,i),v,i/(N-1),'i']);
+    if(open&&i>=fr)pts.push([Math.max(0.5,p.ri[i]),rowY(p,i),v,i/(N-1),'i']);
     else pts.push([0,open?floorY:capY,v,0,'c']);}
   pts.push([0,open?floorY:capY,1,0,'c']);
   return pts;
 }
+function measure(p){let maxr=0,mi=0;for(let i=0;i<N;i++)if(p.r[i]>maxr){maxr=p.r[i];mi=i;}const ov=1+Math.abs(p.alter?p.alter.oval:0);return{h:p.H*CM,w:maxr*2*CM*ov,top:p.r[N-1]*2*CM,base:p.r[0]*2*CM,bellyAt:mi/N,ratio:p.H/(maxr*2)};}
+function potType(p){
+  const m=measure(p),top=p.r[N-1],mid=Math.max(...p.r),base=p.r[0];
+  if(!isOpen(p)||(hollowRows(p)<N*0.25&&m.ratio>0.6))return'paperweight';
+  if(p.handle&&p.tspout&&p.lid)return'teapot';
+  if(m.ratio<0.3)return'plate';
+  if(m.ratio<0.75)return top>base*1.15?'bowl':'dish';
+  if(top<mid*0.6&&m.bellyAt<0.75)return p.handle?'jug':(m.ratio>1.7?'bottle':'jar');
+  if(p.handle)return m.h>15?'jug':'mug';
+  if(m.ratio>1.5)return top>mid*0.8?'vase':'bottle';
+  if(m.ratio<1.6)return'cup';
+  return'vessel';
+}
+function stabilityOf(p,minWall){let avg=0;for(const x of p.r)avg+=x;avg/=N;const flare=Math.max(0,(p.r[N-1]-p.r[0])/Math.max(10,p.r[0]));const thin=isOpen(p)?Math.max(0,(minWall+3-thinnest(p))/9):0;return(p.H/(avg*2))*0.08+flare*0.3+thin*0.4;}
+// ---- hands: contact, not attraction ----
+// A finger is a round tool the size of a fingertip (radius fr, in the pot's units) at (x, y): x its distance from the
+// axis, y its height. Where it lands decides its side for the whole stroke. It can only push the surface it is on,
+// only where its edge overlaps the clay, only as far as the overlap, at a rate that grows with the overlap, the speed
+// it comes in at and the wheel, with a cap. Nothing moves toward a finger that is not touching it.
+const HANDS={fr:6,k:5,cap:36,vref:60,minNeck:3,minFloor:7,lift:0.6};
+function fingerOverlap(p,f,fr){ // how far a fingertip at f reaches into the clay (0: not touching)
+  let best=0;for(let j=0;j<N;j++){const dy=rowY(p,j)-f.y;if(Math.abs(dy)>=fr)continue;const hw=Math.sqrt(fr*fr-dy*dy);best=Math.max(best,p.r[j]-(f.x-hw));}
+  if(f.y-fr<p.H&&f.y+fr>p.H&&f.x<p.r[N-1])best=Math.max(best,p.H-(f.y-fr));return Math.max(0,best);}
+function fingerSide(p,f,fr){
+  if(f.y>=p.H)return f.x<(isOpen(p)?Math.max(p.ri[N-1],fr):p.r[N-1]*0.8)?'above':'out';
+  if(f.y<0)return'out';
+  const j=clamp(Math.round(f.y/p.H*(N-1)),0,N-1),r=rAt(p,j),ri=p.ri[j];
+  if(f.x>=r)return'out';
+  if(ri>0&&f.x<=ri)return'in';
+  if(ri>0)return(r-f.x)<=(f.x-ri)?'out':'in';
+  return(p.H-f.y)<(r-f.x)?'above':'out'; // on solid clay: the nearest surface, the top or the side
+}
+function handsStep(p,fs,dt,o){
+  const fr=o.fr,minW=o.minWall,cap=o.cap*dt*(o.soft||1);let moved=0;
+  const pair=fs.length===2&&fs[0].side!==fs[1].side&&(fs[0].side==='out'||fs[1].side==='out')&&(fs[0].side==='in'||fs[1].side==='in')&&Math.abs(fs[0].y-fs[1].y)<fr*2;
+  const give=(ov,vin)=>Math.min(ov,cap,ov*o.k*dt*(0.35+Math.min(1.6,Math.max(0,vin)/o.vref))*(0.5+0.5*o.wheel)*(o.soft||1));
+  for(const f of fs){
+    const j0=Math.max(0,Math.floor((f.y-fr)/p.H*(N-1))),j1=Math.min(N-1,Math.ceil((f.y+fr)/p.H*(N-1)));
+    if((f.side==='in'||f.side==='above')&&isOpen(p)&&f.y<p.H){ // at the floor the fingertip carries it: out to the wall and down to the minimum, meeting the wall in a curve
+      const fr0=floorRow(p),fyF=rowY(p,fr0);
+      if(f.y-fr<=fyF+fr*0.5){const fb=Math.max(f.y-fr*0.7,o.minFloor),R=fr,wallRef=Math.max(minW,wallAt(p,Math.min(N-1,fr0+Math.ceil(R/p.H*(N-1)))));
+        for(let j=0;j<N;j++){const y=rowY(p,j);if(y<fb)continue;const dd0=y-fb;if(dd0>R*1.2)break;
+          const tx=Math.max(f.x+fr*0.9,p.ri[j]),k=Math.min(1,dd0/R),t=Math.max(0.6,tx-R+Math.sqrt(Math.max(0,R*R-(R-R*k)*(R-R*k))));
+          if(t>p.ri[j]){const dd=give(t-p.ri[j],Math.max(f.vx||0,-(f.vy||0))+10);p.ri[j]+=dd;if(p.r[j]<p.ri[j]+wallRef)p.r[j]=Math.min(MAXR,p.ri[j]+wallRef);moved+=dd;}}} /* the wall at the floor goes out with it */
+    }
+    if(f.side==='above'){ // the well follows the fingertip down, keeping a floor; moving out widens it
+      const fb=Math.max(f.y-fr*0.7,o.minFloor),vin=-(f.vy||0);
+      for(let j=N-1;j>=0;j--){const y=rowY(p,j);if(y<fb)break;const dy=y-f.y,hw=Math.abs(dy)<fr?Math.sqrt(fr*fr-dy*dy):(dy>0?fr*0.6:0);if(!hw)continue;
+        const room=p.r[j]-Math.max(minW*1.6,p.r[j]*0.3);if(room<=0.6)continue; /* opening leaves a thick wall to pull from */const tw=Math.min(f.x+hw,room),ov=tw-p.ri[j];if(ov<=0)continue;
+        const d=give(ov,vin+20);p.ri[j]=Math.max(p.ri[j]+d,0.6);moved+=d;}
+      continue;}
+    for(let j=j0;j<=j1;j++){const dy=rowY(p,j)-f.y;if(Math.abs(dy)>=fr)continue;const hw=Math.sqrt(fr*fr-dy*dy),hol=p.ri[j]>0;
+      if(f.side==='out'){const ov=p.r[j]-(f.x-hw);if(ov<=0)continue;const d=give(ov,-(f.vx||0));
+        if(!hol){p.r[j]=Math.max(4,p.r[j]-d);moved+=d;continue;}
+        const inner=pair?0:(f.vy>2?d*(1-o.lift):d); // sliding up the outside thins the wall a little: the clay climbs
+        p.r[j]-=d;p.ri[j]=Math.max(o.minNeck,p.ri[j]-inner);if(p.r[j]<p.ri[j]+minW)p.r[j]=p.ri[j]+minW;moved+=d;}
+      else if(f.side==='in'&&hol){const ov=(f.x+hw)-p.ri[j];if(ov<=0)continue;const d=give(ov,f.vx||0);
+        p.ri[j]+=d;if(!pair)p.r[j]=Math.min(MAXR,p.r[j]+d);if(p.ri[j]>p.r[j]-minW)p.ri[j]=p.r[j]-minW;moved+=d;}}
+  }
+  return moved;
+}
+function conserveClay(p){let s=0;for(let j=0;j<N;j++)s+=p.r[j]*p.r[j]-(p.ri[j]>0?p.ri[j]*p.ri[j]:0);p.H=clamp(p.V*N/Math.max(1,s),28,MAXH);}
+function lump(lb){const s=Math.cbrt(lb/2),R0=36*s,r=[];for(let i=0;i<N;i++){const t=i/(N-1);r.push(R0*Math.sqrt(1-0.75*t*t)+2);}const p={r,H:72*s,ri:new Array(N).fill(0),wall0:16};p.V=clayVol(p);return p;}
+// M9 the altered wall: a low resolution in and out field over angle and height (FA by FH), each value a fraction of the
+// outer radius at that height. The inner wall moves with the outer by the same distance, so the wall keeps its thickness,
+// and every row of the field sums to nothing, so clay a press moves goes round the pot and the clay's volume holds.
+// A pot never pressed has no field at all, and is the pot it was.
+const FA=64,FH=32;
+function fieldAt(p,t,th){const f=p.alter&&p.alter.field;if(!f)return 0;const a=((th/TAU)%1+1)%1*FA,h=clamp(t,0,1)*(FH-1),i0=Math.floor(a)%FA,i1=(i0+1)%FA,j0=Math.min(FH-2,Math.floor(h)),fa=a-Math.floor(a),fh=clamp(h-j0,0,1);
+  const s=x=>x*x*(3-2*x),wa=s(fa),wh=s(fh);
+  return((f[j0*FA+i0]*(1-wa)+f[j0*FA+i1]*wa)*(1-wh)+(f[(j0+1)*FA+i0]*(1-wa)+f[(j0+1)*FA+i1]*wa)*wh)*Math.min(1,t*8);}
+function fieldNorm(p,f,keep){
+  for(let j=0;j<FH;j++){let lo=0.3;const i0=Math.max(0,Math.round((j-1)/(FH-1)*(N-1))),i1=Math.min(N-1,Math.round((j+1)/(FH-1)*(N-1)));
+    for(let i=i0;i<=i1;i++)if(p.ri[i]>0)lo=Math.min(lo,0.85*p.ri[i]/Math.max(1,p.r[i]));
+    for(let pass=0;pass<4;pass++){let m=0;if(!keep){for(let a=0;a<FA;a++)m+=f[j*FA+a];m/=FA;}for(let a=0;a<FA;a++)f[j*FA+a]=clamp(f[j*FA+a]-m,-lo,0.3);}}
+  return f.map(v=>Math.round(v*1e5)/1e5);
+}
+function fieldPaddle(p,th,t0,t1,k,base){ // a flat paddle at angle th over heights t0..t1: the wall no further out than k of where it was
+  if(!(k<1))return p;const a=p.alter||(p.alter={}),f=(base||a.field||new Array(FA*FH).fill(0)).slice(),lo=Math.min(t0,t1),hi=Math.max(t0,t1);
+  for(let j=0;j<FH;j++){const t=j/(FH-1),e=(t<lo?lo-t:t>hi?t-hi:0)*(FH-1);if(e>=3)continue;const s=0.5+0.5*Math.cos(Math.PI*e/3);
+    for(let i=0;i<FA;i++){let d=i/FA*TAU-th;d-=Math.round(d/TAU)*TAU;if(Math.abs(d)>=1.4)continue;const cap=k/Math.cos(d)-1,v=f[j*FA+i];if(cap<v)f[j*FA+i]=v+(cap-v)*s;}}
+  a.field=fieldNorm(p,f,true);return p; // a paddle compacts: the flats come in and the corners stay where they were
+}
+function fieldPress(p,th,t,amt,rad,base){ // a fingertip (rad) at angle th, height t: amt is out (+) or in (-)
+  if(!amt)return p;const a=p.alter||(p.alter={}),f=(base||a.field||new Array(FA*FH).fill(0)).slice();
+  const r=Math.max(4,p.r[clamp(Math.round(t*(N-1)),0,N-1)]),sa=Math.max(0.6,rad/r/TAU*FA),sh=Math.max(0.6,rad/p.H*(FH-1)),a0=((th/TAU)%1+1)%1*FA,h0=clamp(t,0,1)*(FH-1);
+  for(let j=0;j<FH;j++){const dh=(j-h0)/sh;if(dh*dh>12)continue;for(let i=0;i<FA;i++){let da=i-a0;da-=Math.round(da/FA)*FA;da/=sa;const w=Math.exp(-(da*da+dh*dh)/2);if(w>1e-3)f[j*FA+i]+=amt*w;}}
+  a.field=fieldNorm(p,f);return p;
+}
+// MODEL END
 function angDiff(a,b){let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d;}
 // radius multiplier for altered (non-round) forms; th uses the mesh convention x=r·sinθ, z=r·cosθ
-function modR(p,t,th,kind){
+function modR(p,t,th,kind,r){
   const a=p.alter;if(!a||kind==='c')return 1;let m=1;
   if(a.oval)m*=1+a.oval*Math.cos(2*th)*Math.min(1,0.3+t*1.2);
   if(a.facets&&kind!=='i'){const n=a.facets,seg=TAU/n,loc=((th%seg)+seg)%seg-seg/2,poly=Math.cos(Math.PI/n)/Math.cos(loc);m*=1-(1-poly)*a.facetDepth*Math.min(1,t*5)*(kind==='r'?0.6:1);}
   if(a.flutes&&kind==='o'){m*=1-a.fluteDepth*Math.pow(Math.max(0,Math.cos(a.flutes*th)),6)*Math.min(1,t*6)*Math.min(1,(1-t)*12);}
   if(a.spout){const d=angDiff(th,a.spout.ang),tt=clamp((t-0.8)/0.2,0,1);m*=1+a.spout.amt*Math.exp(-(d*d)/0.08)*tt*tt;}
+  if(a.rim&&a.rim.amt){const q=a.rim,tt=clamp((t-0.8)/0.2,0,1);
+    if(q.k==='flare')m*=1+q.amt*0.24*tt*tt;
+    else if(q.k==='wave'){const R0=rAtF(p,clamp(t,0,1)*(N-1));m+=q.amt*0.07*R0*Math.sin(q.n*th)*tt*tt*tt/Math.max(0.5,r==null?R0:r);} // the same distance on both faces, so the crest keeps the wall's thickness
+    else if(q.k==='roll'){const b=Math.exp(-Math.pow((t-0.975)/0.03,2));m*=kind==='i'?1-q.amt*0.03*b:kind==='r'?1+q.amt*0.06:1+q.amt*0.075*b;}} // a rolled rim: a bead, fuller outside than in
+  if(a.field){const F=fieldAt(p,t,th);if(F){const R0=rAtF(p,clamp(t,0,1)*(N-1));m+=F*R0/Math.max(0.5,r==null?R0:r);}} // the same distance on both faces of the wall
   return m;
 }
-function spoutLift(p,t,th,kind){const a=p.alter;if(!a||!a.spout||kind==='c')return 0;const d=angDiff(th,a.spout.ang),tt=clamp((t-0.8)/0.2,0,1);return a.spout.amt*28*Math.exp(-(d*d)/0.05)*tt*tt*tt;}
+function spoutLift(p,t,th,kind){const a=p.alter;if(!a||kind==='c')return 0;let y=0;
+  if(a.spout){const d=angDiff(th,a.spout.ang),tt=clamp((t-0.8)/0.2,0,1);y+=a.spout.amt*28*Math.exp(-(d*d)/0.05)*tt*tt*tt;}
+  if(a.rim&&a.rim.amt){const q=a.rim,tt=clamp((t-0.8)/0.2,0,1);
+    if(q.k==='wave')y+=q.amt*1.8*Math.sin(q.n*th)*tt*tt*tt; // pie crust: the rim rises and dips as well as going in and out
+    else if(q.k==='split'){let s=0;for(let c=0;c<q.n;c++){const d=angDiff(th,c/q.n*TAU+0.35);s=Math.max(s,Math.max(0,1-Math.abs(d)/0.075));}y-=q.amt*p.H*0.15*s*s*Math.max(0,(t-0.8)/0.2);}
+    else if(q.k==='roll'&&kind==='r')y-=q.amt*1.5;}
+  return y;}
 function updateGeometry(){
   const pts=profilePoints(pot);
-  for(let k=0;k<M;k++){const[r,y,v,t,kind]=pts[k];for(let s=0;s<=SEG;s++){const th=s/SEG*TAU,o=(k*(SEG+1)+s),rr=r*modR(pot,t,th,kind),yy=y+spoutLift(pot,t,th,kind);
+  for(let k=0;k<M;k++){const[r,y,v,t,kind]=pts[k];for(let s=0;s<=SEG;s++){const th=s/SEG*TAU,o=(k*(SEG+1)+s),rr=r*modR(pot,t,th,kind,r),yy=y+spoutLift(pot,t,th,kind);
     posArr[o*3]=rr*Math.sin(th);posArr[o*3+1]=yy;posArr[o*3+2]=rr*Math.cos(th);uvArr[o*2]=s/SEG;uvArr[o*2+1]=v;}}
   potGeo.attributes.position.needsUpdate=true;potGeo.attributes.uv.needsUpdate=true;
   potGeo.computeVertexNormals();
@@ -633,121 +788,279 @@ function updateGeometry(){
   potGeo.attributes.normal.needsUpdate=true;potGeo.computeBoundingSphere();
   let mr=0;for(const r of pot.r)mr=Math.max(mr,r);mr*=1+Math.abs(pot.alter?pot.alter.oval:0);
   shadow.scale.set(mr*3,mr*3,1);
-  updateHandle();updateExtras();
+  updateHandle();updateExtras();syncHoles();
 }
-function disposeHandle(){if(!handleMesh)return;potGroup.remove(handleMesh);handleMesh.traverse(o=>{if(o.geometry)o.geometry.dispose();});handleMesh=null;}
-// ---- the handle: a pulled strap swept along an ear shaped curve, wearing the pot's own surface ----
-// Section: a flattened oval about 2.2 times as wide as it is thick with a shallow thumb groove down the outer face;
-// thickest where it leaves the pot at the top, 0.72 of that at the bottom. The curve springs up and out from the top
-// joint, is fullest at h.peak (about a third of the way down) and falls in. Each end flares to about 1.5 times its
-// width over its last eighth and sinks into the wall, with a small thumb pad at the lower joint. Loop, Twist and Ears
-// come from the same builder.
+// ---- handles: a spine you draw, a section you sculpt, a surface it wears ----
+// A handle is a spine of control points pts[i] = [y, out] (height in the pot's units, distance out from the wall at
+// that height), each with its own thickness factor t, width to thickness ratio w, twist tw and thumb groove gr. Both
+// ends are joints on the wall (out 0); a handle drawn to end in the air (one) is a lug or a knob with one joint. It
+// sits at angle theta round the pot. The default handle (M6's ear) is just one spine; Loop, Twist and Ears are
+// sections and pairs of the same builder. Old saves (a, b, bulge, peak) are turned into spines when first built.
 function rAtF(p,row){const i=clamp(Math.floor(row),0,N-1),j=Math.min(N-1,i+1),f=clamp(row-i,0,1);return rAt(p,i)*(1-f)+rAt(p,j)*f;}
-function handleThick(){return Math.max(6,Math.min(13,pot.H*0.085));} // a pulled mug handle is about a thumb wide; 6 % read as a wire
-function strapGeo(h,o){
-  const S=o.segs,R=o.radial,side=o.side,th0=o.th,peak=clamp(h.peak||0.33,0.12,0.8),P=[],rowsV=[];
-  for(let k=0;k<=S;k++){const t=k/S,row=h.a+(h.b-h.a)*t,tt=row/(N-1),g=t<peak?0.5*t/peak:0.5+0.5*(t-peak)/(1-peak),out=o.bulge*Math.pow(Math.sin(Math.PI*g),0.7);
-    const wall=rAtF(pot,row)*modR(pot,tt,side>0?Math.PI/2:-Math.PI/2,'o'),lift=o.bulge*0.2*Math.sin(Math.PI*Math.min(1,g*1.4))*(1-t);
-    const y=rowY(pot,row)+lift;P.push(new THREE.Vector3(side*(wall-th0*0.7+out),y,o.zoff?o.zoff(t):0)); /* the joint's centre sits a thickness inside the wall */rowsV.push(clamp(y/pot.H,0,1));}
-  // both ends carry on into the wall, so the joint is the strap sinking into clay, never an open edge
-  // continuing each end's own direction (a fixed inward step kinked the lower end into a twisted sheet)
-  // straight into the wall, square to it: the root is buried, never a cut end standing off the clay
-  const inA=P[0].clone().add(new THREE.Vector3(-side*th0*3.2,0,0)),inB=P[S].clone().add(new THREE.Vector3(-side*th0*3.2,0,0));P.unshift(inA);P.push(inB);
-  const pos=[],uv=[],idx=[],T=new THREE.Vector3(),Nn=new THREE.Vector3();
-  const S2=S+2;
-  for(let k=0;k<=S2;k++){const t=clamp((k-1)/S,0,1);T.subVectors(P[Math.min(S2,k+1)],P[Math.max(0,k-1)]).normalize();Nn.set(-T.y*side,T.x*side,0).normalize();
-    const e=Math.min(t,1-t)*8,ends=1-(e>=1?1:e*e*(3-2*e));
-    // a modest swell where it meets the wall (a wide flare left thin blades lying on the curved wall), tapering away
-    // inside the wall on the two hidden end rings; the thumb pad is a soft swell, not a ridge (a sharp one caught the light as a pale lump)
-    const hidden=k===0||k===S2?0.9:1;
-    // at the wall the strap gathers into a thicker, narrower root, the way a pulled handle is smoothed on: its wide edges
-    // would otherwise lie on the curved wall as thin blades
-    let th=th0*(1-0.28*t)*(1+0.45*ends*ends)*hidden,w=(o.round?th:th*2.2)*(1+0.3*ends*ends)*(hidden<1?0.8:1);
-    const pad=o.round?0:0.15*th0*Math.exp(-Math.pow((t-0.86)/0.07,2));
-    for(let j=0;j<=R;j++){const f=j/R*TAU,c=Math.cos(f),sn=Math.sin(f);let rad=th/2*c;
-      if(!o.round&&c>0){rad*=1-0.3*Math.exp(-Math.pow(sn/0.3,2));rad+=pad*c;}
-      pos.push(P[k].x+Nn.x*rad,P[k].y+Nn.y*rad,P[k].z+w/2*sn);uv.push(j/R,t);}}
-  // winding follows the side: with it backwards on the +x handle every face was turned inside out, so the strap showed
-  // its inner surface (a wire, thin bright sheets at the joints), which is what read as "not the same quality"
-  for(let k=0;k<S2;k++)for(let j=0;j<R;j++){const a2=k*(R+1)+j,b2=a2+R+1;if(side>0)idx.push(a2,a2+1,b2,b2,a2+1,b2+1);else idx.push(a2,b2,a2+1,b2,b2+1,a2+1);}
+function handleThick(){return Math.max(6,Math.min(13,pot.H*0.085));} // a pulled mug handle is about a thumb wide
+const HN=12;
+function wallR(y,theta){const row=clamp(y/pot.H*(N-1),0,N-1);return rAtF(pot,row)*modR(pot,row/(N-1),theta,'o');}
+function spineFromEar(a,b,bulge,peak,style){ // M6's ear, as a spine
+  const pts=[],t=[],w=[],tw=[],gr=[],round=style==='loop'||style==='twist',bl=style==='lugs'?Math.min(18,bulge):style==='loop'?bulge*1.25:bulge;peak=clamp(peak||0.33,0.12,0.8);
+  for(let i=0;i<HN;i++){const s=i/(HN-1),row=a+(b-a)*s,g=s<peak?0.5*s/peak:0.5+0.5*(s-peak)/(1-peak),out=(i===0||i===HN-1)?0:bl*Math.pow(Math.sin(Math.PI*g),0.7),lift=bl*0.2*Math.sin(Math.PI*Math.min(1,g*1.4))*(1-s);
+    pts.push([rowY(pot,row)+lift,out]);t.push((style==='twist'?0.62:style==='loop'?1.15:style==='lugs'?0.9:1)*(1-0.28*s));w.push(round?1:2.2);tw.push(0);gr.push(round?0:0.3);}
+  return{pts,t,w,tw,gr};
+}
+function ensureSpine(h){
+  if(!h.pts){const sp=spineFromEar(h.a,h.b,h.bulge,h.peak,h.style||'strap');Object.assign(h,sp,{v:2});}
+  if(h.theta==null)h.theta=Math.PI/2;if(h.size==null)h.size=1;if(!h.marks)h.marks=[];if(!h._seed)h._seed=(Math.random()*1e9)|0;
+  syncHandle(h);return h;
+}
+function syncHandle(h){ // the fields the rings, the score and the fit read
+  const n=h.pts.length;let mi=0;for(let i=1;i<n;i++)if(h.pts[i][1]>h.pts[mi][1])mi=i;
+  h.a=clamp(Math.round(h.pts[0][0]/pot.H*(N-1)),0,N-1);h.b=clamp(Math.round(h.pts[n-1][0]/pot.H*(N-1)),0,N-1);h.bulge=h.pts[mi][1];h.peak=mi/(n-1);
+}
+function allHandles(){return[pot.handle,...(pot.handles2||[])].filter(Boolean);}
+function catmull(a,b,c,d,u){const u2=u*u,u3=u2*u;return 0.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);}
+function sampleSpine(h,S){ // S+1 samples along the spine: y, out, t, w, tw, gr
+  const n=h.pts.length,out=[],at=(arr,i)=>arr[clamp(i,0,n-1)];
+  for(let k=0;k<=S;k++){const q=k/S*(n-1),i=Math.min(n-2,Math.floor(q)),u=q-i,f=(sel)=>catmull(sel(i-1),sel(i),sel(i+1),sel(i+2),u),lin=(arr)=>at(arr,i)*(1-u)+at(arr,i+1)*u;
+    out.push({y:f(j=>at(h.pts,j)[0]),out:Math.max(-2,f(j=>at(h.pts,j)[1])),t:lin(h.t),w:lin(h.w),tw:lin(h.tw),gr:lin(h.gr),s:k/S});}
+  return out;
+}
+
+// the joint, smeared: a small skirt on the pot's own outer surface round the strap's footprint, its height falling from
+// the strap's surface to nothing at its edge on a smoothstep, shaded from that height and wearing the wall's own colour,
+// bump and gloss (it uses the pot's material and the pot's UVs), so the crease disappears under clay
+function jointSkirt(y0,theta,w,th,down){
+  // 9.7a: the skirt only ever falls. Inside the strap's footprint it is hidden at the strap's own height; outside it
+  // falls on a cubic that meets the wall with no slope, and ends a hair inside the wall, so there is no lip, no ring and
+  // no edge. It reaches further along the handle's own direction (up the wall above the top joint, down below the lower
+  // one for the thumb pull) than across it.
+  const NU=22,NV=26,pos=[],uv=[],idx=[],fw=w/2,fh=th*0.5,A=fw+w*0.55,Up=down?th*0.9:th*1.3,Dn=down?th*2.6:th*0.8,h0=th*0.36,Rw0=Math.max(4,wallR(y0,theta));
+  for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const x=(i/NU*2-1)*A,yv=j/NV,y=yv<0.5?-Dn*(1-yv*2):Up*(yv*2-1);
+    const r=Math.hypot(x/fw,y/fh),rp=Math.hypot(x/A,y/(y>0?Up:Dn));let hgt;
+    if(r<=1)hgt=h0;else{const rf=rp/r,s=clamp((rp-rf)/Math.max(1e-3,1-rf),0,1);hgt=h0*Math.pow(1-s,3)-0.06*s;}
+    const phi=theta+x/Rw0,yy=clamp(y0+y,0,pot.H),R=wallR(yy,phi)+hgt;pos.push(Math.sin(phi)*R,yy,Math.cos(phi)*R);uv.push(((phi/TAU)%1+1)%1,V_OUT*yy/pot.H);}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a2=j*(NU+1)+i,b2=a2+NU+1;idx.push(a2,a2+1,b2,b2,a2+1,b2+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const n=g.attributes.normal.array,c=(NV>>1)*(NU+1)+(NU>>1);if(n[c*3]*Math.sin(theta)+n[c*3+2]*Math.cos(theta)<0){const ix=g.index.array;for(let q=0;q<ix.length;q+=3){const t=ix[q+1];ix[q+1]=ix[q+2];ix[q+2]=t;}g.computeVertexNormals();}
+  return g;
+}
+function strapGeo(h,o){
+  const S=o.segs,R=o.radial,th0=o.th,theta=o.theta,er=new THREE.Vector3(Math.sin(theta),0,Math.cos(theta)),et=new THREE.Vector3(Math.cos(theta),0,-Math.sin(theta));
+  const smp=sampleSpine(h,S),one=!!h.one,rowsV=[];
+  const P=smp.map(q=>{const R0=wallR(q.y,theta)-th0*0.7+q.out;rowsV.push(clamp(q.y/pot.H,0,1));return er.clone().multiplyScalar(R0).add(new THREE.Vector3(0,q.y,0)).addScaledVector(et,o.zoff?o.zoff(q.s):0);});
+  const K=P.length-1,rings=[],T=new THREE.Vector3(),Nn=new THREE.Vector3(),B=et.clone();
+  const ringAt=(k,scale,onWall)=>{const q=smp[k],s=q.s;T.subVectors(P[Math.min(K,k+1)],P[Math.max(0,k-1)]).normalize();
+    const tr=T.dot(er),ty=T.y;Nn.copy(er).multiplyScalar(-ty).add(new THREE.Vector3(0,tr,0)).normalize();
+    const e=Math.min(s,one?1:1-s)*8,ends=1-(e>=1?1:e*e*(3-2*e)),knob=one&&s>0.9?Math.sqrt(Math.max(0,1-Math.pow((s-0.9)/0.1,2))):1;
+    const th=th0*q.t*(1+0.25*ends*ends)*Math.max(0.15,knob)*scale,w=th0*q.t*q.w*(1+0.2*ends*ends)*Math.max(0.15,knob)*scale;
+    const pad=q.w>1.5&&!onWall?0.15*th0*Math.exp(-Math.pow((s-0.86)/0.07,2)):0,vs=[],ns=[];
+    for(let j=0;j<=R;j++){const f=j/R*TAU+q.tw,c=Math.cos(f),sn=Math.sin(f);let rad=th/2*c;
+      if(c>0&&!onWall){rad*=1-q.gr*Math.exp(-Math.pow(sn/0.3,2));rad+=pad*c;}
+      /* a mark bites the clay: near an edge it takes a real notch out of the outline, on a face a shallow dent; hard edged */
+      let bite=0;if(!onWall)for(const m of h.marks||[]){const rs=m.s||1,du=Math.abs(((j/R-m.u)%1+1.5)%1-0.5)/(0.14*rs),dv=(s-m.v)/(0.035*rs),d2=du*du+dv*dv;if(d2<1)bite=Math.max(bite,(0.06+0.2*Math.pow(Math.abs(sn),3))*(1-Math.pow(d2,4)));}
+      const v=P[k].clone().addScaledVector(Nn,rad*(1-bite)).addScaledVector(B,w/2*sn*(1-bite));
+      if(onWall){const phi=Math.atan2(v.x,v.z),Rw=wallR(v.y,phi)-0.15;v.set(Math.sin(phi)*Rw,v.y,Math.cos(phi)*Rw);ns.push(new THREE.Vector3(Math.sin(phi),0,Math.cos(phi)));}
+      vs.push(v);}
+    return{vs,ns:onWall?ns:null,s};};
+  // the joints: the strap runs on into the wall by the wall's thickness, so no end face is ever outside the pot (the skirt covers the join)
+  for(let k=0;k<=K;k++)rings.push(ringAt(k,1,false));
+  {const wt=(y)=>wallAt(pot,clamp(Math.round(y/pot.H*(N-1)),0,N-1))+th0*0.6;const a0=P[0].clone().addScaledVector(er,-wt(smp[0].y));rings.unshift({vs:rings[0].vs.map(v=>v.clone().sub(P[0]).multiplyScalar(0.85).add(a0)),ns:null,s:0});
+    if(!one){const a1=P[K].clone().addScaledVector(er,-wt(smp[K].y));const last=rings[rings.length-1];rings.push({vs:last.vs.map(v=>v.clone().sub(P[K]).multiplyScalar(0.85).add(a1)),ns:null,s:1});}}
+  const pos=[],uv=[];for(const rg of rings)rg.vs.forEach((v,j)=>{pos.push(v.x,v.y,v.z);uv.push(j/R,rg.s);});
+  const idx=[],M=rings.length-1,mid=M>>1,va=rings[mid].vs[0],vb=rings[mid+1].vs[0],vc=rings[mid].vs[1],ctr=P[Math.min(K,mid-2)],outward=va.clone().sub(ctr),fwd=vb.clone().sub(va).cross(vc.clone().sub(va)).dot(outward)>0;
+  for(let k=0;k<M;k++)for(let j=0;j<R;j++){const a2=k*(R+1)+j,b2=a2+R+1;if(fwd)idx.push(a2,b2,a2+1,b2,b2+1,a2+1);else idx.push(a2,a2+1,b2,b2,a2+1,b2+1);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const nr=g.attributes.normal.array;rings.forEach((rg,k)=>{if(!rg.ns)return;rg.ns.forEach((n,j)=>{const o2=(k*(R+1)+j)*3;nr[o2]=n.x;nr[o2+1]=n.y;nr[o2+2]=n.z;});
+    const nb=k===1?2:k===rings.length-2?rings.length-3:-1;if(nb>=0&&!rings[nb].ns)rings[nb].vs.forEach((_,j)=>{const o3=(nb*(R+1)+j)*3,n=rg.ns[j];nr[o3]=(nr[o3]+n.x)/2;nr[o3+1]=(nr[o3+1]+n.y)/2;nr[o3+2]=(nr[o3+2]+n.z)/2;});});
+  g.attributes.normal.needsUpdate=true;
   return{g,rowsV};
 }
-// the handle's own texture set, cut from the pot's wall at the handle's side, row by row at the same height
-const HTW=64,HTH=256,hTexC=mkCanvas(HTW,HTH),hTexB=mkCanvas(HTW,HTH),hTexR=mkCanvas(HTW,HTH);
-let handleRowsV=null,handleTexDirty=true;
-function pullingLines(seed){const c=hTexB.getContext('2d'),R=rng(seed);c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,HTW,HTH);
-  for(let i=0;i<26;i++){const x=R()*HTW,v=128+(R()-.5)*44;c.fillStyle=`rgb(${v|0},${v|0},${v|0})`;c.fillRect(x,0,0.6+R()*1.4,HTH);}}
-function fillHandleTex(){
-  if(!pot.handle||!handleRowsV)return;
-  const cc=hTexC.getContext('2d'),rc=hTexR.getContext('2d'),sw=Math.max(8,Math.round(HTW*TS)),x0=Math.round(TW*0.25-sw/2),n=handleRowsV.length;
-  for(let j=0;j<HTH;j++){const t=j/(HTH-1),q=t*(n-1),i=Math.floor(q),f=q-i,v=handleRowsV[i]*(1-f)+handleRowsV[Math.min(n-1,i+1)]*f,sy=clamp(Math.round(v*V_OUT*TH),0,TH-1);
-    cc.drawImage(colorOut,x0,sy,sw,1,0,j,HTW,1);rc.drawImage(rmOut,x0,sy,sw,1,0,j,HTW,1);}
-  if(fired&&(stage==='result'||stage==='enamel'||stage==='firing')){ // glaze breaks thinner on the strap's edges
-    const g=cc.createLinearGradient(0,0,HTW,0);[[0,0],[0.18,0],[0.25,0.16],[0.32,0],[0.68,0],[0.75,0.16],[0.82,0],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,240,220,${a})`));cc.fillStyle=g;cc.fillRect(0,0,HTW,HTH);}
-  hTex.c.needsUpdate=true;hTex.r.needsUpdate=true;
-}
-const hTex={c:new THREE.CanvasTexture(hTexC),b:new THREE.CanvasTexture(hTexB),r:new THREE.CanvasTexture(hTexR)};
-hTex.c.colorSpace=THREE.SRGBColorSpace;for(const k in hTex){hTex[k].flipY=false;hTex[k].wrapS=THREE.RepeatWrapping;}
-handleMat.map=hTex.c;handleMat.bumpMap=hTex.b;handleMat.roughnessMap=hTex.r;handleMat.metalnessMap=hTex.r;handleMat.needsUpdate=true;
+// each handle has its own texture set, cut from the pot's wall at its own side, row by row at the same height
+const HTW=128,HTH=512,hSets=[];let handleTexDirty=true;
+function hSet(i){if(hSets[i])return hSets[i];const s={c:mkCanvas(HTW,HTH),b:mkCanvas(HTW,HTH),r:mkCanvas(HTW,HTH),rowsV:null};
+  s.tc=new THREE.CanvasTexture(s.c);s.tb=new THREE.CanvasTexture(s.b);s.tr=new THREE.CanvasTexture(s.r);s.tc.colorSpace=THREE.SRGBColorSpace;for(const t of[s.tc,s.tb,s.tr]){t.flipY=false;t.wrapS=THREE.RepeatWrapping;}
+  handleMat.side=THREE.DoubleSide; // the fillet lies on the wall and is seen from either side of its own surface
+  s.mat=i===0?handleMat:handleMat.clone();if(i>0){s.mat.clippingPlanes=handleMat.clippingPlanes;heatify(s.mat,0.02);}
+  s.mat.map=s.tc;s.mat.bumpMap=s.tb;s.mat.roughnessMap=s.tr;s.mat.metalnessMap=s.tr;s.mat.needsUpdate=true;return hSets[i]=s;}
+function handleBump(h,s){const c=s.b.getContext('2d'),R=rng(h._seed);c.globalCompositeOperation='source-over';c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,HTW,HTH);
+  for(let i=0;i<26;i++){const x=R()*HTW,v=128+(R()-.5)*44;c.fillStyle=`rgb(${v|0},${v|0},${v|0})`;c.fillRect(x,0,(0.6+R()*1.4)*HTW/64,HTH);} // fine pulling lines along its length
+  /* a mark is pressed, not smudged: the clay it pushes aside stands up as a soft lip round it, and the mark itself has a hard floor and a hard edge */
+  c.save();c.filter='blur('+(HTW/64*1.6).toFixed(1)+'px)';drawHandleMarks(h,c,'rgb(206,206,206)',1.32,2.2);c.restore();drawHandleMarks(h,c,'rgb(22,22,22)');s.tb.needsUpdate=true;}
+function drawHandleMarks(h,c,style,grow=1,lw=1){for(const m of h.marks||[]){const x=m.u*HTW,y=m.v*HTH,rs=(m.s||1)*grow*HTW/64;c.save();c.translate(x,y);c.scale(9*rs,9*rs*HTH/HTW/4);c.fillStyle=style;c.strokeStyle=style;c.lineWidth=0.18*lw;c.lineCap='round';
+  if(m.k==='dot'){c.beginPath();c.arc(0,0,0.45,0,TAU);c.fill();}else if(m.k==='line'){c.beginPath();c.moveTo(-0.9,0);c.lineTo(0.9,0);c.stroke();}
+  else if(m.k==='comb'){for(const dx of[-0.7,0,0.7]){c.beginPath();c.moveTo(dx,-0.9);c.lineTo(dx,0.9);c.stroke();}}
+  else if(m.k==='mark'){c.lineWidth=0.14;c.strokeRect(-0.8,-0.8,1.6,1.6);c.font='bold 1px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText((save.mark||'SW').slice(0,2).toUpperCase(),0,0.05);}
+  else drawStamp(c,m.k);c.restore();}}
+function fillHandleTex(){allHandles().forEach((h,i)=>{const s=hSets[i];if(!s||!s.rowsV)return;
+  const cc=s.c.getContext('2d'),rc=s.r.getContext('2d'),sw=Math.max(8,Math.round(HTW*TS)),u=((h.theta/TAU)%1+1)%1,x0=Math.round(TW*u-sw/2),n=s.rowsV.length;
+  for(let j=0;j<HTH;j++){const t=j/(HTH-1),q=t*(n-1),i2=Math.floor(q),f=q-i2,v=s.rowsV[i2]*(1-f)+s.rowsV[Math.min(n-1,i2+1)]*f,sy=clamp(Math.round(v*V_OUT*TH),0,TH-1),xx=((x0%TW)+TW)%TW;
+    cc.drawImage(colorOut,xx,sy,Math.min(sw,TW-xx),1,0,j,HTW,1);rc.drawImage(rmOut,xx,sy,Math.min(sw,TW-xx),1,0,j,HTW,1);}
+  const firedNow=fired&&(stage==='result'||stage==='enamel'||stage==='firing');
+  if(firedNow){const g=cc.createLinearGradient(0,0,HTW,0);[[0,0],[0.18,0],[0.25,0.16],[0.32,0],[0.68,0],[0.75,0.16],[0.82,0],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,240,220,${a})`));cc.fillStyle=g;cc.fillRect(0,0,HTW,HTH);
+    drawHandleMarks(h,cc,'rgba(0,0,0,.28)');} // glaze pools darker in the marks
+  s.tc.needsUpdate=true;s.tr.needsUpdate=true;});}
+function disposeHandle(){if(!handleMesh)return;potGroup.remove(handleMesh);handleMesh.traverse(o=>{if(o.geometry)o.geometry.dispose();});handleMesh=null;}
 function updateHandle(light){
-  disposeHandle();const h=pot.handle;if(!h)return;
-  const th=handleThick(),g=new THREE.Group(),style=h.style||'strap',segs=light?20:64,radial=light?8:16;let main=null;
-  const add=o=>{const r=strapGeo(o.h||h,Object.assign({segs,radial,side:1,th,bulge:h.bulge},o));g.add(new THREE.Mesh(r.g,handleMat));if(!main)main=r;};
-  if(style==='strap')add({});
-  else if(style==='loop')add({round:true,th:th*1.15,bulge:h.bulge*1.25});
-  else if(style==='twist'){add({round:true,th:th*0.62,zoff:t=>Math.sin(t*Math.PI*5)*th*0.7});add({round:true,th:th*0.62,zoff:t=>-Math.sin(t*Math.PI*5)*th*0.7});}
-  else if(style==='lugs'){const bl=Math.min(18,h.bulge),eh={a:h.a,b:h.b,peak:h.peak};add({h:eh,bulge:bl,th:th*0.9});add({h:eh,bulge:bl,th:th*0.9,side:-1});}
-  handleRowsV=main.rowsV;handleMesh=g;potGroup.add(g);if(!h._seed)h._seed=(Math.random()*1e9)|0;pullingLines(h._seed);hTex.b.needsUpdate=true;
-  handleTexDirty=true;
+  disposeHandle();const hs=allHandles();if(!hs.length)return;
+  const g=new THREE.Group(),segs=light?20:80,radial=light?8:24;
+  hs.forEach((h,i)=>{ensureSpine(h);const th=handleThick()*h.size,s=hSet(i),style=h.style||'strap',sides=style==='lugs'?[h.theta,h.theta+Math.PI]:[h.theta];let main=null;
+    for(const theta of sides){const add=o=>{const r=strapGeo(h,Object.assign({segs,radial,th,theta},o));const m=new THREE.Mesh(r.g,s.mat);m.userData.hIndex=i;g.add(m);if(!main)main=r;};
+      if(style==='twist'){add({zoff:t=>Math.sin(t*Math.PI*5)*th*0.7});add({zoff:t=>-Math.sin(t*Math.PI*5)*th*0.7});}else add({});}
+    s.rowsV=main.rowsV;handleBump(h,s);
+    if(!light){const th=handleThick()*h.size,smp=sampleSpine(h,8);for(const theta of sides){const w0=th*smp[0].t*smp[0].w,w1=th*smp[8].t*smp[8].w;
+      const m0=new THREE.Mesh(jointSkirt(smp[0].y,theta,w0,th*smp[0].t,false),potMat);m0.userData.skirt=true;g.add(m0);if(!h.one){const m1=new THREE.Mesh(jointSkirt(smp[8].y,theta,w1,th*smp[8].t,true),potMat);m1.userData.skirt=true;g.add(m1);}}}});
+  handleMesh=g;potGroup.add(g);handleTexDirty=true;
 }
 
-
-// ---- placing the handle by touching it: three rings on the handle itself ----
-// Tap Handle and a handle is there, well placed for this pot, turned to show in profile. The top and bottom rings slide
-// the joints along the wall; the belly ring pulls it out or in and moves its fullest point up or down. A tap never
-// deletes anything: Remove does, and Undo covers every change.
+// ---- placing and drawing the handle ----
+// Tap Handle and a good handle is there, the pot turned to profile. Draw a line from the wall out and back to the wall
+// and that line becomes the handle's spine, exactly where it was drawn; a line that ends in the air makes a lug or a
+// knob with one joint. Rings on the joints slide them along the wall; the belly ring pulls the curve out or in and
+// moves its fullest point. A tap never deletes anything: Remove does, and Undo covers every change.
+let hActive=0;
+function activeHandle(){return allHandles()[hActive]||pot.handle;}
+function setActiveHandle(h){if(hActive===0||!pot.handles2||!pot.handles2[hActive-1])pot.handle=h;else pot.handles2[hActive-1]=h;}
 function defaultHandle(style){
   const a=Math.round((N-1)*0.82),mr=Math.max(...pot.r),lug=style==='lugs';
-  return{a,b:lug?a-10:Math.round((N-1)*0.40),bulge:lug?16:clamp(mr*0.75,22,60),peak:0.33,style}; // room for fingers
+  return ensureSpine({a,b:lug?a-10:Math.round((N-1)*0.40),bulge:lug?16:clamp(mr*0.75,22,60),peak:0.33,style,theta:Math.PI/2}); // room for fingers
 }
-function handleSnap(){decoHist.push({layers:[],used:new Set(pot.used),g2:glazeSel.g2,hs:true,handle:pot.handle?JSON.parse(JSON.stringify(pot.handle)):null});while(decoHist.length>5){for(const[,c]of decoHist.shift().layers)canvasPool.push(c);}}
-function addHandle(){handleSnap();pot.handle=defaultHandle(brush.handle||'strap');pot.used.add('handle');cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;dirtyGeom=true;scrape();buildPanel();}
-function handlePoint(t){ // the centre line of the handle at t, in the pot's local space (the side facing +x)
-  const h=pot.handle,peak=clamp(h.peak||0.33,0.12,0.8),row=h.a+(h.b-h.a)*t,g=t<peak?0.5*t/peak:0.5+0.5*(t-peak)/(1-peak),bl=h.style==='lugs'?Math.min(18,h.bulge):h.style==='loop'?h.bulge*1.25:h.bulge;
-  const wall=rAtF(pot,row)*modR(pot,row/(N-1),Math.PI/2,'o'),lift=bl*0.2*Math.sin(Math.PI*Math.min(1,g*1.4))*(1-t);
-  return new THREE.Vector3(wall+bl*Math.pow(Math.sin(Math.PI*g),0.7)*(t===0||t===1?0:1),rowY(pot,row)+lift,0);
+function handleSnap(){decoHist.push({layers:[],used:new Set(pot.used),g2:glazeSel.g2,hs:true,handle:pot.handle?JSON.parse(JSON.stringify(pot.handle)):null,handles2:JSON.parse(JSON.stringify(pot.handles2||[]))});while(decoHist.length>5){for(const[,c]of decoHist.shift().layers)canvasPool.push(c);}}
+function addHandle(){hFirst=true;handleSnap();pot.handle=defaultHandle(brush.handle||'strap');hActive=0;pot.used.add('handle');cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;dirtyGeom=true;scrape();buildPanel();}
+function handlePoint(t,h){ // a point on the spine (t 0 the top joint, 1 the far end), in the pot's local space
+  h=h||activeHandle();ensureSpine(h);const n=h.pts.length,q=clamp(t,0,1)*(n-1),i=Math.min(n-2,Math.floor(q)),u=q-i,y=h.pts[i][0]*(1-u)+h.pts[i+1][0]*u,out=h.pts[i][1]*(1-u)+h.pts[i+1][1]*u;
+  const R=wallR(y,h.theta)+out-(out>0.5?handleThick()*(h.size||1)*0.7*Math.min(1,out/8):0);return new THREE.Vector3(Math.sin(h.theta)*R,y,Math.cos(h.theta)*R);
 }
 const hRings=['top','belly','bot'].map(k=>{const d=document.createElement('div');d.className='hring';d.dataset.r=k;d.setAttribute('aria-label',{top:'Top joint',belly:'Handle curve',bot:'Lower joint'}[k]);document.getElementById('wrap').appendChild(d);return d;});
-let ringDrag=null;
-function ringsOn(){return stage==='leather'&&tool==='handle'&&pot&&pot.handle&&!document.querySelector('.overlay.show');}
+let ringDrag=null,hFirst=false,hSizeOpen=false;
+/* the picked handle's own buttons ride beside its curve ring: Remove, and Add another on the far side */
+const hX=[['x','Remove handle','<path d="M7 7l10 10M17 7L7 17"/>'],['add','Add another handle','<path d="M12 5v14M5 12h14"/>']].map(([k,l,s])=>{const d=document.createElement('button');d.className='hx';d.dataset.k=k;d.setAttribute('aria-label',l);d.innerHTML='<svg viewBox="0 0 24 24">'+s+'</svg>';document.getElementById('wrap').appendChild(d);
+  d.addEventListener('pointerdown',e=>e.stopPropagation());
+  d.onclick=e=>{e.stopPropagation();hFirst=false;handleSnap();if(k==='x'){if(hActive>0&&pot.handles2){pot.handles2.splice(hActive-1,1);}else{pot.handle=(pot.handles2||[]).shift()||null;}hActive=0;say('Handle removed. Undo brings it back.');}
+    else{const t0=activeHandle().theta+Math.PI,nh=defaultHandle(brush.handle||'strap');nh.theta=t0;pot.handles2=pot.handles2||[];pot.handles2.push(nh);hActive=allHandles().length-1;cam.tYaw=Math.PI/2-t0;}
+    dirtyGeom=true;scrape();buildPanel();wake(30);};return d;});
+// marks pressed into the handle: the pot's stamps, the maker's mark, a dot, a line, a comb. Into its bump (and its
+// glaze, which pools darker in them when fired); kept with the handle so they come back with it
+function markHandle(hit){const h=allHandles()[hit.i];if(!h)return;ensureSpine(h);h.marks.push({k:brush.hmark||'dot',u:+hit.u.toFixed(3),v:+hit.s.toFixed(3),s:brush.hmarkSize||1});pot.used.add('stamp');updateHandle(false);scrape();wipSoon(1500);}
+function ringsOn(){return stage==='leather'&&tool==='handle'&&hMode==='draw'&&pot&&activeHandle()&&!document.querySelector('.overlay.show');}
 function placeRings(){
-  const on=ringsOn();for(const d of hRings)d.style.display=on?'block':'none';if(!on)return;
-  potGroup.updateMatrixWorld();const r=view.getBoundingClientRect(),w=document.getElementById('wrap').getBoundingClientRect();
-  const at={top:0,bot:1,belly:clamp(pot.handle.peak||0.33,0.12,0.8)};
-  for(const d of hRings){const p=potGroup.localToWorld(handlePoint(at[d.dataset.r])).project(camera);d.style.left=((p.x+1)/2*r.width+r.left-w.left)+'px';d.style.top=((1-p.y)/2*r.height+r.top-w.top)+'px';}
+  const on=ringsOn();for(const d of hRings)d.style.display=on&&!(d.dataset.r==='bot'&&activeHandle().one)?'block':'none';for(const d of hX)d.style.display=on?'flex':'none';if(!on)return;
+  potGroup.updateMatrixWorld();const r=view.getBoundingClientRect(),w=document.getElementById('wrap').getBoundingClientRect(),h=activeHandle();
+  const at={top:0,bot:1,belly:clamp(h.peak,0.1,0.9)};
+  for(const d of hRings){const p=potGroup.localToWorld(handlePoint(at[d.dataset.r],h)).project(camera);d.style.left=((p.x+1)/2*r.width+r.left-w.left)+'px';d.style.top=((1-p.y)/2*r.height+r.top-w.top)+'px';}
+  {const b=hRings[1],bx=parseFloat(b.style.left),by=parseFloat(b.style.top),side=bx<w.width/2?-1:1,x=clamp(bx+side*66,26,w.width-26);hX[0].style.left=x+'px';hX[0].style.top=Math.max(26,by-34)+'px';hX[1].style.left=x+'px';hX[1].style.top=(by+34)+'px';}
 }
 for(const d of hRings){
-  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();d.setPointerCapture(e.pointerId);handleSnap();const h0=pot.handle;ringDrag={id:e.pointerId,r:d.dataset.r,x0:e.clientX,y0:e.clientY,a:h0.a,b:h0.b,bulge:h0.bulge,peak:h0.peak||0.33};d.classList.add('on');wake(60);});
-  d.addEventListener('pointermove',e=>{if(!ringDrag||ringDrag.id!==e.pointerId)return;const h=pot.handle;if(!h)return;
+  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();try{d.setPointerCapture(e.pointerId);}catch(err){}handleSnap();const h=activeHandle();ringDrag={id:e.pointerId,r:d.dataset.r,x0:e.clientX,y0:e.clientY,pts:JSON.parse(JSON.stringify(h.pts)),peak:h.peak,bulge:h.bulge};d.classList.add('on');wake(60);});
+  d.addEventListener('pointermove',e=>{if(!ringDrag||ringDrag.id!==e.pointerId)return;const h=activeHandle();if(!h)return;
     // relative to where the finger landed, so the ring never jumps
-    const D=ringDrag,dx=e.clientX-D.x0,dy=e.clientY-D.y0,rpp=(N-1)/Math.max(1,SIL.y[0]-SIL.y[N-1]),dRows=dy*rpp;
-    if(D.r==='top')h.a=clamp(Math.round(D.a-dRows),h.b+6,N-2);
-    else if(D.r==='bot')h.b=clamp(Math.round(D.b-dRows),FOOT_ROWS+1,h.a-6);
-    else{h.bulge=clamp(D.bulge+dx/Math.max(0.05,SIL.ppu[N>>1]),8,70);h.peak=clamp(D.peak+dRows/Math.max(1,h.a-h.b),0.15,0.75);}
-    updateHandle(true);wake(60);});
+    const D=ringDrag,dx=e.clientX-D.x0,dy=e.clientY-D.y0,upp=pot.H/Math.max(1,SIL.y[0]-SIL.y[N-1]),dY=-dy*upp,n=h.pts.length,lo=rowY(pot,FOOT_ROWS+1),hi=pot.H*0.97;
+    if(D.r==='top'){for(let i=0;i<n;i++){const k=Math.max(0,1-i/(n*0.45));h.pts[i][0]=clamp(D.pts[i][0]+dY*k,lo,hi);}}
+    else if(D.r==='bot'){for(let i=0;i<n;i++){const k=Math.max(0,1-(n-1-i)/(n*0.45));h.pts[i][0]=clamp(D.pts[i][0]+dY*k,lo,hi);}}
+    else{const f=clamp((D.bulge+dx/Math.max(0.05,SIL.ppu[N>>1]))/Math.max(1,D.bulge),0.3,3),pk=D.peak*(n-1);
+      for(let i=1;i<n-1;i++){const k=Math.exp(-Math.pow((i-pk)/2.2,2));h.pts[i][1]=D.pts[i][1]*f;h.pts[i][0]=clamp(D.pts[i][0]+dY*k,lo,hi);}}
+    syncHandle(h);updateHandle(true);wake(60);});
   const end=e=>{if(!ringDrag||ringDrag.id!==e.pointerId)return;ringDrag=null;d.classList.remove('on');updateHandle(false);scrape();wipSoon(1500);wake(30);};
   d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
 }
+// drawing a spine: from the screen's polyline to [y, out] pairs, resampled to the handle's control points
+let hMode='draw',drawPts=null;
+function nearHandleSide(sx,sy){const row=rowAtScreen(sy);if(row<FOOT_ROWS||row>N-1)return false;const rr=clamp(row,0,N-1),d=(sx-SIL.ax[rr])/SIL.ppu[rr]-rAt(pot,rr);return d>-12&&d<70;}
+function spineFromDrawing(pts){
+  const theta=Math.PI/2,P=pts.map(([sx,sy])=>{const row=rowAtScreen(sy),rr=clamp(row,0,N-1),y=clamp(row/(N-1)*pot.H,rowY(pot,FOOT_ROWS+1),pot.H*0.97);return[y,Math.max(0,(sx-SIL.ax[rr])/SIL.ppu[rr]-wallR(y,theta))];});
+  let L=0;const acc=[0];for(let i=1;i<P.length;i++){L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);acc.push(L);}
+  if(L<12)return null;
+  const out=[];for(let k=0;k<HN;k++){const d=k/(HN-1)*L;let i=1;while(i<acc.length-1&&acc[i]<d)i++;const u=(d-acc[i-1])/Math.max(1e-6,acc[i]-acc[i-1]);out.push([P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]);}
+  for(let pass=0;pass<1;pass++)for(let i=1;i<HN-1;i++){out[i][0]=out[i][0]*0.6+(out[i-1][0]+out[i+1][0])*0.2;out[i][1]=out[i][1]*0.6+(out[i-1][1]+out[i+1][1])*0.2;} // a light hand smooths the line, it keeps its character
+  const one=out[HN-1][1]>10;out[0][1]=0;if(!one)out[HN-1][1]=0;
+  const h={v:2,pts:out,t:out.map((_,i)=>1-0.28*i/(HN-1)),w:out.map(()=>2.2),tw:out.map(()=>0),gr:out.map(()=>0.3),style:'strap',theta,one,size:1,marks:[]};
+  return ensureSpine(h);
+}
+function drawEnd(){
+  const pts=drawPts;drawPts=null;gctx.setTransform(1,0,0,1,0,0);gctx.clearRect(0,0,guideC.width,guideC.height);wake(30);if(!pts)return;
+  const h=spineFromDrawing(pts);if(!h){if(!pot.handle)addHandle();return;}
+  handleSnap();if(activeHandle())setActiveHandle(h);else{pot.handle=h;hActive=0;}pot.used.add('handle');dirtyGeom=true;scrape();buildPanel();wipSoon(1500);
+}
 
+
+// ---- the handle bench: thickness after the fact, and tools that work live under the finger ----
+function hitHandle(cx,cy,tol){const h0=hitHandle1(cx,cy);if(h0||tol===0)return h0;for(const[a,b]of[[10,0],[-10,0],[0,10],[0,-10],[8,8],[-8,8],[8,-8],[-8,-8]]){const q=hitHandle1(cx+a,cy+b);if(q)return q;}return null;} // a fingertip is wider than a pixel
+function hitHandle1(cx,cy){if(!handleMesh)return null;const r=view.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);raycaster.setFromCamera(ndc,camera);
+  const h=raycaster.intersectObjects(handleMesh.children.filter(o=>!o.userData.skirt),false)[0];return h&&h.uv?{i:h.object.userData.hIndex|0,s:clamp(h.uv.y,0,1),u:h.uv.x,point:h.point}:null;}
+function handleWeights(h,s,spread){const n=h.pts.length,c=s*(n-1);return h.pts.map((_,i)=>Math.exp(-Math.pow((i-c)/(spread||1.4),2)));}
+let hPinch=null;
+function handlePinchStart(a,b,hit){const h=allHandles()[hit.i];if(!h)return null;hActive=hit.i;handleSnap();return{d0:Math.hypot(a.x-b.x,a.y-b.y),s:hit.s,t0:h.t.slice(),w0:h.w.slice()};}
+function handlePinchMove(a,b){const h=activeHandle();if(!h||!hPinch)return;const f=clamp(Math.hypot(a.x-b.x,a.y-b.y)/Math.max(10,hPinch.d0),0.4,2.2),wg=handleWeights(h,hPinch.s,1.6);
+  h.t=hPinch.t0.map((t,i)=>clamp(t*(1+(f-1)*wg[i]),0.3,2.4));h.w=hPinch.w0.map((w,i)=>w);updateHandle(true);wake(30);}
+
+const HTOOLS=[['draw','Draw'],['pinch','Pinch'],['flatten','Flatten'],['nudge','Nudge'],['twist','Twist'],['groove','Groove'],['smooth','Smooth'],['mark','Mark']];
+
+// ---- M9 Alter: one bench of tools for the leather hard wall. Contact law: nothing moves unless the fingertip is on
+// the pot, and how far it moves is how far the finger presses (the length of the drag from where it touched) ----
+const ATOOLS=[['press','Press'],['push','Push'],['paddle','Paddle'],['oval','Oval'],['rim','Rim'],['pierce','Pierce'],['roller','Roller'],['chatter','Chatter']];
+const ATOOL_TIP={press:'Touch the wall and drag: the further you press, the deeper the dent',push:'Push the wall out from inside: touch and drag',oval:'Slide to make it oval',roller:'Roll the band along the wall: it prints as far as you roll',chatter:'Drag along the foot: the faster you go, the wider the chatter marks',pierce:'Touch the wall to cut a hole; drag to open it wider. A pierced pot holds no water',rim:'Pick a rim, then drag along the rim: the further you go, the more it takes',paddle:'Stroke the wall with the paddle to flatten that side. Four sides make a square vase'};
+let aMode='press';const aLast={};
+const AGROUPS=[['press','Press','press'],['paddle','Paddle','paddle'],['rim','Rim','rim'],['pierce','Pierce','pierce'],['texture','Texture','roller']];
+const AGROUP={press:'press',push:'press',paddle:'paddle',oval:'paddle',rim:'rim',pierce:'pierce',roller:'texture',chatter:'texture'};
+function alterSnap(bump){if(bump)decoSnap('roller');else{decoHist.push({layers:[],used:new Set(pot.used),g2:glazeSel.g2});while(decoHist.length>5){for(const[,c]of decoHist.shift().layers)canvasPool.push(c);}}
+  decoHist[decoHist.length-1].al=JSON.stringify(pot.alter);}
+// the roller: a band printed round the pot as far as it rolls, its teeth fixed to the wall so a second pass lands in the first
+function rollBand(c,A,x0,d){ // 9.7c teeth spaced by the distance rolled, from where the roller touched, never by time
+  const P=7*A.sx,hh=4.5*A.sy,y=A.y,s=Math.sign(d),L=Math.abs(d);c.save();c.lineCap='round';
+  const wrapX=(x)=>((x%TW)+TW)%TW,lip=(xa,len)=>{c.fillStyle='rgba(205,205,205,.55)';for(const yy of[y-hh-0.85*A.sy,y+hh+0.35*A.sy]){let xs=wrapX(xa),left=len;while(left>0){const w=Math.min(left,TW-xs);c.fillRect(xs,yy,w,0.5*A.sy);left-=w;xs=0;}}};
+  lip(s>0?x0:x0-L,L); // the lip each edge of the band, continuous
+  const tooth=(cx0)=>{for(const off of[0,TW,-TW]){const cx=wrapX(cx0)+off;if(cx<-P||cx>TW+P)continue;c.fillStyle=c.strokeStyle='rgba(28,28,28,.92)';
+    if(A.pat==='dots'){c.beginPath();c.ellipse(cx,y-hh*0.45,0.22*P,0.22*P*A.sy/A.sx,0,0,TAU);c.ellipse(cx+s*P/2,y+hh*0.45,0.22*P,0.22*P*A.sy/A.sx,0,0,TAU);c.fill();}
+    else if(A.pat==='chevron'){c.lineWidth=0.22*P;c.beginPath();c.moveTo(cx-P*0.25,y-hh);c.lineTo(cx+P*0.2,y);c.lineTo(cx-P*0.25,y+hh);c.stroke();}
+    else{c.lineWidth=0.3*P;c.beginPath();c.moveTo(cx-P*0.45,y+hh);c.lineTo(cx+P*0.45,y-hh);c.stroke();}}};
+  let gone=0;while(A.acc+(L-gone)>=P){gone+=P-A.acc;A.acc=0;tooth(x0+s*gone);}A.acc+=L-gone;
+  c.restore();scrape(0.3);}
+// chatter: a trimming tool skipping on the foot leaves short slanted marks, spaced by how fast it is dragged
+function chatterFoot(c,A,d,speed){const yTop=TH*V_OUT*(FOOT_ROWS+7)/(N-1),gap=(1.6+Math.min(6,speed*0.25))*A.sx;A.acc+=Math.abs(d);const s=Math.sign(d);
+  while(A.acc>=gap){A.acc-=gap;const x=((A.lastX+s*(Math.abs(d)-A.acc)%TW)+TW)%TW,w=0.7*A.sx;
+    c.fillStyle='rgba(30,30,30,.9)';c.beginPath();c.moveTo(x,TH*V_OUT*1/(N-1));c.lineTo(x+w,TH*V_OUT*1/(N-1));c.lineTo(x+w+0.6*w*3,yTop);c.lineTo(x+0.6*w*3,yTop);c.fill();
+    c.fillStyle='rgba(200,200,200,.6)';c.fillRect(x+w,TH*V_OUT/(N-1),w*0.5,yTop-TH*V_OUT/(N-1));if(x+w>TW)c.fillRect(x+w-TW,0,w,yTop);}
+  scrape(0.5);}
+function alterLocal(){const lp=potGroup.worldToLocal(lastHitPoint.clone());return{th:Math.atan2(lp.x,lp.z),t:clamp(lp.y/pot.H,0,1)};}
+function alterDown(e){const h=hitPot(e.clientX,e.clientY);if(!h)return null;const q=alterLocal();
+  if(!pot.alter)pot.alter={oval:0,facets:0,facetDepth:0.6,flutes:0,fluteDepth:0.035,spout:null};
+  if((aMode==='press'||aMode==='push'||aMode==='paddle')&&(q.t<0.06||q.t>0.97))return null;
+  if(aMode==='push'&&!isOpen(pot)){say('Open the pot first: push comes from inside.');return null;}
+  if(aMode==='roller'||aMode==='chatter'){if(h.v>=V_OUT||(aMode==='chatter'?q.t>0.3:(q.t<0.1||q.t>0.93))){say(aMode==='chatter'?'Chatter goes on the foot: touch low on the wall.':'Roll on the wall, clear of the foot and the rim.');return null;}
+    alterSnap(true);pot.used.add(aMode);return{k:aMode,pat:brush.roll||'rope',y:h.y,sx:h.sx,sy:h.sy,lastX:h.x,acc:aMode==='roller'?7*h.sx:0,dist:0};}
+  if(aMode==='rim'&&q.t<0.8){say('Touch the rim itself.');return null;}
+  if(aMode==='pierce'){if(q.t<0.1||q.t>0.9){say('Pierce the wall, clear of the foot and the rim.');return null;}const hs=pot.alter.holes||(pot.alter.holes=[]);if(hs.length>=24){say('That is as many holes as the wall will take.');return null;}
+    alterSnap(false);const hole={a:+q.th.toFixed(4),t:+q.t.toFixed(4),r:3,k:brush.pierce||'round'};hs.push(hole);pot.used.add('pierce');syncHoles();buzz(8);scrape(0.6);return{k:'pierce',hole,dist:1,th:q.th,t:q.t};}
+  alterSnap(false);return{k:aMode,rk:brush.rim||'roll',amt0:pot.alter.rim&&pot.alter.rim.k===(brush.rim||'roll')?pot.alter.rim.amt:0,th:q.th,t:q.t,base:pot.alter.field?pot.alter.field.slice():null,dist:0,h0:h};}
+function alterMove(A,e,dx,dy){
+  const h=hitPot(e.clientX,e.clientY);if(!h)return; // off the clay: nothing moves
+  A.dist+=Math.hypot(dx,dy);const q=alterLocal();
+  if(A.k==='press'||A.k==='push'){const amt=(A.k==='push'?1:-1)*clamp(A.dist/150,0,1)*0.2;fieldPress(pot,A.th,A.t,amt,9,A.base);pot.used.add('press');dirtyGeom=true;}
+  else if(A.k==='paddle'){const k=1-clamp(A.dist/170,0,1)*0.16;fieldPaddle(pot,A.th,clamp(A.t,0.06,0.97),clamp(q.t,0.06,0.97),k,A.base);pot.used.add('paddle');dirtyGeom=true;if(!A.thud&&A.dist>12){A.thud=1;buzz(10);}}
+  else if(A.k==='roller'||A.k==='chatter'){let d=h.x-A.lastX;d-=Math.round(d/TW)*TW;if(Math.abs(d)<1)return;const c=cx2(L.bump);wipMark(['bump']);
+    if(A.k==='roller')rollBand(c,A,A.lastX,d);else chatterFoot(c,A,d,Math.hypot(dx,dy));A.lastX=h.x;bumpTex.needsUpdate=true;dirtyTex=true;}
+  else if(A.k==='pierce'){A.hole.r=+clamp(3+(A.dist-1)/14,3,9).toFixed(2);syncHoles();}
+  else if(A.k==='rim'){const k=A.rk;pot.alter.rim={k,amt:+clamp(A.amt0+A.dist/170,0,1).toFixed(3),n:k==='split'?4:k==='wave'?10:0};pot.used.add('rim');dirtyGeom=true;}
+  scrape(0.4);wake(30);
+}
+const HTOOL_TIP={draw:'Draw from the wall out and back',pinch:'Rub the handle to thin it there',flatten:'Rub it to flatten toward a strap',nudge:'Drag the handle to move it',twist:'Drag across it to twist it',groove:'Rub it to press a thumb groove',smooth:'Rub it to even it out',mark:'Tap the handle to press a mark'};
+function sculptHandle(sc,dx,dy){ // one move of a bench tool over the handle, centred where the finger is on it
+  const h=allHandles()[sc.i];if(!h)return;const n=h.pts.length,wg=handleWeights(h,sc.s,1.4),amt=Math.min(0.5,Math.hypot(dx,dy)*0.01),upp=pot.H/Math.max(1,SIL.y[0]-SIL.y[N-1]),ppu=Math.max(0.05,SIL.ppu[N>>1]);
+  if(hMode==='pinch')h.t=h.t.map((t,i)=>Math.max(0.3,t*(1-0.35*amt*wg[i])));
+  else if(hMode==='flatten'){h.w=h.w.map((w,i)=>Math.min(3.4,w+0.5*amt*wg[i]));h.t=h.t.map((t,i)=>Math.max(0.3,t*(1-0.12*amt*wg[i])));}
+  else if(hMode==='nudge'){const side=Math.sin(h.theta-(potGroup.rotation.y||0))>=0?1:-1;for(let i=0;i<n;i++){h.pts[i][0]=clamp(h.pts[i][0]-dy*upp*wg[i],rowY(pot,FOOT_ROWS+1),pot.H*0.97);if(i>0&&(i<n-1||h.one))h.pts[i][1]=Math.max(-2,h.pts[i][1]+side*dx/ppu*wg[i]);}}
+  else if(hMode==='twist')h.tw=h.tw.map((t,i)=>t+dx*0.02*wg[i]);
+  else if(hMode==='groove')h.gr=h.gr.map((g,i)=>Math.min(0.7,g+0.4*amt*wg[i]));
+  else if(hMode==='smooth'){const L=(arr,i)=>(arr[Math.max(0,i-1)]+arr[Math.min(n-1,i+1)])/2,k=i=>0.3*amt*4*wg[i];
+    h.t=h.t.map((v,i)=>v+(L(h.t,i)-v)*k(i));h.w=h.w.map((v,i)=>v+(L(h.w,i)-v)*k(i));h.tw=h.tw.map((v,i)=>v+(L(h.tw,i)-v)*k(i));h.gr=h.gr.map((v,i)=>v+(L(h.gr,i)-v)*k(i));
+    for(let i=1;i<n-1;i++){const kk=k(i);h.pts[i][0]+=((h.pts[i-1][0]+h.pts[i+1][0])/2-h.pts[i][0])*kk;h.pts[i][1]+=((h.pts[i-1][1]+h.pts[i+1][1])/2-h.pts[i][1])*kk;}}
+  syncHandle(h);updateHandle(true);wake(30);
+}
 // ---- lid & teapot spout ----
 let lidMesh=null,tspoutMesh=null;
 function disposeObj(o){if(!o)return;potGroup.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();});}
-function lidY(){return pot.H+pot.wall*0.22;}
+function lidY(){return pot.H+wallAt(pot,N-1)*0.22;}
 function updateExtras(){
   disposeObj(lidMesh);lidMesh=null;disposeObj(tspoutMesh);tspoutMesh=null;
-  if(pot.lid&&pot.open){
-    const rt=rAt(pot,N-1),ri=Math.max(4,rt-pot.wall*0.9),st=pot.lid,pts=[];
+  if(pot.lid&&isOpen(pot)){
+    const rt=rAt(pot,N-1),ri=Math.max(4,rt-wallAt(pot,N-1)*0.9),st=pot.lid,pts=[];
     const dome=st==='flat'?4:st==='pagoda'?rt*0.28:rt*0.42,kr=Math.max(4,rt*0.13),kh=Math.max(6,rt*0.16);
     pts.push([0.01,-9],[ri*0.94,-9],[ri*0.94,0],[rt+2.5,0],[rt+2.5,2.5]);
     for(let k=1;k<=12;k++){const t=k/12,r=(rt+2.5)*(1-t)+kr*t;let y;
@@ -780,7 +1093,7 @@ function clearInsets(){
   return{top,bottom,H:Math.max(1,vr.height),W:Math.max(1,vr.width)};
 }
 function fitCam(){
-  let mr=0;for(const r of pot.r)mr=Math.max(mr,r);if(pot.handle)mr+=pot.handle.bulge*0.6;if(pot.tspout)mr+=pot.tspout.len*pot.H*0.5;
+  let mr=0;for(const r of pot.r)mr=Math.max(mr,r);for(const h of allHandles())mr=Math.max(mr,Math.max(...pot.r)+(h.bulge||0)*0.6);if(pot.tspout)mr+=pot.tspout.len*pot.H*0.5;
   const ins=clearInsets(),fv=clamp((ins.H-ins.top-ins.bottom)/ins.H,0.3,1),fh=clamp((ins.W-32)/ins.W,0.5,1),tn=Math.tan(camera.fov*Math.PI/360);
   const half=Math.max(pot.H*(pot.lid?0.62:0.55),mr*0.85,50),aspect=camera.aspect;
   const dV=half/(tn*fv),dH=(mr*1.15)/(tn*aspect*fh),d=Math.max(dV,dH)*1.2;
@@ -792,13 +1105,14 @@ function fitView(){cam.zoom=1;cam.panX=0;wake(60);}
 function updateCamera(dt){
   const f=fitCam();
   const k=1-Math.pow(0.001,dt);
-  cam.dist+=(f.d/cam.zoom-cam.dist)*k;
-  if(cam.zoom<=1.01){cam.targetY+=(f.ty-cam.targetY)*k;cam.panX+=(0-cam.panX)*k;}
+  const hold=stage==='throw'&&(fingers.size>0||(ptr&&!ptr.orbit)); // while a hand is on the clay the view holds still, so the clay moves under the finger and not the other way
+  if(!hold)cam.dist+=(f.d/cam.zoom-cam.dist)*k;
+  if(hold){}else if(cam.zoom<=1.01){cam.targetY+=(f.ty-cam.targetY)*k;cam.panX+=(0-cam.panX)*k;}
   // keep the pot's middle in frame as you tilt in close
   else if(!gesture){cam.targetY+=(clamp(cam.targetY,0,pot.H)-cam.targetY)*k;}
-  cam.elev+=(cam.tElev-cam.elev)*k;cam.yaw+=(cam.tYaw-cam.yaw)*Math.min(1,k*1.5);
+  if(!hold||padP){cam.elev+=(cam.tElev-cam.elev)*k;cam.yaw+=(cam.tYaw-cam.yaw)*Math.min(1,k*1.5);}
   camera.position.set(cam.panX,cam.targetY+Math.sin(cam.elev)*cam.dist,Math.cos(cam.elev)*cam.dist);
-  camera.lookAt(cam.panX,cam.targetY,0);
+  camera.lookAt(cam.panX,cam.targetY,0);camera.updateMatrixWorld(); // the screen to clay mapping (SIL) is computed next and must use this frame's camera, not the last one
   const atFit=Math.abs(cam.zoom-1)<0.02&&Math.abs(cam.panX)<1;document.getElementById('zLbl').style.display=atFit?'none':'';
 }
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();}
@@ -815,6 +1129,45 @@ function computeSil(){
   const proj=(x,y)=>{_v.set(x,y,0).project(camera);return[(_v.x+1)/2*r.width,(1-_v.y)/2*r.height];};
   for(let i=0;i<N;i++){const y=rowY(pot,i),[ax,sy]=proj(cam.panX*0,y),[bx]=proj(100,y);SIL.y[i]=sy;SIL.ax[i]=ax;SIL.ppu[i]=Math.max(0.05,(bx-ax)/100);}
 }
+
+// ---- the cutaway: while a finger is inside the pot, or See inside is on, the near half is cut away on a plane through
+// the axis facing the camera. The camera does not move; the wheel keeps turning; the cut wall is filled a shade lighter
+// than the clay from the same profile, so its thickness reads at a glance. The planes stay on the materials all the time
+// (set far away when the cut is closed) so opening it never recompiles a shader.
+renderer.localClippingEnabled=true;
+const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),1e6);let cutOn=false,seeInside=false;
+for(const m of[potMat,handleMat,lidMat,spoutMat]){m.clippingPlanes=[cutPlane];m.clipShadows=false;}
+potMat.side=THREE.DoubleSide;
+const capMat=new THREE.MeshStandardMaterial({color:0xd8c3a8,roughness:.95,metalness:0,side:THREE.DoubleSide,envMapIntensity:.6});
+const capLine=new THREE.LineBasicMaterial({color:0x3a2418});
+const capGroup=new THREE.Group();capGroup.visible=false;scene.add(capGroup);let capMeshes=[],capKey='';
+function cutWanted(){
+  if(seeInside&&(stage==='throw'||(stage==='leather'&&(tool==='trim'||tool==='foot'))))return true;
+  if(stage!=='throw')return false;
+  for(const f of fingers.values())if(f.side==='in'||(f.side==='above'&&f.prev&&f.prev.y<pot.H))return true;
+  return false;
+}
+function buildCap(phi){
+  for(const m of capMeshes){capGroup.remove(m);m.geometry.dispose();}capMeshes=[];
+  const pts0=profilePoints(pot);
+  for(const s of[1,-1]){const th=Math.PI/2+(phi||0)-(potGroup.rotation.y||0)+(s<0?Math.PI:0),pts=pts0.map(([r,y,v,t,k])=>[r*modR(pot,t,th,k,r),y+spoutLift(pot,t,th,k),v,t,k]); // the section is cut through the altered wall at the angle it faces
+    const sh=new THREE.Shape();pts.forEach(([r,y],i)=>i?sh.lineTo(s*r,y):sh.moveTo(s*r,y));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),capMat);capGroup.add(m);capMeshes.push(m);
+    // a thin darker line along the cut's edges, so a thin wall looks thin
+    const lg=new THREE.BufferGeometry().setFromPoints(pts.filter(q=>q[0]>0.6).map(([r,y])=>new THREE.Vector3(s*r,y,0.06)));const ln=new THREE.Line(lg,capLine);capGroup.add(ln);capMeshes.push(ln);}
+}
+function updateCut(){
+  const want=cutWanted();
+  if(want!==cutOn){cutOn=want;capGroup.visible=want;if(!want)cutPlane.constant=1e6;wake(30);}
+  if(!cutOn)return;
+  const n=new THREE.Vector3(camera.position.x-potGroup.position.x,0,camera.position.z-potGroup.position.z).normalize();
+  cutPlane.normal.set(-n.x,0,-n.z);cutPlane.constant=-cutPlane.normal.dot(potGroup.position)-0.01;
+  const key=pot.H.toFixed(2)+'|'+pot.r[0].toFixed(2)+'|'+pot.r[N>>1].toFixed(2)+'|'+pot.r[N-1].toFixed(2)+'|'+pot.ri[N-1].toFixed(2)+'|'+floorRow(pot)+'|'+pot.ri[N>>1].toFixed(2);
+  const phi=Math.atan2(n.x,n.z),alt=pot.alter&&(pot.alter.field||pot.alter.rim||pot.alter.oval||pot.alter.facets||pot.alter.flutes),key2=key+(alt?'|'+Math.round((phi-potGroup.rotation.y)*24):'');
+  if(key2!==capKey||dirtyGeom){capKey=key2;buildCap(phi);}
+  const cl=clayOf(pot),c=stage==='throw'?cl.wet:stage==='leather'?cl.leather:cl.bisque,lc=mix(c,[236,222,200],0.28);capMat.color.setRGB(lc[0]/255,lc[1]/255,lc[2]/255,THREE.SRGBColorSpace); // a section: the clay a shade lighter than its wall
+  capLine.color.setRGB(c[0]/255*0.45,c[1]/255*0.45,c[2]/255*0.45,THREE.SRGBColorSpace);
+  capGroup.position.copy(potGroup.position).addScaledVector(n,-0.05);capGroup.rotation.y=Math.atan2(n.x,n.z); // the cap's plane faces the camera
+}
 function rowAtScreen(sy){ // rows go up the screen (y decreases)
   if(sy>SIL.y[0])return Math.round((SIL.y[0]-sy)/((SIL.y[0]-SIL.y[N-1])/(N-1)));
   for(let i=0;i<N-1;i++)if(sy<=SIL.y[i]&&sy>=SIL.y[i+1])return i+((SIL.y[i]-sy)/(SIL.y[i]-SIL.y[i+1])>0.5?1:0);
@@ -822,19 +1175,6 @@ function rowAtScreen(sy){ // rows go up the screen (y decreases)
 }
 
 // ====================== measurements ======================
-function measure(p){let maxr=0,mi=0;for(let i=0;i<N;i++)if(p.r[i]>maxr){maxr=p.r[i];mi=i;}const ov=1+Math.abs(p.alter?p.alter.oval:0);return{h:p.H*CM,w:maxr*2*CM*ov,top:p.r[N-1]*2*CM,base:p.r[0]*2*CM,bellyAt:mi/N,ratio:p.H/(maxr*2)};}
-function potType(p){
-  const m=measure(p),top=p.r[N-1],mid=Math.max(...p.r),base=p.r[0];
-  if(!p.open||(p.open<N*0.25&&m.ratio>0.6))return'paperweight';
-  if(p.handle&&p.tspout&&p.lid)return'teapot';
-  if(m.ratio<0.3)return'plate';
-  if(m.ratio<0.75)return top>base*1.15?'bowl':'dish';
-  if(top<mid*0.6&&m.bellyAt<0.75)return p.handle?'jug':(m.ratio>1.7?'bottle':'jar');
-  if(p.handle)return m.h>15?'jug':'mug';
-  if(m.ratio>1.5)return top>mid*0.8?'vase':'bottle';
-  if(m.ratio<1.6)return'cup';
-  return'vessel';
-}
 
 // ====================== throwing ======================
 const DIFF={relaxed:{name:'Relaxed',gain:.32,thr:1.5,decay:.65,grace:1.6,stab:.3,damp:.85,pay:1},
@@ -844,25 +1184,41 @@ const D=()=>pot&&pot.first?DIFF.relaxed:(DIFF[save.diff]||DIFF.relaxed); // the 
 // as the pot starts to wobble, your hands automatically ease off (less so on Master)
 function assist(){return 1-D().damp*clamp((pot.wobble-0.45)/0.6,0,1)*0.85;}
 const throwHist=[];
-function throwSnap(){throwHist.push({r:pot.r.slice(),H:pot.H,V:pot.V,open:pot.open,wall:pot.wall,ridges:pot.ridges.slice(),wobble:pot.wobble});if(throwHist.length>20)throwHist.shift();}
-function throwUndo(){const h=throwHist.pop();if(!h){say('Nothing to undo.');return;}Object.assign(pot,{r:h.r,H:h.H,V:h.V,open:h.open,wall:h.wall,ridges:h.ridges,wobble:Math.min(h.wobble,0.3),collapsed:false,danger:0});slumpT=0;dirtyGeom=true;0;buildPanel();}
+function throwSnap(){throwHist.push({r:pot.r.slice(),H:pot.H,V:pot.V,ri:pot.ri.slice(),ridges:pot.ridges.slice(),wobble:pot.wobble});if(throwHist.length>20)throwHist.shift();}
+function throwUndo(){const h=throwHist.pop();if(!h){say('Nothing to undo.');return;}Object.assign(pot,{r:h.r,H:h.H,V:h.V,ri:h.ri,ridges:h.ridges,wobble:Math.min(h.wobble,0.3),collapsed:false,danger:0});slumpT=0;dirtyGeom=true;0;buildPanel();}
 let recentreCD=0;
 function recentre(){if(pot.collapsed){say('Too late. Undo or new clay');return;}if(recentreCD>0){say('Give it a second…');return;}
   throwSnap();pot.wobble*=0.25;pot.danger=0;for(let i=0;i<N;i++)pot.ridges[i]=Math.min(1,pot.ridges[i]+0.04);recentreCD=2.5;squelch(30);dirtyGeom=true;0;}
 
 let ptr=null;const pointers=new Map();let gesture=null,ignoreUntilClear=false;
+// ---- hands on the wheel: each finger on the screen is a fingertip in the pot's own scale (HANDS in the model) ----
+const fingers=new Map();let handsLast=null;
+function fingerAt(f){ // screen to pot units: distance from the axis and height
+  const r=view.getBoundingClientRect(),sx=f.cx-r.left,sy=f.cy-r.top,row=rowAtScreen(sy),rr=clamp(row,0,N-1);
+  return{x:Math.abs(sx-SIL.ax[rr])/Math.max(0.05,SIL.ppu[rr]),y:row/(N-1)*pot.H};
+}
+function handsTick(dt){
+  if(!fingers.size||dt<=0)return;const cl=clayOf(pot),fs=[];
+  for(const f of fingers.values()){const q=fingerAt(f);if(!f.side)f.side=fingerSide(pot,q,HANDS.fr);
+    fs.push({x:q.x,y:q.y,side:f.side,vx:f.prev?(q.x-f.prev.x)/dt:0,vy:f.prev?(q.y-f.prev.y)/dt:0});f.prev=q;f.touch=fingerOverlap(pot,q,HANDS.fr)>0;}
+  const soft=(save.diff==='master'&&!pot.first?1:save.diff==='normal'&&!pot.first?0.9:0.75)*assist();
+  const moved=handsStep(pot,fs,dt,Object.assign({},HANDS,{minWall:cl.minWall,wheel:wheelSpeed,soft}));handsLast={fs,moved,dt,soft};
+  if(moved>0){conserve();dirtyGeom=true;for(const q of fs){const j=clamp(Math.round(q.y/pot.H*(N-1)),0,N-1);for(let k=Math.max(0,j-3);k<=Math.min(N-1,j+3);k++)pot.ridges[k]=Math.min(1,pot.ridges[k]+moved*0.01);}
+    if(moved>1.5)pot._shaped=true;}
+  addWobble(moved*0.006*cl.wob*D().gain/Math.max(.4,wheelSpeed));squelch(moved*2);
+}
 function shapeTick(dt){
   if(!ptr||ptr.orbit||tool!=='shape')return;
   const row=rowAtScreen(ptr.y);if(row<-3||row>N+3)return;
   const rr=clamp(row,0,N-1),target=Math.abs(ptr.x-SIL.ax[rr])/SIL.ppu[rr],sigma=5.5,cl=clayOf(pot);
   let moved=0;
   for(let j=Math.max(0,row-16);j<=Math.min(N-1,row+16);j++){
-    const w=Math.exp(-((j-row)**2)/(2*sigma*sigma)),r=pot.r[j],hollow=pot.open>0&&j>=N-pot.open;
+    const w=Math.exp(-((j-row)**2)/(2*sigma*sigma)),r=pot.r[j],hollow=isHollow(pot,j),wt=wallAt(pot,j);
     let goal=null;
-    if(target<r&&target>r-40)goal=target;else if(hollow&&target>r-pot.wall&&target<r+50)goal=target;
+    if(target<r&&target>r-40)goal=target;else if(hollow&&target>r-wt&&target<r+50)goal=target;
     if(goal===null)continue;
-    goal=clamp(goal,hollow?pot.wall+3:5,MAXR);
-    const nr=r+(goal-r)*Math.min(1,dt*5*wheelSpeed)*w*assist();moved+=Math.abs(nr-r);pot.r[j]=nr;pot.ridges[j]=Math.min(1,pot.ridges[j]+Math.abs(nr-r)*.08);
+    goal=clamp(goal,hollow?wt+3:5,MAXR);
+    const nr=r+(goal-r)*Math.min(1,dt*5*wheelSpeed)*w*assist();moved+=Math.abs(nr-r);if(hollow)pot.ri[j]+=nr-r;pot.r[j]=nr;pot.ridges[j]=Math.min(1,pot.ridges[j]+Math.abs(nr-r)*.08);
   }
   if(moved>0){conserve();dirtyGeom=true;if(moved>2)pot._shaped=true;}
   addWobble(moved*0.006*cl.wob*D().gain/Math.max(.4,wheelSpeed));squelch(moved);
@@ -870,8 +1226,8 @@ function shapeTick(dt){
 function raise(dyPx){
   if(!dyPx)return;const cl=clayOf(pot),dy=dyPx/SIL.ppu[N>>1];
   const oldH=pot.H,nH=clamp(oldH*(1-dy*0.0045*assist()),28,MAXH),s=Math.sqrt(oldH/nH);
-  for(let j=0;j<N;j++){const t=j/(N-1),ss=1+(s-1)*(0.4+0.6*t);pot.r[j]=clamp(pot.r[j]*ss,pot.open&&j>=N-pot.open?pot.wall+3:5,MAXR);}
-  if(nH>oldH&&pot.open)pot.wall=Math.max(cl.minWall,pot.wall*(1-(nH-oldH)*0.0025));
+  for(let j=0;j<N;j++){const t=j/(N-1),ss=1+(s-1)*(0.4+0.6*t),h=isHollow(pot,j),w=wallAt(pot,j);pot.r[j]=clamp(pot.r[j]*ss,h?w+3:5,MAXR);
+    if(h){const w2=nH>oldH?Math.max(cl.minWall,w*(1-(nH-oldH)*0.0025)):w;pot.ri[j]=Math.max(0.5,pot.r[j]-w2);}}
   conserve();for(let j=0;j<N;j++)pot.ridges[j]=Math.min(1,pot.ridges[j]+Math.abs(dy)*.01);
   addWobble(Math.abs(dy)*0.0035*cl.wob*D().gain/Math.max(.4,wheelSpeed));squelch(Math.abs(dy)*2);dirtyGeom=true;
 }
@@ -880,15 +1236,15 @@ function openAt(x,y){
   if(Math.abs(x-SIL.ax[N-1])>Math.max(18,rt*0.7*ppu))return;
   const depth=(y-topY)/ppu;if(depth<4)return;
   const rows=Math.min(N-5,Math.floor(depth/(pot.H/N)));
-  if(rows>pot.open){addWobble((rows-pot.open)*0.008*clayOf(pot).wob*D().gain/Math.max(.4,wheelSpeed));pot.open=rows;for(let j=N-rows;j<N;j++)pot.r[j]=Math.max(pot.r[j],pot.wall+4);squelch(20);dirtyGeom=true;}
+  const hr=hollowRows(pot);if(rows>hr){addWobble((rows-hr)*0.008*clayOf(pot).wob*D().gain/Math.max(.4,wheelSpeed));const w=curWall(pot);for(let j=N-rows;j<N;j++){pot.r[j]=Math.max(pot.r[j],w+4);pot.ri[j]=Math.max(0.5,pot.r[j]-w);}squelch(20);dirtyGeom=true;}
 }
 function ribTick(dt){
   if(!ptr||ptr.orbit||tool!=='rib')return;const row=rowAtScreen(ptr.y);
-  for(let j=Math.max(1,row-8);j<=Math.min(N-2,row+8);j++){pot.ridges[j]*=1-dt*3;pot.r[j]+=((pot.r[j-1]+pot.r[j+1])/2-pot.r[j])*dt*4;}
-  conserve();dirtyGeom=true;
+  for(let j=Math.max(1,row-8);j<=Math.min(N-2,row+8);j++){pot.ridges[j]*=1-dt*3;const d=((pot.r[j-1]+pot.r[j+1])/2-pot.r[j])*dt*4;pot.r[j]+=d;if(isHollow(pot,j))pot.ri[j]+=d;}
+  conserve();dirtyGeom=true;pot._ribbed=true;
 }
 function addWobble(x){pot.wobble=Math.min(1.3,pot.wobble+x);}
-function stability(){let avg=0;for(const x of pot.r)avg+=x;avg/=N;const flare=Math.max(0,(pot.r[N-1]-pot.r[0])/Math.max(10,pot.r[0]));const thin=pot.open?Math.max(0,(clayOf(pot).minWall+3-pot.wall)/9):0;return(pot.H/(avg*2))*0.08+flare*0.3+thin*0.4;}
+function stability(){let avg=0;for(const x of pot.r)avg+=x;avg/=N;const flare=Math.max(0,(pot.r[N-1]-pot.r[0])/Math.max(10,pot.r[0]));const thin=isOpen(pot)?Math.max(0,(clayOf(pot).minWall+3-thinnest(pot))/9):0;return(pot.H/(avg*2))*0.08+flare*0.3+thin*0.4;}
 function strain(){return pot.wobble+stability()*D().stab;}
 let warnT=0;
 function checkCollapse(dt){
@@ -898,7 +1254,7 @@ function checkCollapse(dt){
   if(s>d.thr)pot.danger=(pot.danger||0)+dt;else pot.danger=Math.max(0,(pot.danger||0)-dt*1.5);
   if(pot.first)pot.danger=Math.min(pot.danger,d.grace*0.9); // the first pot wobbles and warns, but never slumps
   if(pot.danger>d.grace&&!pot.collapsed){pot.collapsed=true;achieve('slump');slumpT=0;thud();buzz([30,40,60]);say('Slumped · tap Undo');buildPanel();}}
-function slump(dt){slumpT+=dt;if(slumpT>1.6)return;pot.H=Math.max(28,pot.H*(1-dt*1.2));for(let j=0;j<N;j++)pot.r[j]=Math.min(MAXR*1.2,pot.r[j]*(1+dt*(0.4+0.8*(j/N))));dirtyGeom=true;}
+function slump(dt){slumpT+=dt;if(slumpT>1.6)return;pot.H=Math.max(28,pot.H*(1-dt*1.2));for(let j=0;j<N;j++){const r0=pot.r[j];pot.r[j]=Math.min(MAXR*1.2,r0*(1+dt*(0.4+0.8*(j/N))));if(isHollow(pot,j))pot.ri[j]+=pot.r[j]-r0;}dirtyGeom=true;}
 
 // ====================== surface painting ======================
 const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),lastHitPoint=new THREE.Vector3();
@@ -907,7 +1263,7 @@ function hitPot(cx,cy){
   raycaster.setFromCamera(ndc,camera);const hit=raycaster.intersectObject(potMesh,false)[0];
   if(!hit||!hit.uv)return null;lastHitPoint.copy(hit.point);
   const lp=potGroup.worldToLocal(hit.point.clone()),rr=Math.max(4,Math.hypot(lp.x,lp.z)),v=hit.uv.y;
-  let sy;if(v<V_OUT)sy=TH*V_OUT/pot.H;else if(v<V_RIM)sy=TH*(V_RIM-V_OUT)/Math.max(2,pot.wall*0.6);else sy=TH*(1-V_RIM)/Math.max(10,pot.H*Math.max(pot.open,4)/N);
+  let sy;if(v<V_OUT)sy=TH*V_OUT/pot.H;else if(v<V_RIM)sy=TH*(V_RIM-V_OUT)/Math.max(2,wallAt(pot,N-1)*0.6);else sy=TH*(1-V_RIM)/Math.max(10,pot.H*Math.max(hollowRows(pot),4)/N);
   return{x:hit.uv.x*TW,y:v*TH,sx:TW/(TAU*rr),sy,v};
 }
 function dab(c,x,y,rx,ry,fn){
@@ -915,7 +1271,7 @@ function dab(c,x,y,rx,ry,fn){
 }
 const ell=(c,x,y,rx,ry)=>{c.beginPath();c.ellipse(x,y,Math.max(.6,rx),Math.max(.6,ry),0,0,TAU);c.fill();};
 // ---- decoration undo: snapshot only the layers a tool touches, a few steps deep ----
-const TOOL_LAYERS={carve:['bump'],slip:['slip'],sgraffito:['slip','bump'],trail:['slip','bump'],inlay:['slip','bump'],underglaze:['ug'],wax:['wax'],sponge:['ug','wax'],
+const TOOL_LAYERS={roller:['bump'],chatter:['bump'],carve:['bump'],slip:['slip'],sgraffito:['slip','bump'],trail:['slip','bump'],inlay:['slip','bump'],underglaze:['ug'],wax:['wax'],sponge:['ug','wax'],
  glazebrush:['gmask'],enamel:['enamel'],luster:['luster'],wipe:['enamel','luster'],stamp:['bump'],mark:['bump'],groove:['bump'],dipslip:['slip'],splash:['gmask']};
 const decoHist=[],canvasPool=[];
 function decoSnap(key){
@@ -926,7 +1282,8 @@ function decoSnap(key){
 function decoUndo(){
   const s=decoHist.pop();if(!s){say('Nothing to undo');return;}wipMark(s.layers.map(([n])=>n));
   for(const[n,c]of s.layers){const x=cx2(L[n]);x.globalCompositeOperation='copy';x.drawImage(c,0,0);x.globalCompositeOperation='source-over';canvasPool.push(c);}
-  if(s.hs){pot.handle=s.handle;dirtyGeom=true;}
+  if(s.al!=null){pot.alter=JSON.parse(s.al);dirtyGeom=true;}
+  if(s.hs){pot.handle=s.handle;pot.handles2=s.handles2||[];hActive=Math.min(hActive,allHandles().length-1);if(hActive<0)hActive=0;dirtyGeom=true;}
   pot.used=s.used;glazeSel.g2=s.g2;bumpTex.needsUpdate=true;dirtyTex=true;buildPanel();
 }
 function brushAt(h,first){
@@ -1169,7 +1526,7 @@ function* fireGen(kiln){
   if(G2&&y2<TH*V_OUT)runAt(G2,E2,y2>=y1?OV:C2);
   if(!glazeSel.wax&&Math.min(y1,G2?y2:TH)<=TH*V_OUT*(1/(N-1))&&Math.max(G1.run,G2?G2.run:0)*temp>0.25)res.glued=true;
   // cracks
-  let crackP=pot.first?0:0.03;if(kiln==='raku')crackP+=0.3;if(kiln==='wood')crackP+=0.05;if(pot.wall<clayOf(pot).minWall+1.5)crackP+=0.12;if(pot.clay==='porcelain')crackP+=0.06;
+  let crackP=pot.first?0:0.03;if(kiln==='raku')crackP+=0.3;if(kiln==='wood')crackP+=0.05;if((thinnest(pot)??pot.wall0)<clayOf(pot).minWall+1.5)crackP+=0.12; // the thinnest row decidesif(pot.clay==='porcelain')crackP+=0.06;
   if(pot.first){crackP=0;res.glued=false;} // the first pot never cracks and never glues itself to the shelf
   if(R()<crackP)makeCracks(R,1+Math.floor(R()*2));
   res.desc=res.desc||(temp<0.9?'an underfired, dry-ish firing':temp>1.12?'a hot, runny firing':temp>1.04?'a lively firing':'a clean firing');
@@ -1267,8 +1624,9 @@ function handlePreFireColor(){
 
 // ====================== evaluation ======================
 function craftScore(p){let ridge=0;for(const v of p.ridges)ridge+=v;ridge/=N;let bumps=0;for(let i=1;i<N-1;i++)bumps+=Math.abs(p.r[i]-(p.r[i-1]+p.r[i+1])/2);bumps/=N;
-  const wallOK=p.open?clamp(1-Math.abs(p.wall-(clayOf(p).minWall+3))/12,0,1):0.3;return Math.round(clamp(100-ridge*60-bumps*25,0,100)*0.6+wallOK*40);}
+  const wallOK=isOpen(p)?clamp(1-Math.abs(thinnest(p)-(clayOf(p).minWall+3))/12,0,1):0.3;return Math.round(clamp(100-ridge*60-bumps*25,0,100)*0.6+wallOK*40);}
 function techUsed(t){if(t==='kintsugi')return pot.mended;if(t==='lid')return!!pot.lid;if(t==='tspout')return!!pot.tspout;if(t==='double')return glazeSel.g2>=0;if(t==='enamel')return pot.used.has('enamel')&&pot.enamelFired;if(t==='luster')return pot.used.has('luster')&&pot.enamelFired;return pot.used.has(t);}
+function holdsLiquid(o){return!['stamped','fluted','bluewhite','baker','lidjar'].includes(o.key)&&o.types.some(t=>['cup','mug','teapot','jug','vase','bottle','bowl'].includes(t));}
 function evaluate(){
   const m=measure(pot),type=potType(pot),lines=[];let score=0;
   const decoN=['carve','stamp','slip','sgraffito','trail','inlay','underglaze','enamel','luster','mark'].filter(t=>pot.used.has(t)).length;
@@ -1278,6 +1636,8 @@ function evaluate(){
     const ls=[['Craft',craftScore(pot)+'']];if(decoN)ls.push(['Decoration',`+${decoN*4}`]);if(pot.cracked)ls.push([pot.mended?'Kintsugi':'Cracked',pot.mended?'+10':'−25']);
     return{score:s,lines:ls,type,m,pay:0};
   }
+  const pierced=pot.alter&&pot.alter.holes&&pot.alter.holes.length;
+  if(pierced&&holdsLiquid(order))return{score:0,lines:[['Pierced, so it cannot hold water, and this one has to','fails']],type,m,pay:0};
   const o=order,typeOK=o.types.includes(type),tp=typeOK?25:(type==='dish'&&o.types.includes('bowl')||type==='vessel'?10:0);
   score+=tp;lines.push([`Form: ${type}`,`${tp}/25`]);
   const near=(v,[a,b])=>v>=a&&v<=b?1:Math.max(0,1-Math.min(Math.abs(v-a),Math.abs(v-b))/3);
@@ -1515,7 +1875,7 @@ async function unloadWare(kiln,atmo,order2){
   const keep={pot,gs:Object.assign({},glazeSel),atmo:kilnAtmo,fired,stage,wip:wipOn};wipOn=false;let n=0;
   try{
     for(const id of ids){const e=(await kdbTx('ware','readonly',os=>os.get(id)));if(!e)continue;const m=e.meta;
-      pot=Object.assign({},m.pot,{used:new Set(m.pot.used||[]),spot:order2.indexOf(id)});
+      pot=migratePot(Object.assign({},m.pot,{used:new Set(m.pot.used||[]),spot:order2.indexOf(id)}));
       for(const nm of LAYER_NAMES)await blobToCanvas(e.layers[nm],L[nm]);cx2(L.kin).clearRect(0,0,TW,TH);
       Object.assign(glazeSel,m.glazeSel);kilnAtmo=atmo;
       const g=fireGen(kiln);let r;do{const t=performance.now();do{r=g.next();}while(!r.done&&performance.now()-t<14);if(!r.done)await new Promise(q=>requestAnimationFrame(q));}while(!r.done);
@@ -1548,28 +1908,49 @@ function snapshotPot(size=360,caption=null){
 }
 // ====================== to KINTSUGI (the game next door, ../kintsugi/, same site) ======================
 // The pot alone on nothing: a square picture with a clear background, seen a little from above like the shelf photo.
-// A handle is turned to face the camera so the pot's outline has no hole in it. KINTSUGI traces that outline and breaks along it.
-function potCutout(){
-  const keepZ=cam.zoom,keepE=cam.elev,keepY=cam.yaw,keepR=potGroup.rotation.y,bg=scene.background,sv=shadow.visible,hv=halo.visible;
-  const r=view.getBoundingClientRect(),S=Math.max(240,Math.min(r.width,r.height,640));
-  renderer.setSize(S,S,false);camera.aspect=1;camera.updateProjectionMatrix();
-  const f=fitCam(),el=measure(pot).ratio<0.8?0.5:0.24,d=f.d*0.84;cam.zoom=1;camera.position.set(0,f.ty+Math.sin(el)*d,Math.cos(el)*d);camera.lookAt(0,f.ty,0);
-  potGroup.rotation.y=pot.handle?KINTSUGI_HANDLE_YAW:-0.6;wheelHead.visible=wheelBody.visible=shadow.visible=halo.visible=false;scene.background=null;
-  if(pot.handle&&handleMesh)fillHandleTex();flushTex(true);
-  renderer.setClearColor(0x000000,0);renderer.render(scene,camera);
-  let url='';try{url=renderer.domElement.toDataURL('image/png');}catch(e){}
-  scene.background=bg;wheelHead.visible=wheelBody.visible=true;shadow.visible=sv;halo.visible=hv;potGroup.rotation.y=keepR;cam.zoom=keepZ;cam.elev=keepE;cam.yaw=keepY;resize();wake(30);
-  return url;
+// KINTSUGI traces the picture's outer edge and breaks the piece along it, so: the main handle is turned to point at the
+// camera (v5 handles stand at any angle, h.theta, so the turn is worked out from it) and its loop sits over the wall with
+// no gap to fill; everything in the scene but the pot and the lights is hidden (the wheel, its shadow, the halo, the cut
+// view's cap); and the frame is fitted to the pot's own bounds, then cropped to its pixels, so the card's height cannot
+// push it off the edge and the fine edge of a pie crust rim gets every pixel there is. A pierced hole shows what it
+// shows in the room: the far inside wall through it (both walls let go inside a hole, and the tunnel shows the thickness).
+function potCutout(turn){ // turn: a test's override of the pot's turn, to compare views
+  const keepZ=cam.zoom,keepE=cam.elev,keepY=cam.yaw,keepR=potGroup.rotation.y,keepPR=renderer.getPixelRatio(),bg=scene.background,hid=[];
+  for(const o of scene.children)if(o!==potGroup&&!o.isLight&&o.visible){hid.push(o);o.visible=false;}
+  const h=pot.handle;// a handle is turned toward the camera, then away by as much as keeps its furthest reach inside the wall's own outline
+  // (seen 22 Nov: in profile or three quarters the loop's gap shows background, which KINTSUGI fills with a flat beige
+  // membrane; head on, the handle is a lump; a small turn shows its curve with the wall behind the loop)
+  let tilt=0;if(h){let R=0;for(const r of pot.r)R=Math.max(R,r);const reach=Math.max(...allHandles().map(q=>q.bulge||0));tilt=Math.min(0.6,Math.asin(clamp(0.8*R/(R+reach+handleThick()),0,1)));}
+  potGroup.rotation.y=turn!=null?turn:h?-(h.theta==null?Math.PI/2:h.theta)+tilt:-0.6;potGroup.updateMatrixWorld(true);
+  if(allHandles().length&&handleMesh)fillHandleTex();flushTex(true);
+  const box=new THREE.Box3().setFromObject(potGroup),c=box.getCenter(new THREE.Vector3()),R=Math.max(1,box.getBoundingSphere(new THREE.Sphere()).radius);
+  const S=720;renderer.setPixelRatio(1);renderer.setSize(S,S,false);camera.aspect=1;camera.updateProjectionMatrix();
+  const el=measure(pot).ratio<0.8?0.5:0.24,d=R/Math.sin(camera.fov*Math.PI/360)*1.04;
+  camera.position.set(c.x,c.y+Math.sin(el)*d,c.z+Math.cos(el)*d);camera.lookAt(c);camera.updateMatrixWorld();
+  scene.background=null;renderer.setClearColor(0x000000,0);renderer.render(scene,camera);
+  let out=null;
+  try{const W=renderer.domElement.width,H=renderer.domElement.height,t=mkCanvas(W,H),x=t.getContext('2d');x.drawImage(renderer.domElement,0,0);
+    const a=x.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let i=0;i<W;i++)if(a[(y*W+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
+    if(x1>x0&&y1>y0)out={c:t,x0,y0,w:x1-x0+1,h:y1-y0+1};}catch(e){}
+  for(const o of hid)o.visible=true;scene.background=bg;potGroup.rotation.y=keepR;cam.zoom=keepZ;cam.elev=keepE;cam.yaw=keepY;
+  renderer.setPixelRatio(keepPR);resize();wake(30);
+  return out;
 }
-const KINTSUGI_HANDLE_YAW=-Math.PI/2;
 let kintsugiBusy=false;
+// the picture that travels: 560 px square, the pot filling it with a thin clear margin all round (KINTSUGI wants clear
+// background at the edge), WebP where the browser writes it, else PNG
+function kintsugiPicture(turn){
+  const cut=potCutout(turn);if(!cut)return'';
+  const S=560,side=Math.max(cut.w,cut.h)*1.06,k=S/side,c=mkCanvas(S,S),x=c.getContext('2d');x.imageSmoothingQuality='high';
+  x.drawImage(cut.c,cut.x0,cut.y0,cut.w,cut.h,(S-cut.w*k)/2,(S-cut.h*k)/2,cut.w*k,cut.h*k);
+  let img=c.toDataURL('image/webp',0.9);if(img.indexOf('data:image/webp')!==0)img=c.toDataURL('image/png');
+  return img;
+}
 async function toKintsugi(){
   if(kintsugiBusy||!fired||fired.glued)return;kintsugiBusy=true;
   try{
-    const raw=potCutout();if(!raw){say('Couldn’t picture the pot');return;}
-    const im=new Image();await new Promise(res=>{im.onload=res;im.onerror=res;im.src=raw;});if(!im.width){say('Couldn’t picture the pot');return;}
-    const S=560,c=mkCanvas(S,S);c.getContext('2d').drawImage(im,0,0,S,S);
-    let img=c.toDataURL('image/webp',0.9);if(img.indexOf('data:image/webp')!==0)img=c.toDataURL('image/png');
+    const img=kintsugiPicture();if(!img){say('Couldn’t picture the pot');return;}
     const name=(fired.customName&&fired.customName.trim())||fired.title||'';
     try{localStorage.setItem('kintsugi.inbox',JSON.stringify({v:1,from:'kiln',name:name,img:img,at:Date.now()}));}
     catch(e){say('No room to carry it over');return;}
@@ -1676,7 +2057,7 @@ async function showShelf(){
 async function openPiece(it){
   if(wipOn){await wipSave();resumeWip=true;}wipOn=false;
   const p=it.pot;
-  pot=Object.assign({ridges:new Array(N).fill(0),wobble:0,danger:0,collapsed:false,trimmed:0,cracks:[],alter:{oval:0,facets:0,facetDepth:0.6,flutes:0,fluteDepth:0.035,spout:null},lid:null,tspout:null},p,{used:new Set(p.used||[])});
+  pot=Object.assign({ridges:new Array(N).fill(0),wobble:0,danger:0,collapsed:false,trimmed:0,cracks:[],alter:{oval:0,facets:0,facetDepth:0.6,flutes:0,fluteDepth:0.035,spout:null},lid:null,tspout:null},p,{used:new Set(p.used||[])});migratePot(pot);
   pot.V=vol(pot);throwHist.length=0;while(decoHist.length){for(const[,c]of decoHist.pop().layers)canvasPool.push(c);}
   for(const k in L)cx2(L[k]).clearRect(0,0,TW,TH);
   await blobToCanvas(it.bump,L.bump);
@@ -1741,7 +2122,7 @@ let wipRestoring=false;
 async function wipRestore(got){wipRestoring=true;try{await wipRestore2(got);}finally{wipRestoring=false;}}
 async function wipRestore2(got){
   const m=got.meta;
-  pot=Object.assign({},m.pot,{used:new Set(m.pot.used||[])});
+  pot=migratePot(Object.assign({},m.pot,{used:new Set(m.pot.used||[])}));
   throwHist.length=0;while(decoHist.length){for(const[,c]of decoHist.pop().layers)canvasPool.push(c);}
   for(const n of LAYER_NAMES)await blobToCanvas(got['L:'+n],L[n]);
   cx2(L.kin).clearRect(0,0,TW,TH);
@@ -1837,14 +2218,19 @@ function settle(){if(!AC||!save.sound)return;const now=AC.currentTime,s=AC.creat
 // ====================== input ======================
 const el=renderer.domElement;
 el.addEventListener('pointerdown',e=>{
-  initAudio();const now0=performance.now(),offPot=!hitPot(e.clientX,e.clientY);
+  initAudio();
+  if(stage==='throw'&&tool!=='rib'){if(pot.collapsed||fingers.size>=2)return;try{el.setPointerCapture(e.pointerId);}catch(err){}if(!fingers.size)throwSnap();
+    const nf={cx:e.clientX,cy:e.clientY,side:null,prev:null};nf.side=fingerSide(pot,fingerAt(nf),HANDS.fr);fingers.set(e.pointerId,nf);wake(60);return;} // the side is decided where the finger lands
+  const now0=performance.now(),offPot=!hitPot(e.clientX,e.clientY);
   if(pointers.size===1){const[oid]=[...pointers.keys()],o=pdown.get(oid);
     // a second finger only pinches when both land within 120 ms or both land off the pot; during a stroke it does nothing
-    if(!(o&&(now0-o.t<120||(o.off&&offPot)))){ignoredP.add(e.pointerId);return;}
+    const onH=stage==='leather'&&tool==='handle'&&hitHandle(e.clientX,e.clientY);
+    if(!(o&&(now0-o.t<120||(o.off&&offPot)||(o.hh&&onH)))){ignoredP.add(e.pointerId);return;}
     if(ptr&&ptr.paint&&now0-o.t<120)decoUndo();}
-  pdown.set(e.pointerId,{t:now0,off:offPot});
+  pdown.set(e.pointerId,{t:now0,off:offPot,hh:stage==='leather'&&tool==='handle'&&!!hitHandle(e.clientX,e.clientY)});
   if(!pointers.size&&offPot&&now0-lastEmptyTap<300&&stage!=='firing'){fitView();lastEmptyTap=0;}else if(!pointers.size&&offPot)lastEmptyTap=now0; // double tap on empty space fits
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);
+  if(pointers.size===2&&stage==='leather'&&tool==='handle'){const ids=[...pointers.keys()],hs2=ids.map(id=>pdown.get(id));if(hs2.every(q=>q&&q.hh)){const hit=hitHandle(e.clientX,e.clientY),[a,b]=[...pointers.values()];if(hit){ptr=null;hPinch=handlePinchStart(a,b,hit);gesture={handle:true};ignoreUntilClear=true;return;}}}
   if(pointers.size===2){ptr=null;const[a,b]=[...pointers.values()];gesture={d0:Math.hypot(a.x-b.x,a.y-b.y),z0:cam.zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,ty:cam.targetY,px:cam.panX};ignoreUntilClear=true;return;}
   if(pointers.size>2||ignoreUntilClear)return;
   const r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -1853,6 +2239,10 @@ el.addEventListener('pointerdown',e=>{
   if(stage==='throw'){if(pot.collapsed){ptr=null;return;}throwSnap();return;}
   if(stage==='firing'){ptr=null;return;}
   if(stage==='glaze'&&tool==='turn'&&!offPot){ptr.dipDrag=0;return;} // up or down on the pot moves the dip line, sideways turns it
+  if(stage==='leather'&&tool==='handle'&&hMode!=='draw'){const hit=hitHandle(e.clientX,e.clientY);if(hit){hActive=hit.i;handleSnap();if(hMode==='mark'){markHandle(hit);ptr=null;return;}ptr.sculpt={i:hit.i,s:hit.s};return;}ptr.orbit=true;return;}
+  if(stage==='leather'&&tool==='handle'&&hMode==='draw'){const hit=hitHandle(e.clientX,e.clientY,0);if(hit&&hit.i!==hActive){hActive=hit.i;buildPanel();ptr=null;wake(30);return;}} // a tap on another handle picks it
+  if(stage==='leather'&&tool==='handle'&&hMode==='draw'&&nearHandleSide(x,y)){cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;ptr.draw=true;drawPts=[[x,y]];return;} // a line from the wall becomes a handle
+  if(stage==='leather'&&tool==='alter'&&aMode!=='oval'){const A=alterDown(e);if(A){ptr.alter=A;return;}ptr.orbit=true;return;}
   if(def.kind==='turn'||def.kind==='opt'||stage==='result'){ptr.orbit=true;return;}
   if(def.kind==='sil'){if(tool==='handle')ptr.handle=true;return;}
   if(def.kind==='tapany'){if(tool==='foot'){pot.foot=!pot.foot;dirtyGeom=true;scrape();0;}ptr=null;return;}
@@ -1863,12 +2253,17 @@ el.addEventListener('pointerdown',e=>{
   if(def.kind==='brush'){decoSnap(tool);ptr.paint=true;ptr.lastHit=null;strokeTo(h);}
 });
 el.addEventListener('pointermove',e=>{
+  if(fingers.has(e.pointerId)){const f=fingers.get(e.pointerId);f.cx=e.clientX;f.cy=e.clientY;return;}
   if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gesture&&gesture.handle&&pointers.size>=2){const[a,b]=[...pointers.values()];handlePinchMove(a,b);return;}
   if(gesture&&pointers.size>=2){const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);setZoom(gesture.z0*d/gesture.d0);
     const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,wpp=cam.dist*Math.tan(camera.fov*Math.PI/360)*2/view.getBoundingClientRect().height;
     cam.targetY=gesture.ty+(my-gesture.my)*wpp;cam.panX=gesture.px-(mx-gesture.mx)*wpp;return;}
   if(!ptr||e.pointerId!==ptr.id)return;
   const r=view.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dx=x-ptr.lx,dy=y-ptr.ly;ptr.x=x;ptr.y=y;
+  if(ptr.draw){if(drawPts)drawPts.push([x,y]);ptr.lx=x;ptr.ly=y;return;}
+  if(ptr.alter){alterMove(ptr.alter,e,dx,dy);ptr.lx=x;ptr.ly=y;return;}
+  if(ptr.sculpt){const hit=hitHandle(e.clientX,e.clientY);if(hit&&hit.i===ptr.sculpt.i)ptr.sculpt.s=hit.s;sculptHandle(ptr.sculpt,dx,dy);ptr.lx=x;ptr.ly=y;return;}
   if(ptr.dipDrag===0){const tx=x-ptr.sx,ty=y-ptr.sy;if(Math.abs(ty)>Math.abs(tx)+4)ptr.dipDrag=1;else if(Math.abs(tx)>Math.abs(ty)+4){ptr.dipDrag=-1;ptr.orbit=true;}}
   if(ptr.dipDrag===1){const row=clamp(rowAtScreen(y),0,N-1),d=clamp(1-row/(N-1),0.05,1);if(glazeSel.tab===2&&glazeSel.g2>=0)glazeSel.d2=d;else glazeSel.d1=d;dirtyTex=true;}
   else if(ptr.orbit){cam.tYaw+=dx*0.012;cam.tElev=clamp(cam.tElev+dy*0.006,-0.25,1.2);}
@@ -1879,17 +2274,19 @@ el.addEventListener('pointermove',e=>{
 });
 const pdown=new Map(),ignoredP=new Set();let lastEmptyTap=0;
 function endPtr(e){
+  if(gesture&&gesture.handle&&hPinch){hPinch=null;updateHandle(false);wipSoon(1500);}
+  if(fingers.delete(e.pointerId))return;
   ignoredP.delete(e.pointerId);pdown.delete(e.pointerId);
   pointers.delete(e.pointerId);if(pointers.size<2)gesture=null;if(pointers.size===0)ignoreUntilClear=false;
-  if(ptr&&e.pointerId===ptr.id){if(ptr.handle)handleUp();ptr=null;}
+  if(ptr&&e.pointerId===ptr.id){if(ptr.draw)drawEnd();if(ptr.sculpt){updateHandle(false);scrape();wipSoon(1500);}if(ptr.alter){if(!ptr.alter.dist)decoHist.pop();else buildPanel();wipSoon(1500);}ptr=null;}
 }
 el.addEventListener('pointerup',endPtr);el.addEventListener('pointercancel',endPtr);
 el.addEventListener('wheel',e=>{e.preventDefault();setZoom(cam.zoom*Math.exp(-e.deltaY*0.0015));},{passive:false});
 function trimMove(x,y){
   const row=rowAtScreen(y);if(row<0||row>=N)return;const target=Math.abs(x-SIL.ax[row])/SIL.ppu[row];
   for(let j=Math.max(0,row-6);j<=Math.min(N-1,row+6);j++){const w=Math.exp(-((j-row)**2)/18),r=pot.r[j];
-    if(target<r&&target>r-25){const hollow=pot.open&&j>=N-pot.open;const minR=hollow?(pot.r[j]-pot.wall+clayOf(pot).minWall*0.8):6;const nr=Math.max(minR,r+(target-r)*0.25*w);
-      if(nr<r){if(hollow)pot.wall=Math.max(clayOf(pot).minWall*0.8,pot.wall-(r-nr)*0.05);pot.r[j]=nr;pot.ridges[j]*=0.9;pot.trimmed+=r-nr;scrape(0.4);dirtyGeom=true;}}}
+    if(target<r&&target>r-25){const hollow=isHollow(pot,j);const minR=hollow?(pot.ri[j]+clayOf(pot).minWall*0.8):6;const nr=Math.max(minR,r+(target-r)*0.25*w);
+      if(nr<r){pot.r[j]=nr; /* trimming shaves the outside of this row only: its own wall gets thinner, the inside stays */pot.ridges[j]*=0.9;pot.trimmed+=r-nr;scrape(0.4);dirtyGeom=true;}}}
 }
 function handleUp(){
   const p=ptr;if(Math.abs(p.y-p.sy)<20){if(pot.handle){pot.handle=null;dirtyGeom=true;0;}return;}
@@ -1903,13 +2300,23 @@ function handleUp(){
 // ====================== UI ======================
 const msg=document.getElementById('msg');let msgT=0;
 const hintEl=document.getElementById('hintText'),hintBar=document.getElementById('hintBar');
-function say(t){hintEl.textContent=t;hintBar.classList.add('flash');clearTimeout(msgT);msgT=setTimeout(()=>{hintBar.classList.remove('flash');hintEl.textContent=restHint();},2600);}
+let sayUntil=0;
+function say(t){sayUntil=performance.now()+2600;hintEl.textContent=t;hintBar.classList.add('flash');clearTimeout(msgT);msgT=setTimeout(()=>{hintBar.classList.remove('flash');hintEl.textContent=restHint();},2600);}
 // what the hint line says at rest: the next thing, eight words or fewer
+function wheelHint(){ // eight words or fewer, from the state of the pot
+  if(pot.collapsed)return'Undo, or wedge new clay';
+  if(tool==='rib')return'Drag along the wall to smooth it';
+  if(!isOpen(pot))return'Press down into the middle to open it';
+  if(hollowRows(pot)<N*0.5)return'Press deeper, then out to widen the well';
+  if(!pot._shaped)return'Press the wall out from inside, or slide up it';
+  return'Two fingers, in and out, slide up to pull';
+}
 function restHint(){
   if(typeof coach!=='undefined'&&coach!==null&&COACH[coach])return COACH[coach].t;
   if(stage==='firing')return opening?'Watch the door open':'Wait for the kiln to open';
   if(stage==='result')return shelfOpen?'Drag to turn · put it back when done':'Drag to turn · keep it when ready';
   if(stage==='glaze'&&tool==='turn')return gOpen==='dip2'?'Pick the second glaze · drag its line':'Pick a glaze · drag the pot to dip';
+  if(stage==='throw')return wheelHint();
   const d=TOOLDEFS[tool];return d?d.tip:'';
 }
 function show(id){document.getElementById(id).classList.add('show');}
@@ -1924,7 +2331,7 @@ function setStage(){
   document.getElementById('stats').style.display=stage==='result'||stage==='firing'?'none':'block';
   fitView(); // every stage begins at fit
   document.getElementById('wrap').classList.toggle('fire',stage==='firing'&&!bisqueAnim);
-  if(!TOOLSETS[stage]||!TOOLSETS[stage].includes(tool))tool=stage==='throw'?'shape':'turn';
+  if(!TOOLSETS[stage]||!TOOLSETS[stage].includes(tool))tool=stage==='throw'?'hands':'turn';
   if(stage==='result')tool='turn';
   buildPanel();updCoins();dirtyTex=true;handlePreFireColor();wipSoon(60);wake(60);resultIdle=0;hintEl.textContent=restHint();if(stage==='firing'&&!kilnShown)kilnIn();
 }
@@ -1936,21 +2343,24 @@ function markMore(){document.querySelectorAll('#panel .row.scroll').forEach(r=>{
 addEventListener('resize',()=>requestAnimationFrame(markMore));
 function btn(label,cls,fn,disabled){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;if(disabled)b.disabled=true;return b;}
 function buildPanel(){
-  const tr=document.getElementById('toolRow'),or=document.getElementById('optRow'),ar=document.getElementById('actRow');tr.innerHTML='';or.innerHTML='';ar.innerHTML='';
+  document.querySelectorAll('#benchRow,#altSub').forEach(n=>n.remove());
+  const tr=document.getElementById('toolRow'),or=document.getElementById('optRow'),ar=document.getElementById('actRow');tr.innerHTML='';or.innerHTML='';or.classList.remove('altBench');ar.innerHTML='';
   (TOOLSETS[stage]||[]).forEach(id=>{const d=TOOLDEFS[id],ok=toolAvailable(id);const b=document.createElement('button');b.dataset.id=id;b.className='tool'+(id===tool?' on':'')+(ok?'':' lock');
     b.innerHTML=`<svg viewBox="0 0 24 24">${d.svg}</svg>${d.label}${ok?'':'<span class="lk">'+ic('lock')+'</span>'}`;
-    b.onclick=()=>{if(!ok){say(`Locked · ${KITS[d.kit].name}`);return;}
+    b.onclick=()=>{if(id==='rib'&&tool==='rib'){tool='hands';buildPanel();hintEl.textContent=restHint();return;}if(!ok){say(`Locked · ${KITS[d.kit].name}`);return;}
       if(id==='handle'&&!pot.handle){tool=id;addHandle();say(d.tip);return;}
       tool=id;if(id==='handle'||id==='trim')cam.tYaw=Math.round(cam.tYaw/TAU)*TAU;buildPanel();say(d.tip);};
     tr.appendChild(b);});
   if((TOOLSETS[stage]||[]).length>1&&stage!=='throw'&&stage!=='glaze'){const sb=document.createElement('button');sb.className='tool'+(spin?' on':'');sb.id='spinTool';sb.innerHTML=`<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>Spin`;sb.setAttribute('aria-pressed',spin);sb.onclick=toggleSpin;tr.appendChild(sb);}
-  tr.style.display=(TOOLSETS[stage]||[]).length>1&&stage!=='glaze'?'flex':'none';
+  if(stage==='throw'){const si=document.createElement('button');si.className='tool'+(seeInside?' on':'');si.innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 20V9a7 5 0 0 1 14 0v11"/><path d="M9 20v-9a3 2 0 0 1 6 0v9"/></svg>See inside`;si.setAttribute('aria-pressed',seeInside);si.onclick=()=>{seeInside=!seeInside;buildPanel();wake(30);};tr.appendChild(si);}
+  tr.style.display=((TOOLSETS[stage]||[]).length>1||stage==='throw')&&stage!=='glaze'?'flex':'none';
   // options
   const def=TOOLDEFS[tool]||{};
   const sizeSlider=(lbl='Brush')=>{const l=document.createElement('span');l.className='lbl';l.textContent=lbl;const s=document.createElement('input');s.type='range';s.min='0.5';s.max='16';s.step='0.5';s.value=brush.size;s.oninput=e=>brush.size=+e.target.value;or.appendChild(l);or.appendChild(s);};
   const slider=(lbl,min,max,step,val,fn)=>{const l=document.createElement('span');l.className='lbl';l.textContent=lbl;const s=document.createElement('input');s.type='range';s.min=min;s.max=max;s.step=step;s.value=val;s.oninput=e=>fn(+e.target.value);or.appendChild(l);or.appendChild(s);};
   // colours always carry their names: never colour alone
   const swatches=(list,key)=>{list.forEach(([n,c])=>{const s=btnH(`<i class="dot" style="background:${c}"></i>${n}`,'chip'+(brush.color[key]===c?' on':''),()=>{brush.color[key]=c;buildPanel();});s.setAttribute('aria-pressed',brush.color[key]===c);or.appendChild(s);});};
+  if(stage==='leather'&&(tool==='trim'||tool==='foot')){const si=btn('See inside','chip'+(seeInside?' on':''),()=>{seeInside=!seeInside;buildPanel();wake(30);});si.setAttribute('aria-pressed',seeInside);or.appendChild(si);}
   if(stage==='throw'){const l=document.createElement('span');l.className='lbl';l.textContent='Wheel';const s=document.createElement('input');s.type='range';s.min='0.3';s.max='2';s.step='0.05';s.value=wheelSpeed;s.oninput=e=>wheelSpeed=+e.target.value;or.appendChild(l);or.appendChild(s);or.appendChild(btnH(ic('undo')+' Undo','chip',throwUndo));or.appendChild(btn('Re-centre','chip',recentre));}
   else if(tool==='slip'){swatches(SLIPS,'slip');or.appendChild(btn('Dip in slip','chip',()=>dipSlip(0.85)));sizeSlider('');}
   else if(tool==='trail'){swatches(SLIPS,'trail');sizeSlider('');}
@@ -1958,22 +2368,44 @@ function buildPanel(){
   else if(tool==='underglaze'){swatches(UNDERGLAZES,'underglaze');sizeSlider('');}
   else if(tool==='enamel'){swatches(ENAMELS,'enamel');sizeSlider('');}
   else if(tool==='luster'){swatches(LUSTERS,'luster');sizeSlider('');}
-  else if(tool==='alter'){const a=pot.alter;slider('Oval',-0.35,0.35,0.01,a.oval,v=>{a.oval=v;if(v)pot.used.add('alter');dirtyGeom=true;});or.appendChild(btn('Round again','chip',()=>{a.oval=0;dirtyGeom=true;buildPanel();}));}
+  else if(tool==='alter'){const a=pot.alter;
+    /* 9.7d the Alter bench: five chips that fit a phone (Press, Paddle, Rim, Pierce, Texture) and Done. The active chip's
+       choices open as a second small row above it, only while it is the active one */
+    const grp=AGROUP[aMode]||'press';or.classList.add('altBench');
+    AGROUPS.forEach(([g,n,first])=>or.appendChild(btn(n,'chip'+(grp===g?' on':''),()=>{if(grp!==g)aMode=aLast[g]||first;buildPanel();say(ATOOL_TIP[aMode]);})));
+    or.appendChild(btn('Done','chip done',()=>{tool='turn';buildPanel();say('Altered. Pick another tool.');}));
+    const sub=document.createElement('div');sub.id='altSub';sub.className='row scroll';const sb=(n,on,fn)=>{const b=btn(n,'chip sub'+(on?' on':''),fn);sub.appendChild(b);return b;},mode=(k)=>()=>{aMode=k;aLast[AGROUP[k]]=k;buildPanel();say(ATOOL_TIP[k]);};
+    if(grp==='press'){sb('Press',aMode==='press',mode('press'));sb('Push',aMode==='push',mode('push'));}
+    else if(grp==='paddle'){sb('Paddle',aMode==='paddle',mode('paddle'));sb('Oval',aMode==='oval',mode('oval'));
+      if(aMode==='oval'){const s=document.createElement('input');s.type='range';s.min='-0.35';s.max='0.35';s.step='0.01';s.value=a.oval;s.setAttribute('aria-label','Oval');s.style.minWidth='110px';s.oninput=e=>{a.oval=+e.target.value;if(a.oval)pot.used.add('alter');dirtyGeom=true;};sub.appendChild(s);
+        sb('Round again',false,()=>{alterSnap(false);a.oval=0;dirtyGeom=true;buildPanel();});}}
+    else if(grp==='rim'){const cr=brush.rim||'roll';[['roll','Roll'],['flare','Flare'],['split','Split'],['wave','Pie crust']].forEach(([id,n2])=>sb(n2,cr===id,()=>{brush.rim=id;buildPanel();}));if(a.rim&&a.rim.amt)sb('Plain rim',false,()=>{alterSnap(false);a.rim=null;dirtyGeom=true;buildPanel();});}
+    else if(grp==='pierce'){const cp=brush.pierce||'round';[['round','Round'],['leaf','Leaf']].forEach(([id,n2])=>sb(n2,cp===id,()=>{brush.pierce=id;buildPanel();}));}
+    else if(grp==='texture'){const cr=brush.roll||'rope';[['rope','Rope'],['dots','Dots'],['chevron','Chevron']].forEach(([id,n2])=>sb(n2,aMode==='roller'&&cr===id,()=>{brush.roll=id;aMode='roller';aLast.texture='roller';buildPanel();say(ATOOL_TIP.roller);}));sb('Chatter',aMode==='chatter',mode('chatter'));}
+    if(a.field&&(grp==='press'||grp==='paddle'))sb('Smooth it back',false,()=>{alterSnap(false);a.field=null;dirtyGeom=true;buildPanel();});
+    if(sub.children.length)or.parentNode.insertBefore(sub,or);}
   else if(tool==='facet'){const a=pot.alter;[0,5,6,8,10,12,16].forEach(n=>or.appendChild(btn(n?n+' sides':'None','chip'+(a.facets===n?' on':''),()=>{a.facets=n;if(n)pot.used.add('facet');dirtyGeom=true;scrape();buildPanel();})));slider('Depth',0.2,1,0.05,a.facetDepth,v=>{a.facetDepth=v;dirtyGeom=true;});}
   else if(tool==='flute'){const a=pot.alter;[0,8,12,16,24,32].forEach(n=>or.appendChild(btn(n?n+' flutes':'None','chip'+(a.flutes===n?' on':''),()=>{a.flutes=n;if(n)pot.used.add('flute');dirtyGeom=true;scrape();buildPanel();})));slider('Depth',0.01,0.08,0.005,a.fluteDepth,v=>{a.fluteDepth=v;dirtyGeom=true;});}
   else if(tool==='spout'){const a=pot.alter;if(a.spout){slider('Pull',0.05,0.5,0.01,a.spout.amt,v=>{a.spout.amt=v;dirtyGeom=true;});or.appendChild(btn('Remove spout','chip',()=>{a.spout=null;dirtyGeom=true;buildPanel();}));}else{const l=document.createElement('span');l.className='lbl';l.textContent='Tap the rim to pull a lip';or.appendChild(l);}}
-  else if(tool==='handle'){const cur=pot.handle?pot.handle.style:brush.handle||'strap';
-    [['strap','Strap'],['loop','Loop'],['twist','Twist'],['lugs','Ears']].forEach(([id,n])=>or.appendChild(btn(n,'chip'+(cur===id?' on':''),()=>{brush.handle=id;
-      if(pot.handle){handleSnap();const h=pot.handle,was=h.style;h.style=id;if(id==='lugs'&&was!=='lugs'){h.b=Math.max(FOOT_ROWS+1,h.a-10);h.bulge=16;}else if(id!=='lugs'&&was==='lugs'){const d2=defaultHandle(id);h.b=d2.b;h.bulge=d2.bulge;}dirtyGeom=true;}else addHandle();buildPanel();})));
-    if(pot.handle)or.appendChild(btn('Remove','chip',()=>{handleSnap();pot.handle=null;dirtyGeom=true;buildPanel();}));else or.appendChild(btn('Add a handle','chip',addHandle));}
-  else if(tool==='lid'){[[null,'No lid'],['flat','Flat'],['dome','Dome'],['pagoda','Pagoda']].forEach(([id,n])=>or.appendChild(btn(n,'chip'+((pot.lid||null)===id?' on':''),()=>{if(id&&!pot.open){say('Open the pot first.');return;}pot.lid=id;if(id)pot.used.add('lid');dirtyGeom=true;scrape();buildPanel();})));}
+  else if(tool==='handle'){const ah=activeHandle(),cur=ah?ah.style:brush.handle||'strap';
+    /* 8.7 one row at the bench: Undo (put first below), the tools, the marks inline when Mark is on, Done. The four
+       starting shapes are offered once, right after a handle goes on; Size waits behind a long press on Draw */
+    if(hFirst&&ah){const l=document.createElement('span');l.className='lbl';l.textContent='Start as';or.appendChild(l);}if(hFirst&&ah)[['strap','Strap'],['loop','Loop'],['twist','Rope'],['lugs','Ears']].forEach(([id,n])=>or.appendChild(btn(n,'chip shape'+(cur===id?' on':''),()=>{brush.handle=id;const ah2=activeHandle();
+      if(ah2){handleSnap();ah2.style=id;const round=id==='loop'||id==='twist',k=id==='twist'?0.62:id==='loop'?1.15:id==='lugs'?0.9:1;ah2.t=ah2.t.map((_,i)=>k*(1-0.28*i/(ah2.t.length-1)));ah2.w=ah2.w.map(()=>round?1:2.2);ah2.gr=ah2.gr.map(()=>round?0:0.3);dirtyGeom=true;}hFirst=false;buildPanel();})));
+    HTOOLS.forEach(([k,n])=>{const b=btn(n,'chip'+(hMode===k?' on':''),()=>{if(b._long){b._long=0;return;}hFirst=false;hMode=k;if(k!=='draw')hSizeOpen=false;buildPanel();say(ah?HTOOL_TIP[k]:'Tap Draw, then draw a handle from the pot out and back.');});or.appendChild(b);
+      if(k==='draw'){let tm=0;b.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{b._long=1;hSizeOpen=!hSizeOpen;hMode='draw';buildPanel();},520);});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>clearTimeout(tm)));b.title='Hold for size';}
+      if(k==='draw'&&hSizeOpen&&ah){const si=document.createElement('input');si.type='range';si.min='0.6';si.max='1.6';si.step='0.02';si.value=ah.size||1;si.setAttribute('aria-label','Handle size');si.style.minWidth='90px';or.appendChild(si);si.oninput=e=>((v)=>{ah.size=v;updateHandle(true);clearTimeout(ah._st);ah._st=setTimeout(()=>{updateHandle(false);wipSoon(1500);},250);})(+e.target.value);}
+      if(k==='mark'&&hMode==='mark'){const cur2=brush.hmark||'dot';[['dot','Dot'],['line','Line'],['comb','Comb'],['mark','Your mark'],...STAMPS.concat(GIFT_STAMPS.filter(s=>mode==='free'||(save.stamps||[]).includes(s))).map(s=>[s,s])].forEach(([k2,n2])=>or.appendChild(btn(n2,'chip sub'+(cur2===k2?' on':''),()=>{brush.hmark=k2;buildPanel();})));}});
+    if(!ah)or.appendChild(btn('Add a handle','chip',addHandle));
+    or.appendChild(btn('Done','chip done',()=>{hFirst=false;hSizeOpen=false;tool='turn';buildPanel();say('Handle set. Pick another tool.');}));}
+  else if(tool==='lid'){[[null,'No lid'],['flat','Flat'],['dome','Dome'],['pagoda','Pagoda']].forEach(([id,n])=>or.appendChild(btn(n,'chip'+((pot.lid||null)===id?' on':''),()=>{if(id&&!isOpen(pot)){say('Open the pot first.');return;}pot.lid=id;if(id)pot.used.add('lid');dirtyGeom=true;scrape();buildPanel();})));}
   else if(tool==='tspout'){const t=pot.tspout;or.appendChild(btn(t?'Remove spout':'Attach spout','chip'+(t?'':' on'),()=>{pot.tspout=t?null:{row:0.3,len:0.55,rise:0.1};if(!t)pot.used.add('tspout');dirtyGeom=true;scrape();buildPanel();}));
     if(t){slider('Height',0.1,0.6,0.01,t.row,v=>{t.row=v;dirtyGeom=true;});slider('Length',0.25,0.9,0.01,t.len,v=>{t.len=v;dirtyGeom=true;});}}
   else if(tool==='stamp'){STAMPS.concat(GIFT_STAMPS.filter(s=>mode==='free'||(save.stamps||[]).includes(s))).forEach(s=>or.appendChild(btn(s,'chip'+(brush.stamp===s?' on':''),()=>{brush.stamp=s;buildPanel();})));sizeSlider('Size');}
   else if(tool==='mark'){const l=document.createElement('span');l.className='lbl';l.textContent='Initials';const t=document.createElement('input');t.type='text';t.maxLength=3;t.value=save.mark||'SW';t.oninput=e=>{save.mark=e.target.value;persist();};or.appendChild(l);or.appendChild(t);sizeSlider('Size');}
   else if(def.kind==='brush')sizeSlider();
   if((def.kind==='brush'||tool==='stamp')&&stage!=='throw'){const SY=[1,2,3,4,6,8,12];or.insertBefore(btnH(ic('repeat')+(brush.sym>1?' ×'+brush.sym:' Repeat'),'chip'+(brush.sym>1?' on':''),()=>{brush.sym=SY[(SY.indexOf(brush.sym)+1)%SY.length];0;buildPanel();}),or.firstChild);}
-  if(stage!=='throw'&&stage!=='result'&&stage!=='firing'&&(def.kind==='brush'||def.kind==='tap'||decoHist.length)&&tool!=='spout'&&tool!=='foot'){const u=btnH(ic('undo'),'chip',decoUndo);u.setAttribute('aria-label','Undo');or.insertBefore(u,or.firstChild);}
+  if(stage!=='throw'&&stage!=='result'&&stage!=='firing'&&(def.kind==='brush'||def.kind==='tap'||tool==='alter'||decoHist.length)&&tool!=='spout'&&tool!=='foot'){const u=btnH(ic('undo'),'chip',decoUndo);u.setAttribute('aria-label','Undo');const as=tool==='alter'&&document.getElementById('altSub');(as||or).insertBefore(u,(as||or).firstChild);}
   if(stage==='glaze'){
     // first view: the swatches, one line about the glaze, the pot and Load the kiln. A quiet row of chips opens one
     // more control at a time. Picking a glaze dunks the pot; dragging up or down on the pot moves the dip line.
@@ -2001,6 +2433,8 @@ function buildPanel(){
     if(ctl.children.length)extra.appendChild(ctl);
     ar.parentNode.insertBefore(extra,ar);
   }
+  /* at the handle bench the stage's tool row and the big buttons step away: one row and Done */
+  const bench=stage==='leather'&&(tool==='handle'||tool==='alter');if(bench)tr.style.display='none';
   const old=document.querySelectorAll('#extraRow');old.forEach((n,i)=>{if(stage!=='glaze'||i<old.length-1)n.remove();});
   or.style.display=or.children.length?'flex':'none';
   requestAnimationFrame(markMore);
@@ -2020,13 +2454,14 @@ function buildPanel(){
     ar.appendChild(shelfOpen?btn('Put it back','act primary',putBack):btn(mode==='studio'&&order?'Deliver':'Keep','act primary',deliver));
   }
   else if(stage==='enamel'){ar.appendChild(btn('Back','act',()=>{stage='result';setStage();refreshResult();}));ar.appendChild(btn('Fire the enamels','act primary',enamelFire));}
+  ar.style.display=bench?'none':'';
 }
 let confirmBreak=false,bisqueAnim=false;
 function splash(){decoSnap('splash');const c=cx2(L.gmask),R=rng(Date.now());c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<14;i++){const x=R()*TW,y=TH*V_OUT*(0.3+R()*0.7),r=(10+R()*40)*TS;c.beginPath();c.ellipse(x,y,r,r*0.8,R()*3,0,TAU);c.fill();for(let k=0;k<10;k++){c.beginPath();c.arc(x+(R()-.5)*r*4,y+(R()-.5)*r*3,(1+R()*5)*TS,0,TAU);c.fill();}}
   if(glazeSel.g2<0){glazeSel.g2=GLAZES.findIndex((g,i)=>owns('glazes',g.id)&&i!==glazeSel.g1);}pot.used.add('splash');dirtyTex=true;buildPanel();0;}
 function toLeather(){
   if(pot.collapsed){say('Slumped · Undo or New clay');return;}
-  if(!pot.open&&!pot._warned){pot._warned=1;say('Not opened yet · tap again to keep');return;}
+  if(!isOpen(pot)&&!pot._warned){pot._warned=1;say('Not opened yet · tap again to keep');return;}
   drawRidges();stage='leather';tool='turn';setStage();0;buzz(15);
 }
 function bisqueFire(){bisqueAnim=true;stage='firing';kilnT=0;document.getElementById('wrap').classList.add('bisque');setStage();0;}
@@ -2053,7 +2488,8 @@ function refreshResult(){
   const ni=document.getElementById('nameIn');if(ni)ni.oninput=e=>{fired.customName=e.target.value;head.querySelector('.ct').textContent=e.target.value.trim()||title;};
   const pb=btnH(ic('camera')+' Save photo','chip',savePhoto);pb.style.marginTop='6px';body.appendChild(pb);
   const vb=btnH(ic('film')+' Spin video','chip',saveSpin);vb.style.cssText='margin:6px 0 0 6px';body.appendChild(vb);
-  if(!fired.glued){const kb=btnH('Break and mend it in KINTSUGI','chip',toKintsugi);kb.id='toKintsugi';kb.style.cssText='margin:6px 0 0 0';body.appendChild(kb);}
+  // the way next door sits under the card's head, open or shut, so it is seen without opening the card (v5 starts it shut)
+  if(!fired.glued){const row=document.createElement('div');row.className='kRow';const kb=btnH('Break and mend it in KINTSUGI','chip kin',toKintsugi);kb.id='toKintsugi';row.appendChild(kb);el.appendChild(row);}
   buildPanel();
 }
 function renderOrder(){
@@ -2116,7 +2552,11 @@ function drawGuide(){
   if(guideC.width!==Math.round(r.width*dp)){guideC.width=Math.round(r.width*dp);guideC.height=Math.round(r.height*dp);}
   gctx.setTransform(1,0,0,1,0,0);gctx.clearRect(0,0,guideC.width,guideC.height);
   gctx.setTransform(dp,0,0,dp,0,0);
-  if(ptr&&!ptr.orbit&&(stage==='throw'||tool==='trim')){ // show where your hand meets the clay
+  if(stage==='throw'&&fingers.size){const vr=view.getBoundingClientRect();for(const f of fingers.values()){const x=f.cx-vr.left,y=f.cy-vr.top,row=clamp(rowAtScreen(y),0,N-1),rad=HANDS.fr*SIL.ppu[row];
+    gctx.beginPath();gctx.arc(x,y,rad,0,TAU);if(f.touch){gctx.fillStyle='rgba(241,231,218,.32)';gctx.fill();}
+    gctx.lineWidth=3.5;gctx.strokeStyle='rgba(20,14,10,.55)';gctx.stroke();gctx.lineWidth=1.6;gctx.strokeStyle=f.touch?'rgba(255,236,200,.95)':'rgba(241,231,218,.8)';gctx.stroke();}}
+  if(drawPts&&drawPts.length>1){gctx.lineWidth=5;gctx.strokeStyle='rgba(20,14,10,.5)';gctx.lineCap='round';gctx.lineJoin='round';gctx.beginPath();drawPts.forEach(([x,y],i)=>i?gctx.lineTo(x,y):gctx.moveTo(x,y));gctx.stroke();gctx.lineWidth=2.5;gctx.strokeStyle='rgba(255,236,200,.9)';gctx.stroke();}
+  if(ptr&&!ptr.orbit&&tool==='trim'){ // show where your hand meets the clay
     const row=clamp(rowAtScreen(ptr.y),0,N-1),sx=SIL.ax[row]+Math.sign(ptr.x-SIL.ax[row]||1)*pot.r[row]*SIL.ppu[row];
     gctx.strokeStyle='rgba(241,231,218,.55)';gctx.lineWidth=1.5;gctx.beginPath();gctx.arc(ptr.x,ptr.y,14,0,TAU);gctx.stroke();
     if(tool==='shape'||tool==='trim'){gctx.setLineDash([3,4]);gctx.beginPath();gctx.moveTo(ptr.x,ptr.y);gctx.lineTo(sx,SIL.y[row]);gctx.stroke();gctx.setLineDash([]);}
@@ -2160,10 +2600,10 @@ let coach=null;
 const RANK={throw:0,leather:1,bisque:2,glaze:3,result:5,enamel:6};
 function stageRank(){return stage==='firing'?(bisqueAnim?1.5:pot&&pot._enamelFiring?6:4):(RANK[stage]||0);}
 const COACH=[
- {t:'Press the top centre to open',tool:'open',done:()=>stageRank()>=1||pot.open>N*0.4},
- {t:'Drag up slowly to pull',tool:'raise',done:()=>stageRank()>=1||pot.H>150||measure(pot).h>16},
- {t:'Drag the edge in to shape',tool:'shape',done:()=>stageRank()>=1||pot._shaped},
- {t:'Rib it smooth, then cut it off',act:'Cut off the wheel',done:()=>stageRank()>=1},
+ {t:'Press down into the middle to open it',done:()=>stageRank()>=1||hollowRows(pot)>N*0.4},
+ {t:'Press the wall out from inside, or slide up it',done:()=>stageRank()>=1||pot._shaped},
+ {t:'Rib it smooth',tool:'rib',done:()=>stageRank()>=1||pot._ribbed},
+ {t:'Cut it off the wheel',act:'Cut off the wheel',done:()=>stageRank()>=1},
  {t:'Fire the bisque',act:'Fire the bisque',done:()=>stageRank()>=1.5},
  {t:'Glaze it',act:'Glaze it',done:()=>stageRank()>=3},
  {t:'Pick a glaze, then load the kiln',act:'Load the kiln',done:()=>stageRank()>=4||document.getElementById('kilnPick').classList.contains('show')},
@@ -2181,7 +2621,7 @@ function coachTick(){
   if(c.act)document.querySelectorAll('#actRow button').forEach(b=>b.classList.toggle('pulse',b.textContent===c.act));
   if(c.id){const e=document.getElementById(c.id);if(e)e.classList.add('pulse');}
 }
-setInterval(coachTick,300); // the frame loop sleeps when nothing moves; the walkthrough must not
+setInterval(()=>{coachTick();if(coach===null&&performance.now()>sayUntil){const h=restHint();if(hintEl.textContent!==h)hintEl.textContent=h;}},300); // the resting hint follows the pot // the frame loop sleeps when nothing moves; the walkthrough must not
 // ====================== notebook & achievements ======================
 const ACH={first:['First firing','Fire anything at all.'],slump:['Clay remembers','Collapse a pot. Everyone does.'],tall:['Skyscraper','Fire a pot 28 cm or taller.'],wide:['Platter','Fire a piece 28 cm or wider.'],
  thin:['Eggshell','Fire a pot with walls 6 mm or thinner.'],glued:['Kiln shelf casualty','Glue a pot to the shelf with runny glaze.'],kintsugi:['Golden repair','Mend a crack with gold.'],
@@ -2210,7 +2650,7 @@ function recordFiring(){
   if(f.glued){sp('glued','Glued to the shelf',[90,70,50]);achieve('glued');}
   if(pot.cracked)sp('crack','Cooling crack',[28,22,18]);
   save.fired=(save.fired||0)+1;persist();achieve('first');if(save.fired>=10)achieve('ten');
-  const m=measure(pot);if(m.h>=28)achieve('tall');if(m.w>=28)achieve('wide');if(pot.wall*CM*10<=6)achieve('thin');
+  const m=measure(pot);if(m.h>=28)achieve('tall');if(m.w>=28)achieve('wide');if(isOpen(pot)&&thinnest(pot)*CM*10<=6)achieve('thin');
   ['spout','facet','flute','sgraffito'].forEach(t=>{if(pot.used.has(t))achieve(t);});if(pot.used.has('tilt'))achieve('tilt');
   if(save.diff==='master')achieve('master');if(potType(pot)==='teapot')achieve('teapot');if(Object.keys(save.notes).length>=15)achieve('alchemist');
 
@@ -2283,7 +2723,7 @@ async function fireTile(){
   const keep={pot,gs:Object.assign({},glazeSel),atmo:kilnAtmo,wip:wipOn,layers:LAYER_NAMES.map(n=>{const c=mkCanvas(TW,TH);c.getContext('2d').drawImage(L[n],0,0);return[n,c];})};
   wipOn=false;
   try{
-    pot={r:new Array(N).fill(40),H:100,V:0,open:N-4,wall:8,ridges:new Array(N).fill(0),seed:(Math.random()*1e9)|0,clay:'stoneware',foot:false,handle:null,used:new Set(),cracks:[],alter:{oval:0,facets:0,flutes:0,spout:null}};
+    pot={r:new Array(N).fill(40),H:100,V:0,ri:new Array(N).fill(0).map((_,j)=>j>=4?32:0),wall0:8,ridges:new Array(N).fill(0),seed:(Math.random()*1e9)|0,clay:'stoneware',foot:false,handle:null,used:new Set(),cracks:[],alter:{oval:0,facets:0,flutes:0,spout:null}};
     for(const n of LAYER_NAMES)cx2(L[n]).clearRect(0,0,TW,TH);makeBase();
     const bc=cx2(L.bump);bc.fillStyle='rgb(128,128,128)';bc.fillRect(0,0,TW,TH);bc.fillStyle='rgba(35,35,35,.9)'; // two combed lines, so the glaze shows how it breaks and pools
     for(const f of[0.38,0.62])bc.fillRect(0,TH*V_OUT*f,TW,5*TS);
@@ -2351,23 +2791,24 @@ let wakeFrames=60,resultIdle=0,frameDraws=0,frameSkips=0;
 function wake(n){wakeFrames=Math.max(wakeFrames,n||60);}
 for(const ev of['pointerdown','pointermove','pointerup','wheel','keydown','input','click'])document.addEventListener(ev,()=>wake(60),{capture:true,passive:true});
 addEventListener('resize',()=>wake(30));
+function throwSim(dt){theta+=dt*wheelSpeed*6*(REDUCED?0.35:1); // reduced motion: the wheel turns slower on screen
+  if(!pot.collapsed){handsTick(dt);ribTick(dt);pot.wobble=Math.max(0,pot.wobble-dt*D().decay*(0.6+0.4*wheelSpeed));checkCollapse(dt);}if(pot.collapsed)slump(dt);recentreCD-=dt;
+  ridgeTimer+=dt;if(ridgeTimer>0.25&&(ptr||fingers.size)){ridgeTimer=0;drawRidges();}}
 function frame(now){
   // a frame stamp can come before the last one (first frame, a tab coming back): a negative dt blew the camera to infinity
   const dt=clamp((now-last)/1000,0,.05);last=now;
   if(stage==='result'&&!ptr&&!spin&&!padP&&!pointers.size)resultIdle+=dt;else resultIdle=0;
   const covered=stage!=='firing'&&!fireJob&&!opening&&!spinRec&&!!document.querySelector('.overlay.show');
-  const moving=!!opening||!!dunk||stage==='throw'||stage==='firing'||spin||spinRec||ptr||padP||pointers.size||dirtyGeom||dirtyTex||texPend.size||fireJob||(stage==='result'&&resultIdle<30);
+  const moving=cutOn!==cutWanted()||!!opening||!!dunk||stage==='throw'||stage==='firing'||spin||spinRec||ptr||padP||pointers.size||dirtyGeom||dirtyTex||texPend.size||fireJob||(stage==='result'&&resultIdle<30);
   if(glLost||covered||(!moving&&wakeFrames<=0)){frameSkips++;audioTick(true);requestAnimationFrame(frame);return;}
   if(wakeFrames>0)wakeFrames--;frameDraws++;
-  if(stage==='throw'){theta+=dt*wheelSpeed*6*(REDUCED?0.35:1); // reduced motion: the wheel turns slower on screen
-   if(!pot.collapsed){shapeTick(dt);ribTick(dt);pot.wobble=Math.max(0,pot.wobble-dt*D().decay*(0.6+0.4*wheelSpeed));checkCollapse(dt);}if(pot.collapsed)slump(dt);recentreCD-=dt;
-    ridgeTimer+=dt;if(ridgeTimer>0.25&&ptr){ridgeTimer=0;drawRidges();}}
+  if(stage==='throw'&&!window.__kilnStep)throwSim(dt); // under test the wheel advances only by fixed steps (__kilnX.step), never by the clock
   if(spin&&stage!=='throw'&&stage!=='firing')cam.tYaw+=dt*1.6;
   if(!REDUCED&&stage==='result'&&!ptr&&!spin&&!spinRec&&!padP&&resultIdle<30)cam.tYaw+=dt*0.2*Math.min(1,(30-resultIdle)/3);
   audioTick();padTick(dt);
   if(spinRec){spinRec.t+=dt;cam.tYaw=spinRec.y0+TAU*Math.min(1,spinRec.t/spinRec.dur);cam.yaw=cam.tYaw;}
   if(dirtyGeom){updateGeometry();dirtyGeom=false;}
-  updateCamera(dt);computeSil();
+  updateCamera(dt);computeSil();updateCut();
   potGroup.rotation.y=(stage==='throw'?theta:0)+cam.yaw;
   potGroup.position.x=stage==='throw'?Math.sin(theta)*pot.wobble*6:0;
   if(dunk){dunk.t+=dt;const k=Math.min(1,dunk.t/0.5);potGroup.position.y=-pot.H*0.55*Math.sin(Math.PI*k);if(k>=1){dunk=null;potGroup.position.y=0;}}
@@ -2401,7 +2842,7 @@ function frame(now){
   if(!glLost)renderer.render(scene,camera);
   if(stage!=='glaze')gOpen=null;
   if(stage==='throw'){const s=Math.min(1,strain()/D().thr),f=document.getElementById('meterFill');document.getElementById('meterLbl').textContent=pot.collapsed?'Slumped':pot.danger>0?'Wobbling!':'Centred';f.style.width=(100-s*100)+'%';f.style.background=s<.5?'#7fb069':s<.8?'#e0a23b':'#d2493a';}
-  if(stage!=='result'&&stage!=='firing'){const m=measure(pot);const st=`${pot.lb} lb ${clayOf(pot).name.toLowerCase()}<br>${m.h.toFixed(1)} cm tall<br>${m.w.toFixed(1)} cm wide${pot.open?`<br>walls ${(pot.wall*CM*10).toFixed(0)} mm`:''}<br><span style="opacity:.7">${potType(pot)}</span>`;const se=document.getElementById('stats');if(se._h!==st){se.innerHTML=st;se._h=st;}}
+  if(stage!=='result'&&stage!=='firing'){const m=measure(pot);const st=`${pot.lb} lb ${clayOf(pot).name.toLowerCase()}<br>${m.h.toFixed(1)} cm tall<br>${m.w.toFixed(1)} cm wide${isOpen(pot)?`<br>walls ${(thinnest(pot)*CM*10).toFixed(0)} mm`:''}<br><span style="opacity:.7">${potType(pot)}</span>`;const se=document.getElementById('stats');if(se._h!==st){se.innerHTML=st;se._h=st;}}
   coachTick();drawGuide();renderOrder();
   requestAnimationFrame(frame);
 }
@@ -2420,10 +2861,10 @@ document.getElementById('loading').remove();
   no.onclick=()=>{if(!sure){sure=true;no.textContent='Tap again to let it go';setTimeout(()=>{sure=false;no.textContent='Let it go';},3000);return;}done();wipClear();0;};
 })();
 requestAnimationFrame(frame);
-window.__kilnX={fitView,setZoom,get atFit(){return Math.abs(cam.zoom-1)<0.02&&Math.abs(cam.panX)<1;},clearInsets,ringMap:(x,y)=>{const row=clamp(rowAtScreen(y),0,N-1);return{row,ax:SIL.ax[row],ppu:SIL.ppu[row],r:rAt(pot,row),silY:[SIL.y[0],SIL.y[N-1]]};},addHandle,get rings(){return hRings.map(d=>({r:d.dataset.r,shown:d.style.display==='block',x:parseFloat(d.style.left),y:parseFloat(d.style.top)}));},get wipRestoring(){return wipRestoring;},wareList,toWareBoard,get wareCache(){return wareCache;},get loadPending(){return loadPending;},REGULARS,nextRegular,regDelivered,fireTile,get tileLast(){return tileLast;},tilePick,kilnModels:()=>loadKilns().then(()=>Object.fromEntries(Object.entries(KILN_MODELS).map(([k,m])=>[k,m.userData.real]))),get kilnShown(){return!!kilnShown;},get opening(){return opening&&{t:opening.t,dur:opening.dur,raku:opening.raku};},three:{THREE,scene,potGroup,potMesh,potMat,camera,get env(){return studioEnv;}},get frames(){return{draws:frameDraws,skips:frameSkips,pending:texPend.size};},get glLost(){return glLost;},get glRestores(){return glRestores;},TW,TS,get tier(){return TIER_INFO;},canvasHash,get fireLast(){return fireLast;},decoUndo,decoHist,saveSpin,dailyOrder,shelfItems,openPiece,putBack,get shelfOpen(){return shelfOpen;},get spinRec(){return spinRec;},wipSave,wipLoad,get wipLast(){return wipLast;},get wipOn(){return wipOn;},set wipOn(v){wipOn=v;}};
+window.__kilnX={step(n,dt=1/60){for(let i=0;i<n;i++){if(stage==='throw')throwSim(dt);if(dirtyGeom){updateGeometry();dirtyGeom=false;}}computeSil();wake(10);return pot.H;},get bumpSum(){const d=cx2(L.bump).getImageData(0,0,TW,TH).data;let s=0;for(let i=0;i<d.length;i+=16)s+=d[i];return s;},markHandle,set hMode(v){hMode=v;buildPanel();},get hMode(){return hMode;},hitHandle,rowAt:sy=>rowAtScreen(sy),get handleData(){return allHandles().map(h=>JSON.parse(JSON.stringify(h)));},get hActive(){return hActive;},get handsLast(){return handsLast;},get cutOn(){return cutOn;},set seeInside(v){seeInside=v;buildPanel();},get fingers(){return[...fingers.values()].map(f=>({side:f.side,touch:f.touch}));},HANDS,fitView,setZoom,get atFit(){return Math.abs(cam.zoom-1)<0.02&&Math.abs(cam.panX)<1;},clearInsets,ringMap:(x,y)=>{const row=clamp(rowAtScreen(y),0,N-1);return{row,ax:SIL.ax[row],ppu:SIL.ppu[row],r:rAt(pot,row),silY:[SIL.y[0],SIL.y[N-1]]};},addHandle,get rings(){return hRings.map(d=>({r:d.dataset.r,shown:d.style.display==='block',x:parseFloat(d.style.left),y:parseFloat(d.style.top)}));},get wipRestoring(){return wipRestoring;},wareList,toWareBoard,get wareCache(){return wareCache;},get loadPending(){return loadPending;},REGULARS,nextRegular,regDelivered,fireTile,get tileLast(){return tileLast;},tilePick,kilnModels:()=>loadKilns().then(()=>Object.fromEntries(Object.entries(KILN_MODELS).map(([k,m])=>[k,m.userData.real]))),get kilnShown(){return!!kilnShown;},get opening(){return opening&&{t:opening.t,dur:opening.dur,raku:opening.raku};},three:{THREE,scene,potGroup,potMesh,potMat,camera,get env(){return studioEnv;}},get frames(){return{draws:frameDraws,skips:frameSkips,pending:texPend.size};},get glLost(){return glLost;},get glRestores(){return glRestores;},TW,TS,get tier(){return TIER_INFO;},canvasHash,get fireLast(){return fireLast;},decoUndo,decoHist,saveSpin,dailyOrder,shelfItems,openPiece,putBack,get shelfOpen(){return shelfOpen;},get spinRec(){return spinRec;},wipSave,wipLoad,get wipLast(){return wipLast;},get wipOn(){return wipOn;},set wipOn(v){wipOn=v;}};
 window.__kiln={get pot(){return pot;},get stage(){return stage;},get fired(){return fired;},glazeSel,potType,measure,cam,setTool:t=>{tool=t;buildPanel();},
   setStage:s=>{stage=s;setStage();},setOrder:o=>{order=o;mode='studio';},ORDER_TEMPLATES,save,brush,hitPot,L,fire,openAt,raise,
-  get mode(){return mode;},set mode(v){mode=v;},potCutout,toKintsugi,setKiln:k=>kilnSel=k,dirty:()=>{dirtyGeom=dirtyTex=true;}};
+  get mode(){return mode;},set mode(v){mode=v;},potCutout,kintsugiPicture,toKintsugi,setKiln:k=>kilnSel=k,dirty:()=>{if(pot.open!=null||pot.wall!=null)migratePot(pot);dirtyGeom=dirtyTex=true;},migratePot,profilePoints};
 </script>
 </body>
 </html>
