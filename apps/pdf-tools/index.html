@@ -762,6 +762,7 @@ tr:last-child td{border-bottom:0}
   transform:translate(-50%, 8px);
   z-index:60;
   max-width:min(90vw, 28rem);
+  width:max-content; /* left:50% halves the room a shrink-to-fit box gets; without this a two-line toast squeezes into a circle over the page */
   padding:var(--s3) var(--s5);
   font-size:var(--t-sm);
   font-weight:550;
@@ -1383,6 +1384,27 @@ body{
 .hero .trust svg{margin-top:2px}
 .proof{margin-top:var(--s3); font-size:var(--t-sm); color:var(--ink-2)}
 
+/* The promise under the file picker: one line, and the long text one tap
+   down in the same box. The summary is the whole 48px row. */
+.promise{margin:0 0 var(--s4); max-width:var(--measure)}
+.promise summary{
+  display:flex; align-items:center; gap:var(--s2);
+  min-height:48px; padding:var(--s2) var(--s4);
+  font-size:var(--t-sm); line-height:var(--lh-snug); color:var(--ink-2);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-ctl);
+  cursor:pointer; list-style:none;
+}
+.promise summary::-webkit-details-marker{display:none}
+.promise summary svg{width:16px; height:16px; flex:none; color:var(--accent-deep)}
+.promise summary b{color:var(--ink); font-weight:600}
+.promise summary .more{margin-left:auto; flex:none; color:var(--accent-deep); font-weight:600; text-decoration:underline}
+.promise[open] summary{border-bottom-left-radius:0; border-bottom-right-radius:0}
+.promise-body{padding:var(--s4); border:1px solid var(--line); border-top:0;
+  border-radius:0 0 var(--r-ctl) var(--r-ctl); background:var(--surface)}
+.promise-body > p:first-child{color:var(--ink-2); margin:0}
+.promise-body .trust{display:flex; align-items:flex-start; margin-top:var(--s4)}
+.promise-body .trust svg{margin-top:2px}
+
 /* ── Add / drop zone ───────────────────────────────────────────────────── */
 /* The Add button used to be a 189px control floating in a 382px card with no
    hint that a drop would work, and a PDF dropped on the window navigated
@@ -1535,6 +1557,30 @@ body{
 
   <div class="hero">
     <h2>Merge, split, rotate, nothing uploaded</h2>
+  </div>
+
+  <section class="card" id="addCard">
+    <h2>Add files</h2>
+    <div class="dropzone" id="dropZone">
+      <button class="btn primary big" id="addBtn" type="button">📄 Add PDF file(s)</button>
+      <p class="hint">…or drag PDFs and drop them here. Add one file to reorder, rotate,
+        delete pages or split it. Add several to merge them, pages interleave
+        however you arrange them.</p>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" class="hidden" multiple>
+    <div id="loadReport"></div>
+    <div id="fileListBox" class="hidden">
+      <h3 id="fileCount" class="sub"></h3>
+      <ul class="plain" id="fileList" role="list" aria-labelledby="fileCount"></ul>
+    </div>
+  </section>
+
+  <!-- The promise is one line under the file picker; the long text is one
+       tap down, folded right here, word for word what the first screen said. -->
+  <details class="promise noprint" id="privacyMore">
+    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <b>Your documents never leave this device</b> <span class="more">How</span></summary>
+    <div class="promise-body">
     <p>The popular PDF sites run your tax returns and contracts through their servers.
       This page does the same jobs <strong>entirely in your browser</strong>, your documents
       never leave this device.</p>
@@ -1559,23 +1605,8 @@ body{
       the privacy part: turn your Wi-Fi off, reload this page, and merge a file. It still
       works, because the whole app is already stored on your device.
       <a href="privacy.html">What we do and don't collect</a>.</p>
-  </div>
-
-  <section class="card" id="addCard">
-    <h2>Add files</h2>
-    <div class="dropzone" id="dropZone">
-      <button class="btn primary big" id="addBtn" type="button">📄 Add PDF file(s)</button>
-      <p class="hint">…or drag PDFs and drop them here. Add one file to reorder, rotate,
-        delete pages or split it. Add several to merge them, pages interleave
-        however you arrange them.</p>
     </div>
-    <input type="file" id="fileInput" accept="application/pdf,.pdf" class="hidden" multiple>
-    <div id="loadReport"></div>
-    <div id="fileListBox" class="hidden">
-      <h3 id="fileCount" class="sub"></h3>
-      <ul class="plain" id="fileList" role="list" aria-labelledby="fileCount"></ul>
-    </div>
-  </section>
+  </details>
 
   <section class="card">
     <h2 id="pagesHead">Pages, in output order</h2>

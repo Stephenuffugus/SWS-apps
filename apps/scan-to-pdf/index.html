@@ -462,6 +462,31 @@ footer.colophon a:hover{color:var(--accent-deep)}
 .trust svg{width:16px; height:16px; flex:none; color:var(--accent-deep)}
 .trust b{color:var(--ink); font-weight:600}
 
+/* The promise under the scan buttons: one line, and the long text one tap
+   down in the same box. The summary is the whole 48px row, so a thumb that
+   lands anywhere on the promise opens it. */
+.hero .addrow{margin-top:var(--s4)}
+.hero .hint{font-size:var(--t-sm)}
+.promise{margin-top:var(--s3); max-width:var(--measure)}
+.promise summary{
+  display:flex; align-items:center; gap:var(--s2);
+  min-height:48px; padding:var(--s2) var(--s4);
+  font-size:var(--t-sm); line-height:var(--lh-snug); color:var(--ink-2);
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-ctl);
+  cursor:pointer; list-style:none;
+}
+.promise summary::-webkit-details-marker{display:none}
+.promise summary svg{width:16px; height:16px; flex:none; color:var(--accent-deep)}
+.promise summary b{color:var(--ink); font-weight:600}
+.promise summary .more{margin-left:auto; flex:none; color:var(--accent-deep); font-weight:600; text-decoration:underline}
+.promise[open] summary{border-bottom-left-radius:0; border-bottom-right-radius:0}
+.promise-body{padding:var(--s4); border:1px solid var(--line); border-top:0;
+  border-radius:0 0 var(--r-ctl) var(--r-ctl); background:var(--surface)}
+.promise-body p{font-size:var(--t-sm); margin:0 0 var(--s3)}
+.promise-body p:last-child{margin-bottom:0}
+.promise-body .trust{display:flex; align-items:flex-start}
+.promise-body .trust svg{margin-top:2px}
+
 /* ── 5. Surfaces ────────────────────────────────────────────────────────── */
 section.card,.card{
   background:var(--surface);
@@ -772,6 +797,7 @@ tr:last-child td{border-bottom:0}
   transform:translate(-50%, 8px);
   z-index:60;
   max-width:min(90vw, 28rem);
+  width:max-content; /* left:50% halves the room a shrink-to-fit box gets; without this a two-line toast squeezes into a circle over the page */
   padding:var(--s3) var(--s5);
   font-size:var(--t-sm);
   font-weight:550;
@@ -1542,12 +1568,23 @@ body{
   <main id="main">
 
   <div class="hero noprint">
-    <h2>Your documents never leave your device</h2>
-    <p>Photograph the pages, get one clean PDF. No upload to a stranger's server,
+    <h2>Photograph the pages, get one clean PDF</h2>
+    <div class="addrow">
+      <button class="btn primary big" id="camBtn" type="button"><span aria-hidden="true">📷</span> Scan pages</button>
+      <button class="btn big" id="libBtn" type="button"><span aria-hidden="true">🖼</span> Choose from photos</button>
+    </div>
+    <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" multiple>
+    <input type="file" id="libInput" accept="image/*" class="hidden" multiple>
+    <input type="file" id="retakeInput" accept="image/*" class="hidden">
+    <p class="hint hidden" id="addStatus"></p>
+    <!-- The promise is one line under the button; the long text is one tap
+         down, folded right here, word for word what the first screen said. -->
+    <details class="promise" id="privacyMore">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6.5v5c0 4.6 3.2 8.3 8 9.5 4.8-1.2 8-4.9 8-9.5v-5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <b>Your documents never leave your device</b> <span class="more">How</span></summary>
+      <div class="promise-body">
+        <p>No upload to a stranger's server,
       no watermark, no "3 free scans" ransom. <strong>Free means free.</strong></p>
-  </div>
-
-  <section class="card noprint">
     <p class="trust">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6.5v5c0 4.6 3.2 8.3 8 9.5 4.8-1.2 8-4.9 8-9.5v-5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
       <span><b>Switch the phone to airplane mode and scan anyway, it works.</b>
@@ -1566,23 +1603,9 @@ body{
       you at an account and a cloud instead. This does the same job in a browser
       tab. CamScanner Premium is $4.99 a week; this is $0, with nothing to cancel
       and no purchase surface anywhere in the app.</p>
-  </section>
-
-  <section class="card noprint">
-    <div class="addrow">
-      <button class="btn primary big" id="camBtn" type="button"><span aria-hidden="true">📷</span> Take a photo</button>
-      <button class="btn big" id="libBtn" type="button"><span aria-hidden="true">🖼</span> Choose from photos</button>
-    </div>
-    <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" multiple>
-    <input type="file" id="libInput" accept="image/*" class="hidden" multiple>
-    <input type="file" id="retakeInput" accept="image/*" class="hidden">
-    <p class="hint">Fill the frame with the page, shadow-free. <b>Up to 100 pages</b> in
-      one PDF, and up to 150 MB of photos in one sitting, you'll be told the moment
-      either one stops you, not afterwards. Every photo is resized to <b>2600px on the
-      long edge</b> (about 230 dpi on Letter) so the file stays emailable. Nothing
-      else is counted, capped, watermarked or held back for a paid tier.</p>
-    <p class="hint hidden" id="addStatus"></p>
-  </section>
+      </div>
+    </details>
+  </div>
 
   <section class="card" id="pagesCard">
     <div class="pagesbar noprint">
@@ -1601,6 +1624,11 @@ body{
     <p class="hint noprint" id="emptyHint">Pages appear here, tax forms, receipts,
       kids' art, the lease you should really have a copy of. Tap any page to see it
       full size and check it, turn it, retake just that one, or delete it.</p>
+    <p class="hint noprint" id="limitsHint">Fill the frame with the page, shadow-free. <b>Up to 100 pages</b> in
+      one PDF, and up to 150 MB of photos in one sitting, you'll be told the moment
+      either one stops you, not afterwards. Every photo is resized to <b>2600px on the
+      long edge</b> (about 230 dpi on Letter) so the file stays emailable. Nothing
+      else is counted, capped, watermarked or held back for a paid tier.</p>
   </section>
 
   <section class="card noprint">

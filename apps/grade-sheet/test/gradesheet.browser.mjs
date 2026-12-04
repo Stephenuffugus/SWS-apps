@@ -21,8 +21,8 @@ await withApp('grade-sheet', async ({ page, errors }) => {
   await page.waitForTimeout(500);
   ok('welcome names the promise',
     (await page.innerText('body')).includes('never sent anywhere'));
-  ok('the backup warning is present before anything is typed',
-    await page.locator('.keepline').count() === 1);
+  ok('a first visit meets Add your first class, not the backup warning',
+    await page.locator('.keepline').count() === 0);
 
   /* ── add a class ── */
   await click('Add your first class');
@@ -33,6 +33,8 @@ await withApp('grade-sheet', async ({ page, errors }) => {
   await page.locator('dialog button[type="submit"]').click();
   await page.waitForTimeout(350);
   ok('lands on the paste screen', (await page.innerText('body')).includes('Paste anything'));
+  ok('the backup warning appears once the first class exists',
+    await page.locator('.keepline').count() === 1);
 
   /* ── paste a roster, the way a copied spreadsheet actually arrives ── */
   const roster = 'Student\tID\nMoreno, Jacob\t4412\nNguyen, Ada\t4418\nOsei, Malik\t4420\n'

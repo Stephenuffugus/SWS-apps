@@ -141,6 +141,11 @@ async function undo() {
 function renderKeepline() {
   const box = $('#keepline');
   box.textContent = '';
+  /* A first visit has nothing to back up, so it meets "Add your first class",
+     not a pink warning. The line comes back, unchanged, the moment one class
+     exists, and it stays for a book the browser erased (the wiped screen). */
+  box.hidden = !book.classIndex.length && view !== 'wiped';
+  if (box.hidden) return;
   const days = book.lastBackupAt
     ? Math.floor((Date.now() - Date.parse(book.lastBackupAt)) / 86400000) : null;
   const stale = days === null || days >= 7;
@@ -254,13 +259,13 @@ function trustBadge() {
 function vWelcome(m) {
   m.append(
     el('h2', {}, 'A gradebook that stays on this computer'),
+    el('div', { class: 'rowline', style: 'margin:12px 0 16px' },
+      el('button', { class: 'btn primary', style: 'min-height:52px', onclick: addClass }, 'Add your first class')),
     el('p', { class: 'muted', style: 'max-width:38rem' },
       'Paste your class lists in, mark a class in a few seconds between periods, and print what you need. Your students’ names and marks are stored by this browser, on this computer, and are never sent anywhere.'),
     el('p', { class: 'muted', style: 'max-width:38rem' },
       el('b', {}, 'About 20 seconds a class once the list is on screen.'),
       ' Twenty-five classes is under ten minutes, once, in August.'),
-    el('div', { class: 'rowline', style: 'margin-top:16px' },
-      el('button', { class: 'btn primary', onclick: addClass }, 'Add your first class')),
     trustBadge(),
     el('p', { class: 'muted', style: 'margin-top:16px;font-size:.85rem;max-width:38rem' },
       'Before you type real student names into this, or into anything else, check your school’s policy on classroom software.'),
