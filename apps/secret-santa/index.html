@@ -460,6 +460,16 @@ footer.colophon a:hover{color:var(--accent-deep)}
 }
 .trust svg{width:16px; height:16px; flex:none; color:var(--accent-deep)}
 .trust b{color:var(--ink); font-weight:600}
+/* The long privacy text, one tap down under the names box. The summary is a
+   48px row so a thumb can open it; the promise itself stays one line on top. */
+.privfold{margin:var(--s3) 0 var(--s4); font-size:var(--t-sm); color:var(--ink-2)}
+.privfold summary{display:flex; align-items:center; min-height:48px; padding:0 var(--s1);
+  color:var(--accent-deep); font-weight:600; cursor:pointer; text-decoration:underline;
+  text-underline-offset:0.18em}
+.privfold p{margin:0 var(--s1) var(--s2); line-height:var(--lh-snug)}
+.privfold summary::-webkit-details-marker{display:none}
+.privfold summary::before{content:"\25B8"; margin-right:var(--s2); text-decoration:none; display:inline-block}
+.privfold[open] summary::before{content:"\25BE"}
 
 /* ── 5. Surfaces ────────────────────────────────────────────────────────── */
 section.card,.card{
@@ -1535,7 +1545,7 @@ body{
   <div id="organizer">
     <p class="trust noprint">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6.5v5c0 4.6 3.2 8.3 8 9.5 4.8-1.2 8-4.9 8-9.5v-5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
-      <span><b>No email addresses. Not yours, not theirs.</b> The names, the no-match rules and the finished draw are saved only in this browser, there is no account, no sign-in and nowhere to send them. Each private link carries one person's name and their match and nothing else, so handing someone their link never shows them anybody else's.</span>
+      <span><b>No emails. Not yours, not theirs.</b></span>
     </p>
 
     <section class="card noprint">
@@ -1548,13 +1558,18 @@ body{
       <h2>Who's in?</h2>
       <p class="sub">Three people or more. Kept here until you clear it, so you can close the tab and come back.</p>
       <label class="f"><span>Everyone's names, one per line</span>
-        <textarea id="names" placeholder="Mom
+        <textarea id="names" rows="4" placeholder="Mom
 Dad
-Jessie
-Stephen"></textarea></label>
+Milo
+Juniper"></textarea></label>
       <p class="warn hidden" id="namesNote"></p>
       <div class="saverow"><span data-saved-flag></span></div>
     </section>
+
+    <details class="privfold noprint" id="privacyMore">
+      <summary>How your names stay private</summary>
+      <p>The names, the no-match rules and the finished draw are saved only in this browser, there is no account, no sign-in and nowhere to send them. Each private link carries one person's name and their match and nothing else, so handing someone their link never shows them anybody else's.</p>
+    </details>
 
     <section class="card noprint">
       <h2>No-match rules</h2>
@@ -1632,7 +1647,7 @@ Stephen"></textarea></label>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<footer class="colophon">Drawn on your device, no emails harvested, no accounts, no ads.<br>A free tool by <a href="../" style="color:inherit">Sky Wolf Studio</a> &middot; <a href="privacy.html" style="color:inherit">Privacy</a> &middot; <a href="mailto:stephenfurpahs@gmail.com?subject=Feedback%3A%20Secret%20Santa" style="color:inherit">Feedback</a></footer>
+<footer class="colophon">Drawn on your device, no emails harvested, no accounts, no ads.<br>A free tool by <a href="../" style="color:inherit">Sky Wolf Studio</a> &middot; <a href="privacy.html" style="color:inherit">Privacy</a> &middot; <a href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20Secret%20Santa" style="color:inherit">Feedback</a></footer>
 
 <dialog id="qrDlg" aria-labelledby="qrTitle">
   <h3 id="qrTitle">Scan for your private reveal</h3>

@@ -39,7 +39,7 @@ await withApp('coverage', async ({ page, errors }) => {
   if (count !== '1') throw new Error('saved deal did not survive reload, count: ' + count);
 
   const tag = (await page.textContent('.buildtag')).trim();
-  if (tag !== 'coverage-v2') throw new Error('build tag missing or wrong: ' + tag);
+  if (tag !== 'coverage-v3') throw new Error('build tag missing or wrong: ' + tag);
 
   if (errors.length) throw new Error('page errors: ' + errors.join(' | '));
   console.log('smoke pass: empty start, save gate, verdict ' + dscr + ', reload survived, ' + tag);

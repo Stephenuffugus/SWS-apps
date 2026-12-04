@@ -5,7 +5,10 @@
    shell itself goes network-first so a deploy reaches everyone on their
    next open. External API calls (NASA, launches, meteor networks) are
    deliberately untouched: live data must not go stale. */
-const CACHE = 'astravault-v7';
+/* astravault-v8: two strings in the entry bundle (the lock's wrong-word line and
+   the feedback address) were edited in place, so that file's name no longer
+   matches a hash of its content. This bump is what makes phones fetch it again. */
+const CACHE = 'astravault-v8';
 const SHELL = '/astravault/';
 
 self.addEventListener('install', () => {

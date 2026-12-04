@@ -3,7 +3,7 @@
 **Project:** Phone-first DSCR loan qualification screener for investor-focused loan officers, plus a buyer-distribution layer.
 **Studio:** SWS Strategic Media LLC / Sky Walk Studio
 **User zero:** Ryan, loan officer, Diamond Edge Financial. Real estate license. Investor buyers only, no owner-occupy. Markets: Sherman Oaks, Burbank, Thousand Oaks, LA; some Sacramento. Works almost entirely from his phone. Pays for Salesforce, uses nothing else.
-**Session origin:** Strategy developed in Claude chat with Stephen; this handoff moves the build into the Codespace. `DEAL-SCREENER-PLAN.md` should sit next to this file, it is the authoritative math and product spec for the screener. Read it before writing code.
+**Session origin:** Strategy developed in Claude chat with the owner; this handoff moves the build into the Codespace. `DEAL-SCREENER-PLAN.md` should sit next to this file, it is the authoritative math and product spec for the screener. Read it before writing code.
 
 ---
 
@@ -49,9 +49,9 @@ Ship 1-3, put it in Ryan's hands, then continue. Do not build 4-7 before he has 
 - **No borrower PII.** In-app notice: no names, SSNs, account numbers. The tool models properties, not people. Deal records: address optional and marked as such.
 - **NMLS gate:** share/digest functions stay locked until an NMLS ID is entered. Compliance is structural, not voluntary.
 - **Disclaimer block on every shared asset:** "Estimates only. Not a commitment to lend. Rates and terms subject to change, credit approval, and underwriting. Figures based on user-entered assumptions." Plus NMLS + brokerage identification.
-- **Never build:** contract/legal-document generation (UPL exposure: Stephen has explicitly ruled this out), auto-dialing or AI voice calling (TCPA, per-call statutory damages), MLS scraping (MetroList/CRMLS require broker-authorized IDX agreements, all inputs are typed or pasted).
+- **Never build:** contract/legal-document generation (UPL exposure: the owner has explicitly ruled this out), auto-dialing or AI voice calling (TCPA, per-call statutory damages), MLS scraping (MetroList/CRMLS require broker-authorized IDX agreements, all inputs are typed or pasted).
 - **Never hardcode** regulatory thresholds, ADU rules, transfer-tax triggers, or tax rates as law. Defaults are editable inputs with verify-notes.
-- Ryan is responsible for his own regulatory compliance as the licensed originator; the shared assets should go through Diamond Edge's marketing/compliance review before first client use. One-page plain-English agreement between Stephen and Ryan still to be drafted (IP: Stephen owns; Ryan gets free perpetual license; no warranty; feedback usable).
+- Ryan is responsible for his own regulatory compliance as the licensed originator; the shared assets should go through Diamond Edge's marketing/compliance review before first client use. One-page plain-English agreement between the owner and Ryan still to be drafted (IP: the owner owns; Ryan gets free perpetual license; no warranty; feedback usable).
 
 ## 6. Math quick reference (authoritative version: plan §3)
 
