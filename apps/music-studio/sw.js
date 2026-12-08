@@ -2,10 +2,10 @@
    never strands on a stale device. Bump CACHE with every shipped change or
    nobody who already installed will ever receive it.
 
-   The whole app is one 228KB file with no assets and no network calls of its
-   own, so once this is installed the studio works with the wifi off entirely,
-   which is the point: a sequencer you can open on a bus. */
-var CACHE = 'studio-v3';
+   Everything the app asks for is on its own site. The sounds under samples/
+   are not precached (13 MB): each one is kept the first time it is played, so
+   a song that has been heard once plays again with the wifi off. */
+var CACHE = 'studio-v4';
 var ASSETS = [
   './',
   'index.html',
@@ -13,7 +13,10 @@ var ASSETS = [
   'icon-192.png',
   'icon-512.png',
   'icon-maskable-512.png',
-  'manifest.webmanifest'
+  'manifest.webmanifest',
+  'fonts/BebasNeue-400-latin.woff2',
+  'fonts/DMMono-400-latin.woff2',
+  'fonts/DMMono-500-latin.woff2'
 ];
 
 self.addEventListener('install', function (e) {
@@ -39,10 +42,6 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
-  /* Google Fonts is the one external thing this app loads. Let it cache like
-     any other asset; if it never arrives the CSS falls back and the studio is
-     merely less pretty, not broken. */
-
   if (req.mode === 'navigate' || /\.html$/.test(req.url)) {
     e.respondWith(
       fetch(req).then(function (res) {
@@ -58,8 +57,11 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(
     caches.match(req).then(function (m) {
       return m || fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        /* keep only whole, good answers: a stored failure would stay a silent button */
+        if (res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
         return res;
       });
     })

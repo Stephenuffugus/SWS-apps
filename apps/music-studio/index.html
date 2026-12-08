@@ -11,9 +11,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/BebasNeue-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/BebasNeue-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/DMMono-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/DMMono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/DMMono-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/DMMono-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#0d100c;--sage:#7ab356;--gold:#c8a84b;--cream:#e8dcc8;--muted:#8a9178;--dark:#1a1e16;--cell:rgba(36,42,30,.6);--cell-db:rgba(50,58,42,.7);--cell-on:rgba(122,179,86,.85);--border:rgba(74,124,53,.2)}
 html,body{background:var(--bg);color:var(--cream);font-family:'DM Mono',monospace;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-tap-highlight-color:transparent}
@@ -242,6 +246,35 @@ select.gs-btn{-webkit-appearance:none;appearance:none;background-image:url("data
 .gs-hum-dots div.done{background:rgba(232,160,191,.7);border-color:#E8A0BF}
 .gs-hum-dots div.note{background:rgba(122,179,86,.85);border-color:var(--sage)}
 
+/* The grid: labels stay put when a wide grid is scrolled */
+.gs-label{position:sticky;left:0;background:#0a0c08;z-index:2;overflow:hidden}
+.gs-grid.paged .gs-cell{display:none}
+.gs-grid.paged[data-page="0"] .gs-cell[data-p="0"],
+.gs-grid.paged[data-page="1"] .gs-cell[data-p="1"],
+.gs-grid.paged[data-page="2"] .gs-cell[data-p="2"],
+.gs-grid.paged[data-page="3"] .gs-cell[data-p="3"],
+.gs-grid.paged[data-page="4"] .gs-cell[data-p="4"],
+.gs-grid.paged[data-page="5"] .gs-cell[data-p="5"],
+.gs-grid.paged[data-page="6"] .gs-cell[data-p="6"],
+.gs-grid.paged[data-page="7"] .gs-cell[data-p="7"],
+.gs-grid.paged[data-page="8"] .gs-cell[data-p="8"],
+.gs-grid.paged[data-page="9"] .gs-cell[data-p="9"],
+.gs-grid.paged[data-page="10"] .gs-cell[data-p="10"],
+.gs-grid.paged[data-page="11"] .gs-cell[data-p="11"],
+.gs-grid.paged[data-page="12"] .gs-cell[data-p="12"],
+.gs-grid.paged[data-page="13"] .gs-cell[data-p="13"],
+.gs-grid.paged[data-page="14"] .gs-cell[data-p="14"],
+.gs-grid.paged[data-page="15"] .gs-cell[data-p="15"]{display:block}
+.gs-pager{display:flex;gap:4px;align-items:center;padding:0 0 6px}
+.gs-pager span{font-size:.65rem;color:var(--muted);width:32px}
+.gs-grid.paged .gs-label{font-size:.6rem;white-space:normal;text-align:right;line-height:1.1;padding-right:2px;letter-spacing:-.03em}
+.gs-page{flex:1;min-height:48px;min-width:0;background:rgba(26,31,23,.8);border:1.5px solid var(--border);border-radius:8px;color:var(--muted);font-family:'DM Mono',monospace;font-size:.75rem;cursor:pointer}
+.gs-page.on{border-color:var(--gold);color:var(--gold);background:rgba(200,168,75,.1)}
+.gs-oct{display:flex;gap:2px}
+.gs-oct .gs-mute{font-size:.65rem;padding:6px 8px;min-height:36px}
+select.gs-sound{font-size:.65rem;padding:4px 6px;max-width:90px;background:rgba(26,31,23,.8);color:var(--cream);border-radius:4px;min-height:36px}
+.gs-vol{width:40px}
+
 /* Mobile breakpoints */
 @media(max-width:480px){
   .gs-starter-grid{grid-template-columns:repeat(2,1fr)}
@@ -259,6 +292,29 @@ select.gs-btn{-webkit-appearance:none;appearance:none;background-image:url("data
   .gs-circle{padding:10px}
   .gs-sampler{padding:10px}
   select.gs-btn{max-width:none!important}
+}
+
+/* A phone: nothing scrolls sideways, and the buttons are a finger wide.
+   Each layer's head takes two or three rows: name and picture, then controls. */
+@media(max-width:699px){
+  .gs-btn,.gs-sec{min-width:48px;justify-content:center}
+  .gs-sections{flex-wrap:wrap}
+  .gs-sec{padding:6px 8px}
+  .gs-layer-head{flex-wrap:wrap;gap:4px;padding:6px 8px}
+  .gs-layer-name{flex:0 0 76px;order:-2}
+  .gs-layer-mini{order:-1;flex:1 0 calc(100% - 84px);height:24px}
+  .gs-chip,.gs-oct .gs-mute{min-width:48px;min-height:48px}
+  .gs-oct{gap:4px}
+  select.gs-sound{flex:1 1 96px;max-width:none;min-height:48px;font-size:.75rem}
+  .gs-vol{flex:1 1 70px;width:70px;min-width:0;height:48px;order:3}
+  .gs-layer-head>.gs-mute:not(.gs-sound),.gs-layer-head>.gs-solo{order:2;min-width:64px}
+  /* a line break, so M, S and volume always sit together */
+  .gs-layer:not(.ly-drums) .gs-layer-head::after{content:'';order:1;flex:0 0 100%}
+  .gs-transport .gs-btn{flex:1 0 auto}
+  .gs-transport .gs-bpm{order:1;flex:1 0 100%}
+  .gs-transport .gs-bpm input[type=range]{flex:1;width:auto}
+  .gs-grid-wrap{padding:4px}
+  .gs-grid-wrap select{min-height:48px!important;min-width:56px}
 }
 </style>
 </head>
@@ -541,6 +597,7 @@ select.gs-btn{-webkit-appearance:none;appearance:none;background-image:url("data
     <a class="gs-btn" id="tipBtn" target="_blank" rel="noopener" style="display:none;text-decoration:none">&hearts; Tip jar</a>
     <button class="gs-btn" id="swsInstall" type="button" style="display:none">&#10515; Add to home screen</button>
   </p>
+  <p class="gs-credits" style="margin:12px auto 0;max-width:560px;line-height:1.6">Instrument sounds: FluidR3 GM soundfont, CC BY 3.0, from the midi-js-soundfonts project (some notes are changed in pitch). Drums: Versilian Community Sample Library, public domain. <a href="samples/LICENCES.txt">Full licences</a></p>
   <p id="buildTag" style="margin:12px 0 0;font-size:.6rem;color:var(--muted);opacity:.7"></p>
 </div>
 
@@ -801,12 +858,11 @@ var GS = (function(){
   ];
 
   // ═══ REAL RECORDED DRUMS — VCSL (Versilian Community Sample Library) ═══
-  // Professionally recorded acoustic percussion, CC0 (verified on upstream
-  // sgossner/VCSL 2026-07-19) — commercial use OK. Served from the smpldsnds
-  // web mirror via jsDelivr (CORS *). Each pad has 2-3 round-robin takes so
-  // repeated hits breathe like a real player. Synth fallback plays until the
-  // recordings arrive (and forever if offline).
-  var VCSL_BASE = 'https://cdn.jsdelivr.net/gh/smpldsnds/sgossner-vcsl@main/';
+  // Professionally recorded acoustic percussion, CC0. The takes live in
+  // samples/drums/ (see samples/LICENCES.txt). Each pad has 2-3 round-robin
+  // takes so repeated hits breathe like a real player. Synth fallback plays
+  // until the recordings arrive.
+  var VCSL_BASE = 'samples/drums/';
   var _vcslExt = null;
   function vcslExt(){
     if(_vcslExt) return _vcslExt;
@@ -831,7 +887,7 @@ var GS = (function(){
       {name:'Deep Drum', vol:1.1, f:[_MS+'Frame Drum/HDrumL_Hit_v3_rr1_Sum', _MS+'Frame Drum/HDrumL_Hit_v3_rr2_Sum', _MS+'Frame Drum/HDrumL_HitMuted_v3_rr1_Sum']},
       {name:'Conga',   vol:1,   f:[_MS+'Conga/Conga_HitN_v3_rr1_Sum', _MS+'Conga/Conga_HitN_v3_rr2_Sum', _MS+'Conga/Conga_HitFM_v2_rr1_Sum']},
       {name:'Bongo',   vol:1,   f:[_MS+'Bongos/BongoH_Hit1_v3_rr1_Mid', _MS+'Bongos/BongoH_Hit1_v3_rr2_Mid', _MS+'Bongos/BongoL_Hit1_v3_rr1_Mid']},
-      {name:'Cajon',   vol:1,   f:[_MS+'Cajon/Cajon_hit1_fff_rr1', _MS+'Cajon/Cajon_hit1_fff_rr2', _MS+'Cajon/Cajon_hit2_f_rr1']},
+      {name:'Cajon',   vol:1,   f:[_IS+'Cajon/Cajon_hit1_fff_rr1', _IS+'Cajon/Cajon_hit1_fff_rr2', _IS+'Cajon/Cajon_hit2_f_rr1']},
       {name:'Shaker',  vol:0.85,f:[_IS+'Shaker, Small/Mid_ShakerHighFaster_Down_rr1', _IS+'Shaker, Small/Mid_ShakerHighFaster_Down_rr2', _IS+'Shaker, Small/Mid_ShakerHighFaster_Up_rr1']},
       {name:'Claves',  vol:0.9, f:[_IS+'Claves/Claves1_Hit_v3_rr1_Mid', _IS+'Claves/Claves1_Hit_v2_rr1_Mid', _IS+'Claves/Claves2_Hit_v3_rr1_Mid']},
       {name:'Cowbell', vol:0.8, f:[_IS+'Cowbells/Cowbell1_Hit_v3_rr1_Mid', _IS+'Cowbells/Cowbell1_Hit_v4_rr1_Mid']},
@@ -858,10 +914,11 @@ var GS = (function(){
   function loadRealSample(path, cb){
     if(realDrumBuffers[path]){ if(cb) cb(true); return; }
     var key = 'vcsl:'+path;
-    if(_instPending[key]){ if(cb) cb(false); return; }
-    _instPending[key] = true;
+    if(_instPending[key]){ if(cb) _instPending[key].push(cb); return; }
+    var waiting = _instPending[key] = cb ? [cb] : [];
     _instLoadUI(1);
-    fetch(VCSL_BASE + encodeURI(path + vcslExt())).then(function(r){
+    // The path names the take as the library files it; the studio keeps the file name only.
+    fetch(VCSL_BASE + path.slice(path.lastIndexOf('/')+1) + vcslExt()).then(function(r){
       if(!r.ok) throw new Error('http '+r.status);
       return r.arrayBuffer();
     }).then(function(ab){
@@ -870,11 +927,11 @@ var GS = (function(){
       realDrumBuffers[path] = buf;
       delete _instPending[key];
       _instLoadUI(-1);
-      if(cb) cb(true);
+      waiting.forEach(function(f){ f(true); });
     }).catch(function(){
       delete _instPending[key];
       _instLoadUI(-1);
-      if(cb) cb(false);
+      waiting.forEach(function(f){ f(false); });
     });
   }
   function preloadKitSamples(name){
@@ -900,13 +957,26 @@ var GS = (function(){
 
   var DRUMS = DRUM_KITS['Real Drums'];
 
-  // ═══ INSTRUMENT LIBRARY — streamed real instruments ═══
-  // FluidR3 General MIDI soundfont, rendered to one mp3 per note, served from
-  // jsDelivr (gleitz/midi-js-soundfonts, MIT — commercial use OK, CORS *).
-  // Notes load on demand and cache in memory; if the network is down or a
-  // note has not arrived yet, playback falls back to the built-in synths so
-  // the studio never goes silent.
-  var INST_BASE = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/';
+  // ═══ INSTRUMENT LIBRARY: recorded instruments ═══
+  // FluidR3 General MIDI soundfont, one mp3 per note, in samples/inst/ (see
+  // samples/LICENCES.txt). To keep the folder small each instrument has a few
+  // notes and the rest are those, pitch-shifted. Notes load on demand and
+  // cache in memory; until one arrives, playback falls back to the built-in
+  // synths so the studio never goes silent.
+  var INST_BASE = 'samples/inst/';
+  // Every instrument has Gb2 Gb3 Gb4 Gb5. The ones the starter songs use also
+  // have C2 to C6, so they are never more than 3 semitones from a recording.
+  var INST_NOTES = [42,54,66,78];
+  var INST_NOTES_FULL = [36,42,48,54,60,66,72,78,84];
+  var INST_FULL = {acoustic_bass:1,acoustic_grand_piano:1,acoustic_guitar_nylon:1,brass_section:1,cello:1,clavinet:1,distortion_guitar:1,electric_bass_finger:1,electric_bass_pick:1,electric_piano_1:1,electric_piano_2:1,fx_3_crystal:1,kalimba:1,lead_2_sawtooth:1,lead_3_calliope:1,marimba:1,music_box:1,orchestral_harp:1,overdriven_guitar:1,pad_2_warm:1,pad_7_halo:1,slap_bass_1:1,string_ensemble_1:1,synth_bass_1:1,synth_bass_2:1,vibraphone:1};
+  // Above these the soundfont's own recordings are silent, so they are left out.
+  var INST_TOP = {contrabass:54, tuba:66};
+  function nearestSample(inst, midi){
+    var list = INST_FULL[inst] ? INST_NOTES_FULL : INST_NOTES, best = list[0];
+    var top = INST_TOP[inst] || 127;
+    for(var i=1;i<list.length && list[i]<=top;i++){ if(Math.abs(list[i]-midi) < Math.abs(best-midi)) best = list[i]; }
+    return best;
+  }
   var INST_CATS = [
     {name:'Pianos & Keys', list:[
       ['acoustic_grand_piano','Grand Piano'],['bright_acoustic_piano','Bright Piano'],['electric_piano_1','Electric Piano'],['electric_piano_2','FM Piano'],
@@ -962,7 +1032,7 @@ var GS = (function(){
   }
 
   var instBuffers = {};   // folder → {midi → AudioBuffer}
-  var _instPending = {};  // folder/midi → true while fetching
+  var _instPending = {};  // folder/note → who is waiting for it
   var _instLoadCount = 0;
   // Real recorded instruments are the DEFAULT voice of a fresh song (synths
   // cover playback until the notes stream in, and forever offline).
@@ -975,28 +1045,30 @@ var GS = (function(){
     if(el) el.style.display = _instLoadCount > 0 ? 'block' : 'none';
   }
 
+  // Make sure the recording that plays this note is here. cb hears true or false.
   function loadInstNote(inst, midi, cb){
     if(!instBuffers[inst]) instBuffers[inst] = {};
-    if(instBuffers[inst][midi]){ if(cb) cb(true); return; }
-    var key = inst + '/' + midi;
-    if(_instPending[key]){ if(cb) cb(false); return; }
-    _instPending[key] = true;
+    var smp = nearestSample(inst, midi);
+    if(instBuffers[inst][smp]){ if(cb) cb(true); return; }
+    var key = inst + '/' + smp;
+    if(_instPending[key]){ if(cb) _instPending[key].push(cb); return; }
+    var waiting = _instPending[key] = cb ? [cb] : [];
     _instLoadUI(1);
-    var url = INST_BASE + inst + '-mp3/' + midiToFile(midi) + '.mp3';
+    var url = INST_BASE + inst + '/' + midiToFile(smp) + '.mp3';
     fetch(url).then(function(r){
       if(!r.ok) throw new Error('http '+r.status);
       return r.arrayBuffer();
     }).then(function(ab){
       return new Promise(function(res, rej){ getCtx().decodeAudioData(ab, res, rej); });
     }).then(function(buf){
-      instBuffers[inst][midi] = buf;
+      instBuffers[inst][smp] = buf;
       delete _instPending[key];
       _instLoadUI(-1);
-      if(cb) cb(true);
+      waiting.forEach(function(f){ f(true); });
     }).catch(function(){
       delete _instPending[key];
       _instLoadUI(-1);
-      if(cb) cb(false);
+      waiting.forEach(function(f){ f(false); });
     });
   }
 
@@ -1026,21 +1098,22 @@ var GS = (function(){
   // (caller falls back to the synth preset for this hit).
   function playInstNote(inst, noteName, t, vol, lid, dur){
     var bank = instBuffers[inst];
-    if(!bank) return false;
+    if(!bank){ loadInstNote(inst, noteToMidi(noteName)); return false; }
     var midi = noteToMidi(noteName);
-    var buf = bank[midi], rate = 1;
+    var smp = nearestSample(inst, midi);
+    var buf = bank[smp];
     if(!buf){
-      // Nearest loaded neighbor, pitch-shifted
+      // Its recording is still coming: borrow a loaded neighbor if one is close
       var best = null, bestDist = 99;
       for(var k in bank){
         var d = Math.abs(midi - k);
         if(d < bestDist){ bestDist = d; best = parseInt(k); }
       }
-      if(best === null || bestDist > 12){ loadInstNote(inst, midi); return false; }
-      buf = bank[best];
-      rate = Math.pow(2, (midi - best) / 12);
-      loadInstNote(inst, midi); // backfill the exact note for next time
+      loadInstNote(inst, midi);
+      if(best === null || bestDist > 12) return false;
+      smp = best; buf = bank[best];
     }
+    var rate = Math.pow(2, (midi - smp) / 12);
     var c = getCtx(), dst = getDest(lid);
     var src = c.createBufferSource(), g = c.createGain();
     src.buffer = buf;
@@ -1582,7 +1655,37 @@ var GS = (function(){
   var arrMode = true; // play through arrangement
   var arrIdx = 0; // current position in arrangement
   var zoomLevel = 1; // 0=tiny, 1=default, 2=big, 3=huge
-  function cellSize(){return [14,20,30,42][zoomLevel]||20}
+  // ── Phone grid: 8 steps at a time ──
+  // On a narrow screen 16 or 32 steps cannot stay wide enough for a finger, so
+  // the grid shows one page of 8. The cells are all still there; the grid's
+  // class picks which page is seen, so nothing else has to know about pages.
+  var PAGE_STEPS = 8;
+  var stepPage = 0, pageHeld = false;   // held: the player picked a page, so stop following
+  function isPaged(){ return window.innerWidth < 700; }
+  function cellSize(){
+    if(isPaged()){
+      // label 34, eight 2px gaps, 4px padding each side, and room for a scrollbar
+      var w = Math.floor((document.documentElement.clientWidth - 8 - 34 - PAGE_STEPS*2) / PAGE_STEPS);
+      return Math.max(32, Math.min(48, w));
+    }
+    return [14,20,30,42][zoomLevel]||20;
+  }
+  function pageCount(){ return Math.ceil(STEPS / PAGE_STEPS); }
+  function pagerHtml(){
+    var h = '<div class="gs-pager"><span>Steps</span>';
+    for(var p=0;p<pageCount();p++){
+      h += '<button class="gs-page'+(p===stepPage?' on':'')+'" data-page="'+p+'" onclick="GS.showPage('+p+')">'
+        +(p*PAGE_STEPS+1)+'-'+Math.min(STEPS,(p+1)*PAGE_STEPS)+'</button>';
+    }
+    return h+'</div>';
+  }
+  function setPage(p){
+    stepPage = Math.max(0, Math.min(pageCount()-1, p));
+    var grids = document.querySelectorAll('.gs-grid.paged');
+    for(var i=0;i<grids.length;i++) grids[i].setAttribute('data-page', stepPage);
+    var btns = document.querySelectorAll('.gs-page');
+    for(var j=0;j<btns.length;j++) btns[j].classList.toggle('on', +btns[j].getAttribute('data-page') === stepPage);
+  }
 
   function loadArrBlock(idx){
     if(idx >= song.arrangement.length) return false;
@@ -1764,7 +1867,7 @@ var GS = (function(){
 
   function start(){
     var c = getCtx();
-    playing = true; step = 0; arrIdx = 0;
+    playing = true; step = 0; arrIdx = 0; pageHeld = false;
     nextStepTime = c.currentTime + 0.05; // small offset to let things settle
     if(arrMode && song.arrangement.length > 0) loadArrBlock(0);
     document.getElementById('gs-play').textContent = '⏸ Pause';
@@ -1845,19 +1948,21 @@ var GS = (function(){
         +'<div class="gs-layer-name">'+lt.name+(lt.type==='note'?' <span style="font-size:.65rem;color:var(--muted);font-family:DM Mono,monospace">Oct '+lt.octave+'</span>':'')+'</div>'
         +'<div class="gs-chip" title="Roll a fresh idea" onclick="event.stopPropagation();GS.diceLayer(\''+lt.id+'\')">🎲</div>'
         +(lt.id==='chords'?'<div class="gs-chip'+(chordMode?' on':'')+'" title="One tap places a full chord" onclick="event.stopPropagation();GS.toggleChordMode()">♪♪♪</div>':'')
-        +(lt.type==='note'?'<div style="display:flex;gap:2px" onclick="event.stopPropagation()"><div class="gs-mute" onclick="GS.octShift(\''+lt.id+'\',-1)" style="font-size:.65rem;padding:6px 8px;min-height:36px">▼</div><div class="gs-mute" onclick="GS.octShift(\''+lt.id+'\',1)" style="font-size:.65rem;padding:6px 8px;min-height:36px">▲</div></div>':'')
-        +(lt.id!=='drums'?'<select class="gs-mute" style="font-size:.65rem;padding:4px 6px;max-width:90px;background:rgba(26,31,23,.8);color:var(--cream);border-radius:4px;min-height:36px" onclick="event.stopPropagation()" onchange="GS.setPreset(\''+lt.id+'\',this.value)">'+getPresetOptions(lt.id)+'</select>':'')
+        +(lt.type==='note'?'<div class="gs-oct" onclick="event.stopPropagation()"><div class="gs-mute" title="Octave down" onclick="GS.octShift(\''+lt.id+'\',-1)">▼</div><div class="gs-mute" title="Octave up" onclick="GS.octShift(\''+lt.id+'\',1)">▲</div></div>':'')
+        +(lt.id!=='drums'?'<select class="gs-mute gs-sound" onclick="event.stopPropagation()" onchange="GS.setPreset(\''+lt.id+'\',this.value)">'+getPresetOptions(lt.id)+'</select>':'')
         +'<div class="gs-layer-mini">'+miniHtml+'</div>'
-        +'<input type="range" min="0" max="100" value="'+(ld.vol!==undefined?ld.vol:80)+'" style="width:40px;accent-color:'+(({drums:'#e88a4a',bass:'#c75050',chords:'#a0c4e8',melody:'#c8a84b'})[lt.id]||'var(--sage)')+'" onclick="event.stopPropagation()" oninput="event.stopPropagation();GS.setVol(\''+lt.id+'\',this.value)">'
+        +'<input type="range" class="gs-vol" title="Volume" min="0" max="100" value="'+(ld.vol!==undefined?ld.vol:80)+'" style="accent-color:'+(({drums:'#e88a4a',bass:'#c75050',chords:'#a0c4e8',melody:'#c8a84b'})[lt.id]||'var(--sage)')+'" onclick="event.stopPropagation()" oninput="event.stopPropagation();GS.setVol(\''+lt.id+'\',this.value)">'
         +'<div class="gs-mute'+(ld.mute?' on':'')+'" onclick="event.stopPropagation();GS.toggleMute(\''+lt.id+'\')">M</div>'
         +'<div class="gs-solo'+(ld.solo?' on':'')+'" onclick="event.stopPropagation();GS.toggleSolo(\''+lt.id+'\')">S</div>'
         +'</div>';
 
       // Expanded grid
-      var cs=cellSize();
-      html += '<div class="gs-grid-wrap"><div class="gs-grid" style="grid-template-columns:28px repeat('+STEPS+','+cs+'px)" id="gs-grid-'+lt.id+'">';
+      var cs=cellSize(), paged=isPaged();
+      var csH=paged?Math.min(cs,36):cs;
+      if(stepPage >= pageCount()) stepPage = 0;
+      html += '<div class="gs-grid-wrap">'+(paged?pagerHtml():'')+'<div class="gs-grid'+(paged?' paged':'')+'" data-page="'+stepPage+'" style="grid-template-columns:'+(paged?34:64)+'px repeat('+(paged?PAGE_STEPS:STEPS)+','+cs+'px)" id="gs-grid-'+lt.id+'">';
       for(var r=0;r<rows;r++){
-        html += '<div class="gs-label" style="height:'+cs+'px">'+labels[r]+'</div>';
+        html += '<div class="gs-label" style="height:'+csH+'px">'+labels[r]+'</div>';
         for(var s=0;s<STEPS;s++){
           var cv = ld.grid[r*STEPS+s] || 0;
           var db = s%4===0;
@@ -1877,12 +1982,12 @@ var GS = (function(){
             if(lt.type==='note' && nL > 1) cls += ' note-head';
           }
           if(db) cls += ' db';
-          html += '<div class="'+cls+'" data-l="'+lt.id+'" data-r="'+r+'" data-s="'+s+'" onclick="GS.cellClick(this)" style="height:'+cs+'px;width:'+cs+'px"></div>';
+          html += '<div class="'+cls+'" data-l="'+lt.id+'" data-r="'+r+'" data-s="'+s+'" data-p="'+Math.floor(s/PAGE_STEPS)+'" onclick="GS.cellClick(this)" style="height:'+csH+'px;width:'+cs+'px"></div>';
         }
       }
       // Add sample button for drums
       if(lt.type==='drum' && extraDrumRows.length < MAX_EXTRA_DRUMS){
-        html += '<div style="padding:6px 10px"><button class="gs-btn" onclick="GS.addDrumSample()" style="font-size:.7rem;padding:8px 14px">+ Sample Pad ('+extraDrumRows.length+'/'+MAX_EXTRA_DRUMS+')</button></div>';
+        html += '<div style="padding:6px 10px;grid-column:1/-1"><button class="gs-btn" onclick="GS.addDrumSample()" style="font-size:.7rem;padding:8px 14px">+ Sample Pad ('+extraDrumRows.length+'/'+MAX_EXTRA_DRUMS+')</button></div>';
       }
       // FX controls below grid
       var fxState = ld.fx || {filter:20000, filterQ:0.7, delay:0, delayFb:0, reverb:0, pan:0};
@@ -1966,6 +2071,7 @@ var GS = (function(){
   }
 
   function renderStep(){
+    if(playing && !pageHeld && isPaged() && Math.floor(step/PAGE_STEPS) !== stepPage) setPage(Math.floor(step/PAGE_STEPS));
     // Update playhead on expanded grid
     var cells = document.querySelectorAll('.gs-cell');
     for(var i=0;i<cells.length;i++){
@@ -3478,6 +3584,10 @@ var GS = (function(){
       renderAll();
       initPianoRollDrag();
       initKeysPads();
+      var lastW = window.innerWidth;
+      window.addEventListener('resize', function(){
+        if(window.innerWidth !== lastW){ lastW = window.innerWidth; renderLayers(); }
+      });
       preloadKitSamples(currentKit); // real drum recordings warm up early
       prefetchAllInst();             // default real instruments warm up too
       // Restore samples from the vault (survives refresh)
@@ -3571,6 +3681,7 @@ var GS = (function(){
       markDirty();
       renderAll();
     },
+    showPage: function(p){ pageHeld = true; setPage(p); },
     expandLayer: function(id){
       expandedLayer = expandedLayer === id ? null : id;
       renderLayers();
@@ -3760,8 +3871,11 @@ var GS = (function(){
         prefetchAllInst();
         markDirty();
       } else {
+        stop();
         applyStarter(STARTERS[i]);
-        _toast(STARTERS[i].name+' ready. Press ▶ Play, then make it yours');
+        // The tap that picked the genre is also the one that lets sound start
+        start();
+        _toast(STARTERS[i].name+' is playing. Tap squares to change it');
       }
       GS.closeStarters();
     },
@@ -4585,7 +4699,7 @@ GS.init();
    running. A studio seam that breaks the app it is decorating is worse than no
    seam at all.
    ═══════════════════════════════════════════════════════════════════════════ */
-var BUILD = 'studio-v3';
+var BUILD = 'studio-v4';
 /* config seam, fleet pattern: an empty string hides the tip jar entirely.
    Wired 2026-08-29. Verified by opening the checkout page before pasting it
    here: it names Music Studio, carries the description written for it, and
