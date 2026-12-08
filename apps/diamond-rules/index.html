@@ -104,18 +104,19 @@ body{background:var(--sky);color:var(--ink);font-family:'Nunito',system-ui,sans-
 .topstack{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px;width:100%;margin:0 auto}
 .getpill{appearance:none;border:0;background:var(--ink);color:#fff;font-family:'Nunito',sans-serif;
-  font-weight:900;font-size:15px;padding:11px 20px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer}
+  font-weight:900;font-size:15px;padding:11px 20px;min-height:48px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer}
 .getpill:active{transform:translateY(2px);box-shadow:none}
-/* Stephen, 2026-08-28: "in the middle of the sky it says give this game its
+/* The owner, 2026-08-28: "in the middle of the sky it says give this game its
    own icon and its annoying and wont go away." It could not: it only hid on
    the appinstalled event, which never fires for this app inside the already
    installed studio, so for him it was permanent. It closes now, and stays
-   closed. The real button in the settings card is its permanent home. */
-.pillwrap{display:inline-flex;align-items:center;gap:6px}
-.pillx{appearance:none;border:0;background:var(--ink);color:#fff;opacity:.75;
-  width:30px;height:30px;border-radius:50%;font:900 13px Nunito,sans-serif;
-  cursor:pointer;box-shadow:var(--shadow)}
-.pillx:active{transform:translateY(2px);box-shadow:none}
+   closed. The real button in the settings card is its permanent home.
+   It lives just above the question card, never up by the scoreboard. */
+.pillwrap{display:inline-flex;align-items:center;align-self:center}
+.pillx{appearance:none;border:0;color:#fff;opacity:.75;padding:0;
+  background:radial-gradient(circle closest-side,var(--ink) 0 61%,transparent 64%);
+  width:48px;height:48px;font:900 13px Nunito,sans-serif;cursor:pointer}
+.pillx:active{transform:translateY(2px)}
 .pill{background:var(--glass);border-radius:999px;box-shadow:var(--shadow);padding:6px 12px;
   display:flex;align-items:center;gap:8px}
 .streak{font-family:'Anton',sans-serif;font-size:13px;letter-spacing:.05em}
@@ -393,13 +394,13 @@ body.movemode .hint{min-height:34px}
       </div>
       <button class="gear" id="gear" aria-label="Settings">⚙️</button>
     </div>
+  </div>
+
+  <div class="bottom">
     <span class="pillwrap" id="getPillWrap" hidden>
       <button class="getpill" id="getPill">⤓ Add to home screen</button>
       <button class="pillx" id="getPillX" type="button" aria-label="Hide this">✕</button>
     </span>
-  </div>
-
-  <div class="bottom">
     <button class="holdchip" id="holdChip" hidden aria-label="Hold the ball, no play">
       <span class="hand">🖐</span><span class="hlbl">HOLD IT!</span>
     </button>
@@ -498,7 +499,7 @@ body.movemode .hint{min-height:34px}
    One file, no build, no server, no account.
    ══════════════════════════════════════════════════════════════ */
 
-var BUILD="diamond-v23";
+var BUILD="diamond-v24";
 /* config seam, fleet pattern: an empty string hides the tip jar link */
 var TIP_URL="https://buy.stripe.com/7sYfZi0rfb9tbLT1XH7EQ0v";
 /* a Discord webhook turns the Feedback link into an in app report that
@@ -1913,6 +1914,7 @@ el("fbSend").addEventListener("click",()=>{
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();evt=e;});
   addEventListener("appinstalled",()=>{
     wrap.hidden=true;
+    if(typeof fitView==="function")fitView();
     try{localStorage.setItem("diamond-installed","1");}catch(e){}
   });
   if(/[?&]sws-install/.test(location.search)){

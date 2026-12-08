@@ -205,7 +205,7 @@ await page.click('#closeShelf'); await sleep(200);
 /* studio and notebook */
 await page.click('#studioBtn'); await sleep(400);
 ok((await ev(`document.querySelectorAll('#orders .ocard').length`)) >= 5 && /a regular, order 1 of 3/.test(await ev(`document.querySelector('#orders .ocard').textContent`)), 'the order board has a regular, orders and Just throw');
-await page.click('#boardBack'); await page.click('#notebookBtn'); await sleep(300);
+await page.click('#boardBack'); await page.click('#moreBtn'); await page.click('#notebookBtn'); await sleep(300);
 ok(/celadon|Celadon/.test(await ev(`document.getElementById('nbBody').textContent`)) && /1 of|2 of/.test(await ev(`document.getElementById('nbNote').textContent`)), 'the notebook recorded the firing: ' + (await ev(`document.getElementById('nbNote').textContent`)));
 await ev(`Object.assign(__kilnX.tilePick,{g1:2,g2:3,kiln:'gas',atmo:'medium'})`); const tt = Date.now(); await ev('__kilnX.fireTile()');
 const tile = await ev(`({fresh:__kilnX.tileLast&&__kilnX.tileLast.fresh,imgs:document.querySelectorAll('#nbBody img.nbTile').length})`);

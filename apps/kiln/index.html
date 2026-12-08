@@ -140,7 +140,9 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
 .ocard.sel{box-shadow:inset 0 0 0 2px #d9773c}
 .big{font-family:Fraunces,serif;font-size:56px;font-weight:700;letter-spacing:.12em;margin-top:3vh}
 .menuBtns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;margin-top:3vh}
-.menuBtns .act{padding:15px 0;font-size:15px}
+.menuBtns .act{padding:15px 0;font-size:15px;flex:none;min-height:48px}
+.moreLink{background:none;border:0;color:#f1e7da;opacity:.75;font:600 13px Inter;min-height:48px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#moreBox{display:flex;flex-direction:column;gap:10px}#moreBox[hidden]{display:none}
 .craft{background:#211a15;border-radius:12px;padding:0 12px}.craft summary{min-height:44px;display:flex;align-items:center;font:500 17px Fraunces,serif;cursor:pointer}
 .craft p{font-size:15px;line-height:1.5;opacity:.85;margin:0 0 10px}.craft b{font-family:Fraunces,serif;font-weight:500;color:#f0c27a}
 .tileBench{display:flex;flex-direction:column;gap:8px;background:#211a15;border-radius:14px;padding:10px}
@@ -209,15 +211,18 @@ input[type=text]{background:#33291f;border:1px solid #4d4038;color:#f1e7da;borde
     <button class="act primary" id="studioBtn">Studio</button>
     <button class="act" id="freeBtn">Free throw · everything unlocked</button>
     <button class="act" id="shelfBtn">Shelf</button>
-    <button class="act" id="diffBtn">Wheel: Relaxed</button>
-    <button class="act" id="notebookBtn">Glaze notebook &amp; achievements</button>
-    <button class="act" id="soundBtn">Sound: on</button>
-    <button class="act" id="qualBtn">Detail: auto</button>
+    <button class="moreLink" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreBox">More: wheel, notebook, sound, detail</button>
+    <div id="moreBox" hidden>
+      <button class="act" id="diffBtn">Wheel: Relaxed</button>
+      <button class="act" id="notebookBtn">Glaze notebook &amp; achievements</button>
+      <button class="act" id="soundBtn">Sound: on</button>
+      <button class="act" id="qualBtn">Detail: auto</button>
+    </div>
   </div>
   <p class="note" id="studioNote" style="margin-top:8px"></p>
   <p class="note" style="margin-top:auto">Throw, trim and decorate, bisque, glaze, then fire it electric, gas, wood or raku.<br>Pinch or scroll to zoom. Drag empty space to turn the pot.</p>
   <p class="foot">A game by <a href="../" id="studioLink">Sky Wolf Studio</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20KILN">Feedback</a></p>
-  <p class="buildtag" id="buildTag">kiln-v6</p>
+  <p class="buildtag" id="buildTag">kiln-v7</p>
 </div>
 <div class="overlay" id="board"><h2>Order board</h2><p class="note" id="boardNote"></p><div class="list" id="orders"></div>
   <div class="row" style="width:100%;max-width:440px"><button class="act" id="shopBtn">Supplies</button><button class="act" id="boardBack">Studio door</button></div></div>
@@ -2529,6 +2534,7 @@ document.getElementById('shopBtn').onclick=showShop;
 document.getElementById('shopClose').onclick=()=>{hide('shop');showBoard();};
 document.getElementById('diffBtn').onclick=()=>{const o=['relaxed','normal','master'];save.diff=o[(o.indexOf(save.diff)+1)%3];persist();refreshTitle();};
 document.getElementById('notebookBtn').onclick=showNotebook;
+document.getElementById('moreBtn').onclick=()=>{const box=document.getElementById('moreBox'),b=document.getElementById('moreBtn');box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.textContent=box.hidden?'More: wheel, notebook, sound, detail':'Less';if(!box.hidden)box.lastElementChild.scrollIntoView({block:'nearest'});};
 document.getElementById('soundBtn').onclick=()=>{save.sound=!save.sound;persist();refreshTitle();if(save.sound)initAudio();};
 document.getElementById('zIn').onclick=()=>setZoom(cam.zoom*1.4);
 document.getElementById('zOut').onclick=()=>setZoom(cam.zoom/1.4);
