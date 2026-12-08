@@ -5,7 +5,7 @@
    Everything the app asks for is on its own site. The sounds under samples/
    are not precached (13 MB): each one is kept the first time it is played, so
    a song that has been heard once plays again with the wifi off. */
-var CACHE = 'studio-v4';
+var CACHE = 'studio-v5';
 var ASSETS = [
   './',
   'index.html',

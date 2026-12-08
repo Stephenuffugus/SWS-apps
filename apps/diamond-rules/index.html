@@ -472,7 +472,7 @@ body.movemode .hint{min-height:34px}
     <button class="btn fill big" id="closeSettings">Play ball! ▶</button>
     <button class="btn ghost big" id="swsInstall" style="margin-top:8px" hidden>⤓ Add to home screen</button>
     <a class="btn tip big" id="tipBtn" target="_blank" rel="noopener" hidden>&hearts; Tip jar</a>
-    <p class="foot">A free game from <a href="../">Sky Wolf Studio</a> &middot; <a id="feedbackLink" href="mailto:stephenfurpahs@gmail.com?subject=Feedback%3A%20Diamond%20Rules">Feedback</a></p>
+    <p class="foot">A free game from <a href="../">Sky Wolf Studio</a> &middot; <a id="feedbackLink" href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20Diamond%20Rules">Feedback</a></p>
     <p class="buildtag" id="buildTag"></p>
   </div>
 </div>
@@ -499,7 +499,7 @@ body.movemode .hint{min-height:34px}
    One file, no build, no server, no account.
    ══════════════════════════════════════════════════════════════ */
 
-var BUILD="diamond-v24";
+var BUILD="diamond-v25";
 /* config seam, fleet pattern: an empty string hides the tip jar link */
 var TIP_URL="https://buy.stripe.com/7sYfZi0rfb9tbLT1XH7EQ0v";
 /* a Discord webhook turns the Feedback link into an in app report that
@@ -1793,7 +1793,7 @@ if(FEEDBACK_WEBHOOK){
   el("fbBtn").addEventListener("click",openFeedback);
 }else{
   el("fbBtn").addEventListener("click",()=>{
-    location.href="mailto:stephenfurpahs@gmail.com?subject=Feedback%3A%20Diamond%20Rules";
+    location.href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20Diamond%20Rules";
   });
 }
 el("musicBtn").addEventListener("click",()=>setMusic(!musicOn));
@@ -1865,12 +1865,12 @@ el("fbSend").addEventListener("click",()=>{
     btn.disabled=false;
     if(!(r.ok||r.status===204))throw new Error("bad status");
     r.text().catch(()=>{});
-    el("fbStatus").textContent="Sent. It goes straight to Stephen. Thank you.";
+    el("fbStatus").textContent="Sent. It goes straight to the studio. Thank you.";
     el("fbText").value="";
     setTimeout(()=>el("fbWrap").classList.add("hidden"),1500);
   }).catch(()=>{
     btn.disabled=false;
-    el("fbStatus").innerHTML='Could not send from here. Email still works: <a href="mailto:stephenfurpahs@gmail.com?subject=Feedback%3A%20Diamond%20Rules">tap to open it</a>.';
+    el("fbStatus").innerHTML='Could not send from here. Email still works: <a href="mailto:stephen@skywolfstudio.com?subject=Feedback%3A%20Diamond%20Rules">tap to open it</a>.';
   });
 });
 
