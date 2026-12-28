@@ -18,6 +18,10 @@ The app is not in the hub, the catalogue or the sitemap yet. Stephen wants skywo
 - `PRICES`: shown under each item once set.
 - The maker section has room for a photo and the story of the game. Stephen has not supplied either yet.
 
+## Free print files
+
+`print/sixfold-paper-dice.pdf` (two finished dice) and `print/sixfold-blank-dice.pdf` (two blank dice, four blank coasters) are free downloads. Both are US Letter and must print at 100%. Keep the file names, people will share the links.
+
 ## Rules the page plays by
 
 - Order round the wheel: Sun, Tiger, River, Mountain, Crane, Shadow.

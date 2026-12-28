@@ -58,7 +58,7 @@ img{display:block;max-width:100%;height:auto}
   <div class="in">
     <h1><img src="art/wordmark.svg" width="470" height="100" alt="Sixfold"></h1>
     <p>A sword duel for two. One die each.</p>
-    <div class="go"><a class="b w" href="#play">Play a round</a><a class="b" href="#draw">Draw a set</a></div>
+    <div class="go"><a class="b w" href="#play">Play a round</a><a class="b" href="#print">Print free dice</a></div>
   </div>
   <img class="duel" src="art/dice-duel.svg" width="880" height="330" alt="Two Sixfold dice face off under a white moon, Sun against Tiger.">
 </header>
@@ -132,6 +132,25 @@ img{display:block;max-width:100%;height:auto}
     <li><h3>Lift together</h3><p>If their symbol is on your die, they’re hit. If yours is on theirs, you are. On neither, you both miss and nobody loses a life.</p></li>
     <li><h3>Settle the ties</h3><p>Same strike? The blades clash. Throw rock paper scissors once. Loser loses 1 life, and a tie costs nothing.</p></li>
   </ol>
+</div></section>
+
+<style>
+.print{background:#5E9C3F;padding:60px 0 68px}
+.print .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center}
+.print p{margin-top:14px;font-weight:700}
+.print .b{margin-top:24px}
+.print .b:hover{background:#fff}
+.print .sheet{background:#fff;padding:0 10px;width:min(420px,100%);margin-inline:auto;transform:rotate(-2deg)}
+@media(max-width:760px){.print{padding:44px 0 56px}.print .in{grid-template-columns:minmax(0,1fr);gap:34px}.print .sheet{order:2}}
+</style>
+<section class="print" id="print"><div class="in">
+  <div class="sheet"><img src="art/paper-dice.png" width="816" height="1056" alt="A printed page with two Sixfold dice to cut out and fold, with the rules beside them"></div>
+  <div>
+    <h2>No dice yet? Print a pair for free.</h2>
+    <p>One page makes two dice, with the rules beside them. Print it on card stock at full size, then cut, fold and glue. You set the dice and never roll them, so paper plays just as well.</p>
+    <p>You’ll each want a cup to hide yours under, and four coins for lives.</p>
+    <a class="b" href="print/sixfold-paper-dice.pdf" target="_blank" rel="noopener">Get the paper dice</a>
+  </div>
 </div></section>
 
 <style>
@@ -218,9 +237,9 @@ footer a{color:var(--red);font-weight:800}
 <script>
 {
 /* ---- fill these in to open the shop. Leave '' and the button says "Opening soon". ---- */
-const LINKS={samurai:'',coaster:'',blank:'',tee:'',cup:'',pouch:''};
+const LINKS={samurai:'',coaster:'',blank:'print/sixfold-blank-dice.pdf',tee:'',cup:'',pouch:''};
 const EMAIL='stephen@skywolfstudio.com';
-const PRICES={samurai:'',coaster:'',blank:'',tee:'',cup:'',pouch:''};
+const PRICES={samurai:'',coaster:'',blank:'Free to print',tee:'',cup:'',pouch:''};
 
 const $=i=>document.getElementById(i);
 const N=['Sun','Tiger','River','Mountain','Crane','Shadow'];
@@ -230,7 +249,7 @@ const btn=(k,t)=>LINKS[k]?`<a class="b" href="${LINKS[k]}">${t}</a>`:`<button cl
 const items=[
  ['samurai','Samurai dice','The original six: Sun, Tiger, River, Mountain, Crane and Shadow.',`<div class="pic six">${N.map(n=>face(n)).join('')}</div>`,'Buy the dice'],
  ['coaster','Coaster boards','The wheel, the rules and a life counter on one 4 inch coaster. Works with any regular dice.','<div class="pic"><img src="art/sq-front.svg" width="384" height="384" alt="Coaster board"></div>','Buy coasters'],
- ['blank','Make your own','Dice with six empty windows. Draw your cat, your crew or your regulars, then go fight somebody.','<div class="pic"><img src="art/blank-net.svg" width="563" height="406" alt="Blank fold-up die"></div>','Get the blanks'],
+ ['blank','Make your own','Two paper dice and four coasters with empty windows. Draw your cat, your crew or your regulars, then go fight somebody.','<div class="pic"><img src="art/blank-net.svg" width="563" height="406" alt="Blank fold-up die"></div>','Get the blanks'],
  ['tee','The mind reader','Wear it to the table. Then prove it.','<div class="pic full"><img src="art/m-tee.svg" width="400" height="400" alt="Black shirt that says I know what you picked"></div>','Buy the shirt'],
  ['cup','The duel cup','A steel pint to drink from, then hide your die under. Glass won’t do: they can see through it.','<div class="pic full"><img src="art/m-cup.svg" width="400" height="400" alt="Black Sixfold cup, upside down"></div>','Buy the cup'],
  ['pouch','Dice pouch','Holds two dice and eight gems, which is the whole game.','<div class="pic full"><img src="art/m-pouch.svg" width="400" height="400" alt="Red drawstring pouch with crossed swords"></div>','Buy the pouch']];
